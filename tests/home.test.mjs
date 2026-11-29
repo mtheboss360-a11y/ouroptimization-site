@@ -1,7 +1,8 @@
-// The home page, section by section. November 28, 2026: the offer first, in the owner's words. 1. the hero (custom
-// marketing stands, where they go, the software, three benefit lines), 2. the stands (#stands), 3. where your stands go
-// (#industries), 4. how it works (#how), 5. pricing (#plans: Essentials and Route Runners), 6. your portal (#dashboard),
-// then the call (#book).
+// The home page, section by section. November 29, 2026 (the owner's brief): the offer first, then the two plans side by
+// side. 1. the hero (custom marketing stands, where they go, the software, three benefit lines), 2. pricing (#plans:
+// Essentials and Route Runners), 3. the stands (#stands), 4. where your stands go (#industries), 5. how it works (#how),
+// 6. which plan fits (#compare: Route Runners against running it yourself), 7. your portal (#dashboard), then the call
+// (#book: book a call, or see the businesses near you).
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
@@ -23,12 +24,12 @@ const TERMS = text(read('terms.html'));
 const hero = () => /<section class="hero-orb"[\s\S]*?<\/section>/.exec(main)[0];
 
 describe('home: order, head and hero', () => {
-  test('the six sections in order (November 28, 2026): the stands, where they go, how it works, pricing, the portal, the call', () => {
+  test('the sections in order (November 29, 2026): the two plans right under the hero, the stands, where they go, how it works, which plan fits, the portal, the call', () => {
     const ids = [...main.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<section\b[^>]*\sid="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(ids, ['stands', 'industries', 'how', 'plans', 'dashboard', 'book']);
+    assert.deepEqual(ids, ['plans', 'stands', 'industries', 'how', 'compare', 'dashboard', 'book']);
     for (const gone of ['never', 'in-person', 'levels', 'network', 'treats', 'compliance']) assert.ok(!byId(main, gone), `#${gone} is gone`);
     const heroAt = main.indexOf('class="hero-orb"');
-    assert.ok(heroAt >= 0 && heroAt < main.indexOf('id="stands"'), 'the hero comes first');
+    assert.ok(heroAt >= 0 && heroAt < main.indexOf('id="plans"'), 'the hero comes first');
   });
   test('the title, the share titles, the descriptions (the offer and two towns) and the share image alt', () => {
     const title = 'Local Impressions | Custom Marketing Stands for Local Businesses';
@@ -48,7 +49,7 @@ describe('home: order, head and hero', () => {
     assert.equal(count(html, 'Our Wellness Network'), 1, 'only in alternateName');
     assert.doesNotMatch(html, /Boots on the ground|your next customers already trust|help build referral relationships/i, 'the old lines are retired from the home page, head included');
   });
-  test('the hero: the stands first, then where they go, the software and the two ways to run it; three benefit lines; book a call or see pricing', () => {
+  test('the hero: the stands first, then where they go, the software and the two ways to run it; three benefit lines; book a call or see the businesses near you', () => {
     const h = hero();
     assert.match(h, /<h1 id="hero-h">Custom marketing stands in the businesses <em>your customers already trust\.<\/em><\/h1>/);
     assert.equal(text(/<p class="lede">([\s\S]*?)<\/p>/.exec(h)[1]), 'We design and build stands with your logo and services. They go to nearby businesses that share your customers, never your competitors. Our software lists who to visit, logs every conversation and tracks every scan. Your staff runs the routes, or our Route Runners do it for you.');
@@ -58,7 +59,7 @@ describe('home: order, head and hero', () => {
       'Only complementary businesses. They share your customers. Direct competitors never go on your routes.',
       'Software included. Your list of businesses to visit, a log of every conversation, and every scan tracked.',
     ]);
-    assert.deepEqual(links(h).map((l) => [l.text, l.href]), [['Book a call', '/contact'], ['See pricing', '#plans']]);
+    assert.deepEqual(links(h).map((l) => [l.text, l.href]), [['Book a call', '/contact'], ['See businesses near you', '/contact?about=matches']]);
     assert.doesNotMatch(text(h), /coffee|treat|\$\d|referral relationship/i);
     assert.equal(tags(h, 'img').length, 0, 'the photos have their own section');
   });
@@ -196,8 +197,8 @@ describe('home: 5. pricing (#plans)', () => {
     assert.match(t, /Both plans include your custom stands and the software\./);
     assert.equal(cards.length, 2);
     const plan = (c) => ({ name: text(/<h3><span class="lv-k">([\s\S]*?)<\/span>/.exec(c)[1]), head: text(/<h3><span class="lv-k">[\s\S]*?<\/span>([\s\S]*?)<\/h3>/.exec(c)[1]), price: text(/<p class="plan-price">([\s\S]*?)<\/p>/.exec(c)[1]), setup: text(/<p class="plan-setup">([\s\S]*?)<\/p>/.exec(c)[1]) });
-    assert.deepEqual(plan(cards[0]), { name: 'Essentials', head: 'Your staff places the stands and visits.', price: '$100 a month', setup: 'Plus a $100 setup fee for your stands' });
-    assert.deepEqual(plan(cards[1]), { name: 'Route Runners', head: 'Our Route Runners do it for you.', price: '$500 a month', setup: 'Plus a $100 setup fee for your stands' });
+    assert.deepEqual(plan(cards[0]), { name: 'Essentials', head: 'Stands and software. Your staff visits.', price: '$100 a month', setup: 'Plus a $100 setup fee for your stands' });
+    assert.deepEqual(plan(cards[1]), { name: 'Route Runners', head: 'Stands, software and our team on the routes.', price: '$500 a month', setup: 'Plus a $100 setup fee for your stands' });
   });
   test('what each plan includes, in the owner\'s words; no stand count (the owner\'s call)', () => {
     const items = (c) => [...c.matchAll(/<li><svg aria-hidden="true"><use href="#i-check"\/><\/svg><span>([\s\S]*?)<\/span><\/li>/g)].map((m) => text(m[1]));
@@ -225,7 +226,25 @@ describe('home: 5. pricing (#plans)', () => {
   });
 });
 
-describe('home: 6. your portal (#dashboard)', () => {
+describe('home: 6. which plan fits (#compare)', () => {
+  const s = sec('compare');
+  test('Route Runners against running it yourself: who each plan is for, in plain conditions, with no prices and no results', () => {
+    assert.match(s, /<p class="eyebrow">Which plan fits<\/p>/);
+    assert.equal(text(/<h2 id="compare-h">([\s\S]*?)<\/h2>/.exec(s)[1]), 'Run it yourself, or hand it to Route Runners.');
+    assert.match(text(s), /Same stands, same software\. The difference is whose time goes into the visits\./);
+    const cards = [...s.matchAll(/<li class="lv-card[^"]*">([\s\S]*?)<\/ul>\s*<\/li>/g)].map((m) => m[1]);
+    assert.equal(cards.length, 2);
+    const head = (c) => text(/<h3>([\s\S]*?)<\/h3>/.exec(c)[1]);
+    const items = (c) => [...c.matchAll(/<li><svg aria-hidden="true"><use href="#i-check"\/><\/svg><span>([\s\S]*?)<\/span><\/li>/g)].map((m) => text(m[1]));
+    assert.equal(head(cards[0]), 'Essentials Run it yourself if:');
+    assert.deepEqual(items(cards[0]), ['Someone on your team can step out to visit nearby businesses', 'You want your own staff to build the relationships', 'You want to set the pace of your visits', 'You want the lowest monthly cost']);
+    assert.equal(head(cards[1]), 'Route Runners Hand it off if:');
+    assert.deepEqual(items(cards[1]), ["Your team is busy with customers and can't leave the front desk", 'You want 2 routes a month run for you', 'You want your stands placed and checked for you', 'You want your network to keep growing without managing it']);
+    assert.doesNotMatch(text(s), /\$\s?\d|guarantee|results?|more (customers|clients)|switch/i, 'no prices, results or terms the owner has not set');
+  });
+});
+
+describe('home: 7. your portal (#dashboard)', () => {
   test('on the green band: every visit, every scan, in one place; the screens pop in like every other block, no scroll-driven tilt', () => {
     const s = sec('dashboard');
     assert.match(main, /<section class="section bg-ink owc-dash-band" aria-labelledby="dashboard-h" id="dashboard">/, 'on the green band');
@@ -278,10 +297,11 @@ describe('home: what stays off the page, and the call', () => {
     assert.doesNotMatch(html, /\[[A-Z][A-Z :,'-]+\]|Case study|ind-founding|founding/i);
     assert.doesNotMatch(text(main), /\btrial\b/i, 'no trial');
   });
-  test('the final call to action, with the phone number', () => {
+  test('the final call to action: book a call or see the businesses near you, with the phone number', () => {
     const s = sec('book');
     assert.match(text(s), /Book a 15-minute call\. We'll show you the businesses near you where your stands would go\./);
-    assert.ok(links(s).some((l) => l.href === '/contact'));
+    assert.deepEqual(links(s).map((l) => l.href), ['/contact', '/contact?about=matches', 'tel:+13312716851'], 'book a call, or see the businesses near you');
+    assert.match(read('assets/call.js'), /'matches': "Show me the businesses near me where my stands would go\."/);
     assert.ok(links(s).some((l) => l.href === 'tel:+13312716851' && /331-271-6851/.test(l.text)));
   });
 });

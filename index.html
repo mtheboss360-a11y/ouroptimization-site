@@ -99,13 +99,54 @@
 </ul>
 <div class="actions">
   <a class="btn btn-primary" href="/contact">Book a call</a>
-  <a class="btn btn-ghost" href="#plans">See pricing</a>
+  <a class="btn btn-ghost" href="/contact?about=matches">See businesses near you</a>
 </div>
 </div>
 </div>
 </section>
 
-<!-- ===== 2. The stands (November 28, 2026): the owner's photos of three counter displays (real businesses, used
+<!-- ===== 2. Pricing, right under the hero (November 29, 2026: the owner's brief; prices from November 28). Two plans, the same $100 setup fee; the only difference
+     is who runs the routes. No stand count is listed (the owner's call). ===== -->
+<section class="section bg-paper" aria-labelledby="plans-h" id="plans">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <div class="rule" aria-hidden="true"></div>
+      <p class="eyebrow">Pricing</p>
+      <h2 id="plans-h">Two plans. <em class="dn-line">You pick who visits the businesses.</em></h2>
+      <p class="intro">Both plans include your custom stands and the software.</p>
+    </div>
+    <ul class="lv-cards plan-cards reveal">
+      <li class="lv-card">
+        <h3><span class="lv-k">Essentials</span> Stands and software. Your staff visits.</h3>
+        <p class="plan-price"><strong>$100</strong> a month</p>
+        <p class="plan-setup">Plus a $100 setup fee for your stands</p>
+        <ul class="dn-checks">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Custom stands with your logo, your services and a QR code</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Your list of nearby businesses that share your customers, with competitors kept off your routes</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Logins we set up for your staff to log every visit and conversation</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Every visit, scan and callback request tracked</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Your whole network in one view, with the status of each business</span></li>
+        </ul>
+        <a class="btn btn-ghost" href="/contact?about=essentials">Book a call about Essentials</a>
+      </li>
+      <li class="lv-card lv-full">
+        <h3><span class="lv-k">Route Runners</span> Stands, software and our team on the routes.</h3>
+        <p class="plan-price"><strong>$500</strong> a month</p>
+        <p class="plan-setup">Plus a $100 setup fee for your stands</p>
+        <ul class="dn-checks">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Essentials</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Our Route Runners run 2 routes a month for you</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>They place your stands, check on them and log every visit</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>They grow your network around the businesses that work for you</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>We ask each partner to promote one business of your kind: yours</span></li>
+        </ul>
+        <a class="btn btn-light" href="/contact?about=route-runners">Book a call about <span class="nowrap">Route Runners</span></a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 3. The stands (November 28, 2026): the owner's photos of three counter displays (real businesses, used
      unchanged with the owner's permission; moved here from the hero). ===== -->
 <section class="section bg-paper stands-band" aria-labelledby="stands-h" id="stands">
   <div class="wrap">
@@ -125,7 +166,7 @@
   </div>
 </section>
 
-<!-- ===== 3. Where your stands go (November 28, 2026). The six
+<!-- ===== 4. Where your stands go (November 28, 2026). The six
      kinds of business the client portal can find (our-wellness-portal/server/network/config.ts), the three lines that keep competitors out (no competitors and approving the
      list hold on both plans; one business of your kind holds when Route Runners visit and sign each partner), then one card
      per industry page whose JSON does not say "home": false (built by tools/build-industries.mjs). Keep id="industries":
@@ -163,7 +204,7 @@
   </div>
 </section>
 
-<!-- ===== 4. How it works (November 28, 2026): four steps, the same on both plans except who runs the routes. ===== -->
+<!-- ===== 5. How it works (November 28, 2026): four steps, the same on both plans except who runs the routes. ===== -->
 <section class="section bg-stone" aria-labelledby="how-h" id="how">
   <div class="wrap">
     <div class="section-head center reveal">
@@ -180,48 +221,40 @@
   </div>
 </section>
 
-<!-- ===== 5. Pricing (November 28, 2026: the owner's prices). Two plans, the same $100 setup fee; the only difference
-     is who runs the routes. No stand count is listed (the owner's call). ===== -->
-<section class="section bg-paper" aria-labelledby="plans-h" id="plans">
+<!-- ===== 6. Which plan fits (November 29, 2026: the owner's brief, Route Runners against running it yourself). Who each plan
+     is for, in plain conditions; no figures here (the prices live in #plans), no results and no promises the portal cannot keep. ===== -->
+<section class="section bg-stone" aria-labelledby="compare-h" id="compare">
   <div class="wrap">
     <div class="section-head center reveal">
       <div class="rule" aria-hidden="true"></div>
-      <p class="eyebrow">Pricing</p>
-      <h2 id="plans-h">Two plans. <em class="dn-line">You pick who visits the businesses.</em></h2>
-      <p class="intro">Both plans include your custom stands and the software.</p>
+      <p class="eyebrow">Which plan fits</p>
+      <h2 id="compare-h">Run it yourself, <em class="dn-line">or hand it to Route Runners.</em></h2>
+      <p class="intro">Same stands, same software. The difference is whose time goes into the visits.</p>
     </div>
-    <ul class="lv-cards plan-cards reveal">
+    <ul class="lv-cards fit-cards reveal">
       <li class="lv-card">
-        <h3><span class="lv-k">Essentials</span> Your staff places the stands and visits.</h3>
-        <p class="plan-price"><strong>$100</strong> a month</p>
-        <p class="plan-setup">Plus a $100 setup fee for your stands</p>
+        <h3><span class="lv-k">Essentials</span> Run it yourself if:</h3>
         <ul class="dn-checks">
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Custom stands with your logo, your services and a QR code</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Your list of nearby businesses that share your customers, with competitors kept off your routes</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Logins we set up for your staff to log every visit and conversation</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Every visit, scan and callback request tracked</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Your whole network in one view, with the status of each business</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Someone on your team can step out to visit nearby businesses</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>You want your own staff to build the relationships</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>You want to set the pace of your visits</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>You want the lowest monthly cost</span></li>
         </ul>
-        <a class="btn btn-ghost" href="/contact?about=essentials">Book a call about Essentials</a>
       </li>
       <li class="lv-card lv-full">
-        <h3><span class="lv-k">Route Runners</span> Our Route Runners do it for you.</h3>
-        <p class="plan-price"><strong>$500</strong> a month</p>
-        <p class="plan-setup">Plus a $100 setup fee for your stands</p>
+        <h3><span class="lv-k">Route Runners</span> Hand it off if:</h3>
         <ul class="dn-checks">
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Essentials</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Our Route Runners run 2 routes a month for you</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>They place your stands, check on them and log every visit</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>They grow your network around the businesses that work for you</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>We ask each partner to promote one business of your kind: yours</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Your team is busy with customers and can&rsquo;t leave the front desk</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>You want 2 routes a month run for you</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>You want your stands placed and checked for you</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>You want your network to keep growing without managing it</span></li>
         </ul>
-        <a class="btn btn-light" href="/contact?about=route-runners">Book a call about <span class="nowrap">Route Runners</span></a>
       </li>
     </ul>
   </div>
 </section>
 
-<!-- ===== 6. Your portal, on the green band (November 28, 2026: every visit and scan, where each business stands). Screens
+<!-- ===== 7. Your portal, on the green band (November 28, 2026: every visit and scan, where each business stands). Screens
      and figures from the portal's demo account; the demo label and the five figures stay exactly as they are. The
      screens fade up like every other block. ===== -->
 <section class="section bg-ink owc-dash-band" aria-labelledby="dashboard-h" id="dashboard">
@@ -297,6 +330,7 @@
     <p class="intro">We&rsquo;ll show you the businesses near you where your stands would go.</p>
     <div class="actions">
       <a class="btn btn-light" href="/contact">Book a call</a>
+      <a class="btn btn-outline-light" href="/contact?about=matches">See businesses near you</a>
       <a class="btn btn-outline-light" href="tel:+13312716851"><svg aria-hidden="true"><use href="#i-phone"/></svg>331-271-6851</a>
     </div>
     <p class="owc-final-note">Call or text. You&rsquo;ll talk to the owner.</p>

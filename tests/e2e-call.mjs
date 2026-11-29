@@ -488,12 +488,12 @@ await scenario('home: the half orb builds its network, clear of the words, with 
   }
 });
 
-await scenario('home (November 28, 2026): the stands first, then where they go, how it works, the two plans, the portal and the call; each one showing; the buttons land where they say', async () => {
+await scenario('home (November 29, 2026): the two plans right under the hero, then the stands, where they go, how it works, which plan fits, the portal and the call; each one showing; the buttons land where they say', async () => {
   for (const [width, motion] of [[320, 'reduce'], [390, 'no-preference'], [768, 'reduce'], [1280, 'no-preference']]) {
     const s = await open({ path: '/', width, height: 844, motion });
-    assert.deepEqual(await s.page.$$eval('main > section', (l) => l.map((x) => x.id || x.className.split(' ')[0])), ['hero-orb', 'stands', 'industries', 'how', 'plans', 'dashboard', 'book'], `${width}px: the hero, the stands, where they go, how it works, pricing, the portal, the call`);
+    assert.deepEqual(await s.page.$$eval('main > section', (l) => l.map((x) => x.id || x.className.split(' ')[0])), ['hero-orb', 'plans', 'stands', 'industries', 'how', 'compare', 'dashboard', 'book'], `${width}px: the hero, pricing, the stands, where they go, how it works, which plan fits, the portal, the call`);
     const heads = await s.page.$$eval('main > section[id] .eyebrow', (l) => l.map((e) => e.textContent.trim()));
-    assert.deepEqual(heads, ['The stands', 'Where your stands go', 'How it works', 'Pricing', 'Your portal'], `${width}px: the sections' labels`);
+    assert.deepEqual(heads, ['Pricing', 'The stands', 'Where your stands go', 'How it works', 'Which plan fits', 'Your portal'], `${width}px: the sections' labels`);
     assert.equal(await s.page.locator('.hero-points > li').count(), 3, 'three benefit lines in the hero');
     assert.equal(await s.page.locator('#stands .stands-photos img').count(), 3, 'the three stands');
     assert.equal(await s.page.locator('#industries .share-types > li').count(), 6, 'six kinds of business');
@@ -501,10 +501,11 @@ await scenario('home (November 28, 2026): the stands first, then where they go, 
     assert.equal(await s.page.locator('#industries .ind-grid .ind-card').count(), 5, 'then the five industry cards');
     assert.equal(await s.page.locator('#how .how-steps > li').count(), 4, 'four steps');
     assert.deepEqual(await s.page.$$eval('#plans .plan-cards .lv-k', (l) => l.map((h) => h.textContent.trim())), ['Essentials', 'Route Runners']);
+    assert.deepEqual(await s.page.$$eval('#compare .fit-cards .lv-k', (l) => l.map((h) => h.textContent.trim())), ['Essentials', 'Route Runners']);
     assert.deepEqual(await s.page.$$eval('#plans .plan-price', (l) => l.map((h) => h.textContent.replace(/\s+/g, ' ').trim())), ['$100 a month', '$500 a month']);
     const body = await s.page.evaluate(() => document.body.innerText);
     assert.doesNotMatch(body, /Level\s*[12]\b|sample|before we leave|coffee|treats/i, `${width}px: no numbered labels, no stop-logging promise, no treats on the home page`);
-    for (const sel of ['#stands .stands-photos', '#industries .share-types', '#industries .never-cards', '#how .how-steps', '#plans .plan-cards', '#dashboard .own-stats']) {
+    for (const sel of ['#plans .plan-cards', '#stands .stands-photos', '#industries .share-types', '#industries .never-cards', '#how .how-steps', '#compare .fit-cards', '#dashboard .own-stats']) {
       await s.page.locator(sel).scrollIntoViewIfNeeded();
       await s.page.waitForTimeout(motion === 'reduce' ? 80 : 900);
       assert.equal(await s.page.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).opacity === '1'; }), true, `${width}px: ${sel} shows`);
@@ -518,10 +519,9 @@ await scenario('home (November 28, 2026): the stands first, then where they go, 
   }
   {
     const s = await open({ path: '/', width: 1280, height: 900 });
-    await s.page.click('.hero-orb a[href="#plans"]');
-    await s.page.waitForTimeout(600);
-    const top = await s.page.$eval('#plans', (el) => el.getBoundingClientRect().top);
-    assert.ok(top >= -5 && top < 300, `See pricing lands on the two plans (top ${Math.round(top)})`);
+    await Promise.all([s.page.waitForURL('**/contact?about=matches'), s.page.click('.hero-orb a[href="/contact?about=matches"]')]);
+    await s.page.waitForTimeout(200);
+    assert.equal(await s.page.inputValue('#call-message'), 'Show me the businesses near me where my stands would go.', 'See businesses near you asks for the list');
     for (const [key, message] of [['essentials', "I'm interested in Essentials: the stands and the software, with my team running the routes."], ['route-runners', "I'm interested in Route Runners: your team running the routes for me."]]) {
       await s.page.goto(`${BASE}/`);
       await s.page.locator(`#plans a[href="/contact?about=${key}"]`).scrollIntoViewIfNeeded();
