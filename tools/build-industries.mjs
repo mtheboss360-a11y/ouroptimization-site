@@ -7,6 +7,11 @@
 // The site has no build step on Netlify: run this locally after editing the data, and commit its output.
 // The header, footer, head script and structured data are copied from index.html, so every page stays identical
 // to the rest of the site. Nothing here is time-based: the same data always builds the same bytes.
+//
+// December 2, 2026: one template for all eight pages, the $600 managed plan. Our runner visits 20 nearby businesses
+// that share the client's customers (never a competitor) with coffee, donuts or breakfast, asks permission, and places
+// the client's custom QR and NFC countertop stand in a visible spot. Every line about the plan, the price, the stand and
+// the portal is written once, here; the data holds only what differs by industry.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -28,22 +33,26 @@ export function loadIndustries() {
   const list = readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
   list.sort((a, b) => a.order - b.order);
   const problems = [];
-  const need = ['slug', 'order', 'name', 'noun', 'healthcare', 'title', 'description', 'cardBlurb', 'h1', 'h1Em', 'intro', 'partnersIntro',
-    'partners', 'treatsIntro', 'treatExamples', 'portalNote', 'faq', 'aboutKey', 'aboutText'];
-  // the full template's own blocks; a focused page (November 23, 2026) says these things in the home page's beats instead,
-  // and needs the word for the people it serves ("clients") and the kinds of business that compete with it
-  const FULL = ['notesTitle', 'notes', 'exclusivity'];
-  const FOCUSED = ['people', 'competitors'];
+  // people: the word for who the client serves, as the hosts see them ("Same families, different businesses.");
+  // competitors: what the stand never goes to, read after "We never place your stand at" ("another dental practice")
+  const need = ['slug', 'order', 'name', 'noun', 'people', 'competitors', 'healthcare', 'title', 'description', 'cardBlurb', 'h1', 'h1Em',
+    'intro', 'partnersIntro', 'partners', 'treatsIntro', 'treatExamples', 'portalNote', 'faq', 'aboutKey', 'aboutText'];
+  // the old offer's blocks (the "focused" and "full" templates, the notes and the "When our team visits" exclusivity line)
+  // came off on December 2, 2026: one template, one managed plan
+  const RETIRED = ['focused', 'notesTitle', 'notes', 'exclusivity'];
   for (const d of list) {
-    const focused = d.focused === true;
-    for (const k of [...need, ...(focused ? FOCUSED : FULL)]) if (d[k] === undefined || d[k] === '') problems.push(`${d.slug}: missing ${k}`);
-    if (focused) for (const k of FULL) if (k in d) problems.push(`${d.slug}: ${k} is not used on a focused page`);
+    for (const k of need) if (d[k] === undefined || d[k] === '') problems.push(`${d.slug}: missing ${k}`);
+    for (const k of RETIRED) if (k in d) problems.push(`${d.slug}: ${k} is retired (December 2, 2026: one template for the managed plan)`);
     if (!/^[a-z0-9-]+$/.test(d.slug || '')) problems.push(`${d.slug}: bad slug`);
     if ((d.partners || []).length !== 6) problems.push(`${d.slug}: needs exactly 6 partners`);
-    if (focused) for (const p of d.partners || []) if (!/^i-[a-z]+$/.test(p.icon || '')) problems.push(`${d.slug}: ${p.name} needs an icon (a sprite id such as i-gym)`);
-    if (!focused && (d.notes || []).length !== 3) problems.push(`${d.slug}: needs exactly 3 notes`);
+    // partner icons are optional, but all six or none (with icons the cards use the home page's icon layout)
+    const icons = (d.partners || []).filter((p) => 'icon' in p).length;
+    if (icons && icons !== 6) problems.push(`${d.slug}: give all six partners an icon, or none`);
+    if (icons) for (const p of d.partners) if (!/^i-[a-z]+$/.test(p.icon || '')) problems.push(`${d.slug}: ${p.name} needs an icon (a sprite id such as i-gym)`);
+    if ((d.treatExamples || []).length !== 3) problems.push(`${d.slug}: needs exactly 3 treat examples`);
+    if (/^another |^a /.test(d.competitors || '') === false) problems.push(`${d.slug}: competitors reads after "We never place your stand at" (start with "another")`);
     const questions = (d.faq || []).length;
-    if (focused ? questions < 2 || questions > 3 : questions !== 3) problems.push(`${d.slug}: needs ${focused ? '2 or 3' : 'exactly 3'} questions`);
+    if (questions < 2 || questions > 3) problems.push(`${d.slug}: needs 2 or 3 questions`);
     const t = d.title || '';
     if (t.length < 15 || t.length > 70 || !t.endsWith(' | Local Impressions')) problems.push(`${d.slug}: title "${t}" (${t.length})`);
     const desc = esc(d.description || '');
@@ -52,8 +61,12 @@ export function loadIndustries() {
     const all = JSON.stringify(d);
     if (/[–—]/.test(all)) problems.push(`${d.slug}: an em or en dash`);
     if (/courtesy|complimentary|gift card|testimonial/i.test(all)) problems.push(`${d.slug}: a retired or forbidden word`);
-    // November 22, 2026: no pricing anywhere, no placeholders, no old slogan; the home hero's line stays on the home page
-    if (/\$\s?\d|pricing|\btrial\b|first-month|\bplans?\b|founding|guarantee|money back|\bfees?\b|minimum term|month to month|at no charge|no extra cost|included in your|outsourced|boots on the ground|whether or not/i.test(all)) problems.push(`${d.slug}: pricing, the old slogan or a line that belongs on another page`);
+    // December 2, 2026: the one price is the managed plan's $600 a month (the template prints the rest of the plan). The old
+    // offer stays out: the trial, the Neighborhood and Community plans, guarantees and refunds, 5 businesses per route,
+    // 1 or 2 routes, the "Your team visits / Our team visits" levels, the tap-to-schedule staff card and Treats for Staff.
+    // No placeholders, no "sample", and the home hero's line stays on the home page.
+    if (/\$\s?(?!600\b)\d|\btrial\b|first-month|neighbou?rhood plan|community plan|\bplans\b|founding|guarantee|money back|refund|30[- ]day|minimum term|month to month|at no charge|no extra cost|included in your|outsourced|boots on the ground|whether or not/i.test(all)) problems.push(`${d.slug}: a price other than $600, the old offer's terms, the old slogan or a line that belongs on another page`);
+    if (/\b(5|five) businesses\b|\bper route\b|\b(1|one) or (2|two) routes\b|\b(your|our) team visits\b|tap-to-schedule|staff cards?\b|treats for staff|\bsamples?\b/i.test(all)) problems.push(`${d.slug}: the old offer (routes of 5, team levels, staff cards, Treats for Staff) or the word "sample"`);
     if (/\[[A-Z][A-Z :,'-]+\]/.test(all)) problems.push(`${d.slug}: placeholder text`);
     if (/[<>]|&[a-z]+;/i.test(all)) problems.push(`${d.slug}: HTML in the data (write plain text)`);
     if (d.healthcare && !d.faq.some((q) => q.a.includes('Partner programs for healthcare practices are reviewed for compliance with applicable state rules before launch.'))) problems.push(`${d.slug}: the healthcare compliance sentence is missing`);
@@ -80,23 +93,14 @@ function shell() {
   for (const f of files) for (const m of read(f).matchAll(/<symbol id="([\w-]+)"[\s\S]*?<\/symbol>/g)) if (!symbols.has(m[1])) symbols.set(m[1], m[0]);
   // icons no served page holds any more (i-sparkle since the dinners page was retired, November 24, 2026); pages still win
   for (const m of scenesSrc.matchAll(/<symbol id="([\w-]+)"[\s\S]*?<\/symbol>/g)) if (!symbols.has(m[1])) symbols.set(m[1], m[0]);
-  return { header, footer, headScript, ld, ogAlt, scenes: { treats: scene('treats'), chat: scene('chat'), tap: scene('tap') }, symbols };
+  // December 2, 2026: two of the clay scenes (the coffee at a front desk, and the stand on a counter), at the width of the
+  // two-column split they now sit in (as on /field-team)
+  const wide = (h) => h.replaceAll('(min-width:900px) 360px', '(min-width:900px) 480px');
+  return { header, footer, headScript, ld, ogAlt, scenes: { treats: wide(scene('treats')), tap: wide(scene('tap')) }, symbols };
 }
 
 const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const ARROW = icon('i-arrow');
-
-const PH = '(max-width:759.98px)';
-const SHOT_SIZES = '(min-width:1180px) 640px, (min-width:900px) 52vw, calc(100vw - 64px)';
-const PHONE_SIZES = 'min(286px, calc(82vw - 14px))';
-const resultsPicture = (alt) => '<picture>'
-  + `<source media="${PH}" type="image/avif" srcset="/assets/img/portal2-phone-routes-390.avif 390w, /assets/img/portal2-phone-routes-780.avif 780w" sizes="${PHONE_SIZES}" width="780" height="1688">`
-  + `<source media="${PH}" type="image/webp" srcset="/assets/img/portal2-phone-routes-390.webp 390w, /assets/img/portal2-phone-routes-780.webp 780w" sizes="${PHONE_SIZES}" width="780" height="1688">`
-  + `<source media="${PH}" srcset="/assets/img/portal2-phone-routes-780.jpg 780w" sizes="${PHONE_SIZES}" width="780" height="1688">`
-  + `<source type="image/avif" srcset="/assets/img/portal2-routes-800.avif 800w, /assets/img/portal2-routes-1280.avif 1280w, /assets/img/portal2-routes-1920.avif 1920w" sizes="${SHOT_SIZES}" width="1280" height="800">`
-  + `<source type="image/webp" srcset="/assets/img/portal2-routes-800.webp 800w, /assets/img/portal2-routes-1280.webp 1280w, /assets/img/portal2-routes-1920.webp 1920w" sizes="${SHOT_SIZES}" width="1280" height="800">`
-  + `<img src="/assets/img/portal2-routes-1280.jpg" width="1280" height="800" alt="${alt}" loading="lazy" decoding="async">`
-  + '</picture>';
 
 /* ---------- the focused template (November 23, 2026; the med spa page first) ----------
    The home page's beats, for one kind of business, after the hero: 2. who shares your clients (#partners), 3. who we

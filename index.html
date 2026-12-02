@@ -177,23 +177,24 @@
   </div>
 </section>
 
-<!-- ===== 4. Where your stands go (December 2, 2026). Six kinds of business the client portal can find and route to
-     (our-wellness-portal/server/network/config.ts), then one card per industry page whose JSON does not say "home": false
-     (built by tools/build-industries.mjs). Keep id="industries": the menu links here and /industries redirects here. ===== -->
+<!-- ===== 4. Who shares your customers (production's section, unchanged in this release). Six kinds of business that
+     come up again and again in the partner lists in tools/industries/*.json, then one card per industry page (built by
+     tools/build-industries.mjs from tools/industries/*.json). Keep id="industries": the menu links here and /industries
+     redirects here. ===== -->
 <section class="section who-for" aria-labelledby="industries-h" id="industries">
   <div class="wrap">
     <div class="section-head center reveal">
-      <p class="eyebrow">Where your stands go</p>
-      <h2 id="industries-h">Same customers. <em class="dn-line">Never your competitor.</em></h2>
-      <p class="intro">Your customers don&rsquo;t only come to you. They go to the gym, the salon and the shops nearby. That&rsquo;s where your stands go.</p>
+      <p class="eyebrow">Who shares your customers</p>
+      <h2 id="industries-h">Same customers, <em class="dn-line">different businesses.</em></h2>
+      <p class="intro">Your customers don&rsquo;t only come to you. They go to the gym, the salon and the shops nearby. We find those businesses near you.</p>
     </div>
     <ul class="cardgrid icon-side share-types reveal">
       <li><svg aria-hidden="true"><use href="#i-gym"/></svg><h3>Gyms and fitness studios</h3><p>Members come in all week, and the staff know their routines.</p></li>
       <li><svg aria-hidden="true"><use href="#i-yoga"/></svg><h3>Yoga and pilates studios</h3><p>Regulars come back every week, and the front desk knows them by name.</p></li>
-      <li><svg aria-hidden="true"><use href="#i-people"/></svg><h3>Physical therapy and chiropractic</h3><p>Patients come in every week for months at a time.</p></li>
       <li><svg aria-hidden="true"><use href="#i-salon"/></svg><h3>Hair and nail salons</h3><p>Clients come back every few weeks and know the staff well.</p></li>
-      <li><svg aria-hidden="true"><use href="#i-shop"/></svg><h3>Juice bars and health food stores</h3><p>Regulars stop in every week and already spend on their health.</p></li>
-      <li><svg aria-hidden="true"><use href="#i-shop"/></svg><h3>Running and sporting goods stores</h3><p>Shoppers ask the staff for advice and like to shop close to home.</p></li>
+      <li><svg aria-hidden="true"><use href="#i-shop"/></svg><h3>Boutiques and bridal shops</h3><p>Shoppers ask the staff for advice and like to shop close to home.</p></li>
+      <li><svg aria-hidden="true"><use href="#i-family"/></svg><h3>Daycares and kids&rsquo; schools</h3><p>Parents come by at <span class="nowrap">drop-off</span> and <span class="nowrap">pick-up</span>, and the staff know every family.</p></li>
+      <li><svg aria-hidden="true"><use href="#i-lease"/></svg><h3>Apartment leasing offices</h3><p>New residents ask the leasing team for the good local spots.</p></li>
     </ul>
     <h3 class="share-pick reveal">Which ones fit depends on what you sell. <span class="dn-line">Pick your industry to see your matches.</span></h3>
     <ul class="ind-grid reveal">
@@ -237,8 +238,8 @@
       <h2 id="portal-h">Every host, every stop, <em class="dn-line">every scan.</em></h2>
       <p class="intro">Taps, scans and form sign-ups for each host business. Bookings only when verified.</p>
     </div>
-    <!-- portal-gallery:start -->
-    <!-- portal-gallery:end -->
+    <!-- slot:managed-gallery:start (filled by tools/import-portal-shots.py from the verified portal commit) -->
+    <!-- slot:managed-gallery:end -->
   </div>
 </section>
 

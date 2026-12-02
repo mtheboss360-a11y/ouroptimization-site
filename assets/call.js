@@ -28,7 +28,10 @@
        pricing, they prefill a plain call request.
      November 20, 2026: the Field Team page and the eight industry pages under /industries/ get a key each, named
      after the last part of the URL (/industries/dental links to /contact?about=dental). Each industry message
-     matches the aboutText in tools/industries/<slug>.json. */
+     matches the aboutText in tools/industries/<slug>.json.
+     December 2, 2026: the $600 managed plan replaced the two old levels. 'managed' and 'software-only' are the new
+     keys (the home page, How it works and the FAQ link to them). The old keys keep working: 'level-1' (your own team
+     visits) now prefills the software-only message and 'level-2' (our team visits) the managed plan message. */
   var ABOUT = {
     'pricing': "I'd like to book a call.",
     'referral-network': "I'm asking about referral routes.",
@@ -42,8 +45,10 @@
     'flyer-drops': "I'm asking about referral routes.",
     'google-ads': "I'm asking about Google Ads in my own account.",
     'field-team': "I'm asking about the field team.",
-    'level-1': "I'm interested in my team visiting the businesses.",
-    'level-2': "I'm interested in your team visiting the businesses.",
+    'level-1': "I'm asking about software only, with my own team visiting.",
+    'level-2': "I'm interested in the $600 managed plan.",
+    'managed': "I'm interested in the $600 managed plan.",
+    'software-only': "I'm asking about software only, with my own team visiting.",
     'portals': "I'd like to see the portals.",
     'med-spas': "I'm asking about referral partners for my med spa.",
     'dental': "I'm asking about referral partners for my dental practice.",

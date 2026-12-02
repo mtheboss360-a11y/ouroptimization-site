@@ -1,0 +1,20 @@
+{
+  "owner-network": {
+    "who": "Owner",
+    "title": "Your network.",
+    "caption": "The host businesses near you, and the status of each one.",
+    "alt": ""
+  },
+  "owner-routes": {
+    "who": "Owner",
+    "title": "Your routes.",
+    "caption": "Every introduction, install and check-in, stop by stop.",
+    "alt": ""
+  },
+  "runner": {
+    "who": "Runner",
+    "title": "The runner's day.",
+    "caption": "Each stop in order, and what to do there.",
+    "alt": ""
+  }
+}
