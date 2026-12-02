@@ -92,6 +92,9 @@ describe('/contact: the call form', () => {
     assert.match(t, /We use these details to call you back about your request\./);
     assert.match(t, /We show you your matched businesses/);
     assert.match(t, /We work with local businesses in Chicago's western suburbs\./);
+    /* December 2, 2026: what the call covers, for the managed plan */
+    assert.deepEqual([...byId(html, 'call').matchAll(/<ul class="dn-oncall">([\s\S]*?)<\/ul>/g)].flatMap((m) => [...m[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((x) => text(x[1]))),
+      ['We show you your matched businesses', 'What our runner does on each visit', 'The $600 plan and your month-end invoice', 'The one-page partner agreement']);
   });
 });
 
@@ -244,8 +247,12 @@ describe('call.js: ?about= prefill', () => {
     'google-ads': "I'm asking about Google Ads in my own account.",
     // November 20, 2026: the Field Team page and the eight industry pages (the industry keys and messages come from tools/industries/*.json)
     'field-team': "I'm asking about the field team.",
-    'level-1': "I'm interested in my team visiting the businesses.",
-    'level-2': "I'm interested in your team visiting the businesses.",
+    // December 2, 2026: the two old levels gave way to the $600 managed plan and software only. The old keys keep working:
+    // level-1 (your own team visited) prefills software only, level-2 (our team visited) the managed plan.
+    'level-1': "I'm asking about software only, with my own team visiting.",
+    'level-2': "I'm interested in the $600 managed plan.",
+    'managed': "I'm interested in the $600 managed plan.",
+    'software-only': "I'm asking about software only, with my own team visiting.",
     'portals': "I'd like to see the portals.",
     'auto-shops': "I'm asking about referral partners for my auto shop.",
     'chiropractic-physical-therapy': "I'm asking about referral partners for my chiropractic or physical therapy practice.",
@@ -271,10 +278,25 @@ describe('call.js: ?about= prefill', () => {
     assert.equal(call.aboutFromSearch('?ref=x&about=Review-Tags'), 'review-tags');
     assert.equal(call.aboutFromSearch('?about=%20website-design%20'), 'website-design');
   });
-  test('the two ways to run it prefill in plain words: no "Level 1" or "Level 2" in any message (November 23, 2026)', () => {
-    for (const [key, message] of Object.entries(call.ABOUT)) assert.doesNotMatch(message, /\bLevel\s*[12]\b/i, key);
-    assert.match(call.prefillFor('?about=level-1', ''), /my team visiting/);
-    assert.match(call.prefillFor('?about=level-2', ''), /your team visiting/);
+  test('the two offers prefill in plain words (December 2, 2026): managed and software-only; the old level keys land on them', () => {
+    for (const [key, message] of Object.entries(call.ABOUT)) assert.doesNotMatch(message, /\bLevel\s*[12]\b|your team visiting the businesses|trial|Neighbou?rhood|Community plan/i, key);
+    assert.equal(call.prefillFor('?about=managed', ''), "I'm interested in the $600 managed plan.");
+    assert.equal(call.prefillFor('?about=software-only', ''), "I'm asking about software only, with my own team visiting.");
+    assert.equal(call.prefillFor('?about=level-2', ''), call.prefillFor('?about=managed', ''), 'our team visited: the managed plan');
+    assert.equal(call.prefillFor('?about=level-1', ''), call.prefillFor('?about=software-only', ''), 'your own team visited: software only');
+    for (const [key, message] of Object.entries(call.ABOUT)) {
+      for (const m of message.matchAll(/\$\s?(\d[\d,]*)/g)) assert.equal(m[1], '600', `${key}: the only price is the plan's $600`);
+    }
+  });
+  test('every ?about= key a page links to is one call.js knows (no link prefills nothing)', () => {
+    const used = new Set();
+    for (const p of PAGES) for (const l of links(read(p.file))) {
+      const m = /^\/contact\?about=([\w-]+)/.exec(l.href || '');
+      if (m) used.add(m[1]);
+    }
+    for (const k of used) assert.ok(Object.hasOwn(call.ABOUT, k), `?about=${k} is linked but call.js has no message for it`);
+    for (const k of ['managed', 'software-only']) assert.ok(used.has(k), `a page links ?about=${k}`);
+    for (const k of ['level-1', 'level-2', 'pricing']) assert.ok(!used.has(k), `no page links the retired ?about=${k}`);
   });
   test('anything else is ignored', () => {
     for (const s of ['', '?', '?about=', '?about=seo', '?about=website-design-x', '?xabout=review-tags', '?about=%E0%A4%A', '?about=__proto__', '?about=constructor']) {
