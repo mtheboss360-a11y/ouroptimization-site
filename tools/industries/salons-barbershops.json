@@ -3,13 +3,15 @@
   "order": 5,
   "name": "Salons & Barbershops",
   "noun": "salon or barbershop",
+  "people": "clients",
+  "competitors": "another salon or barbershop",
   "healthcare": false,
   "title": "Referral Partners for Salons and Barbershops | Local Impressions",
   "description": "We visit the bridal shops, boutiques and studios near your salon or barbershop in Oak Brook, Lombard and Hinsdale. You see every sign-up in your portal.",
   "cardBlurb": "We visit the bridal shops, boutiques and photo studios near you.",
   "h1": "Local referral partners",
   "h1Em": "for salons and barbershops.",
-  "intro": "We find businesses near you where people get ready for a big day. Every month we visit them and introduce your salon or barbershop by name.",
+  "intro": "We find businesses near you where people get ready for a big day. Our runner places your custom QR stand at 20 of them.",
   "partnersIntro": "People getting ready for a wedding, an interview or a night out stop here too.",
   "partners": [
     { "name": "Bridal shops", "why": "Once the dress is chosen, brides and their wedding parties think about hair." },
@@ -19,24 +21,17 @@
     { "name": "Tailors and dry cleaners", "why": "Regulars are getting suits and dresses ready for weddings and interviews." },
     { "name": "Event venues and planners", "why": "Every wedding, gala and party they host has guests who want their hair done." }
   ],
-  "treatsIntro": "We bring coffee and treats for the whole staff at every stop.",
+  "treatsIntro": "Our runner brings coffee, donuts or breakfast for the whole staff.",
   "treatExamples": [
-    "Coffee and scones for a bridal shop's Saturday team",
-    "Muffins and coffee for a gym's early front desk crew",
-    "Cookies and coffee for a dry cleaner's afternoon counter staff"
+    "Coffee and donuts for a bridal shop's Saturday team",
+    "Breakfast for a gym's early front desk crew",
+    "Coffee for a dry cleaner's afternoon counter staff"
   ],
   "portalNote": "Each sign-up lands in your portal. You or your front desk call and book them like any other client.",
-  "notesTitle": "Made for salons and barbershops.",
-  "notes": [
-    { "title": "A one-page partner agreement", "text": "When our team visits, you and each partner agree to promote each other. Nobody is paid per referral or per customer." },
-    { "title": "No competing chairs", "text": "We never visit other salons or barbershops for you." },
-    { "title": "Your words only", "text": "We introduce your salon or barbershop only in words you approve." }
-  ],
-  "exclusivity": "When our team visits, partners agree to promote one salon or barbershop like yours, and only yours, for as long as you are a client.",
   "faq": [
     { "q": "Can we keep the relationships we already have?", "a": "Yes. We skip businesses you already work with unless you ask, and those relationships stay yours." },
-    { "q": "Do I need to come along on the visits?", "a": "No. Our field team makes every visit, and you see each stop in your portal." },
-    { "q": "What do you leave at each business?", "a": "We leave your approved displays, with permission, and a card for each staff member. We restock every month." }
+    { "q": "Do I need to come along on the visits?", "a": "No. Our runner makes every visit, and you see each host in your portal." },
+    { "q": "What do you leave at each business?", "a": "Your custom countertop stand, with a QR code and an NFC tap. Our runner puts it in a visible spot the host agrees to, and tests it." }
   ],
   "aboutKey": "salons-barbershops",
   "aboutText": "I'm asking about referral partners for my salon or barbershop."

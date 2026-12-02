@@ -3,13 +3,15 @@
   "order": 4,
   "name": "Gyms & Fitness Studios",
   "noun": "gym or studio",
+  "people": "members",
+  "competitors": "another gym or fitness studio",
   "healthcare": false,
   "title": "Referral Partners for Gyms and Fitness Studios | Local Impressions",
   "description": "We visit the juice bars, running stores and shops near your gym or studio in Elmhurst, Hinsdale and Oak Brook. You see every sign-up in your portal.",
   "cardBlurb": "We visit the juice bars, running stores and meal prep shops near you.",
   "h1": "Local referral partners",
   "h1Em": "for gyms and fitness studios.",
-  "intro": "We find businesses near you that see people who want to get fit. Every month we visit them and introduce your gym or studio by name.",
+  "intro": "We find businesses near you that see people who want to get fit. Our runner places your custom QR stand at 20 of them.",
   "partnersIntro": "People who want to get moving stop at these places, and the staff know them.",
   "partners": [
     { "name": "Smoothie and juice bars", "why": "Their regulars stop in before or after a workout." },
@@ -19,24 +21,17 @@
     { "name": "Apartment leasing offices", "why": "New residents want a place to work out close to home." },
     { "name": "Bridal shops", "why": "Couples and wedding parties often want to get in shape before the big day." }
   ],
-  "treatsIntro": "We bring coffee and treats for everyone on shift, from the counter to the back office.",
+  "treatsIntro": "Our runner brings coffee, donuts or breakfast for everyone on shift, from the counter to the back office.",
   "treatExamples": [
     "Coffee and bagels for a smoothie bar's opening crew",
-    "Muffins and coffee for a leasing office's morning team",
-    "Cookies and iced coffee for a barbershop's Saturday crew"
+    "Breakfast for a leasing office's morning team",
+    "Coffee and donuts for a barbershop's Saturday crew"
   ],
   "portalNote": "Each sign-up lands in your portal. Your front desk calls to book a tour or a first class.",
-  "notesTitle": "Made for gyms and studios.",
-  "notes": [
-    { "title": "A one-page partner agreement", "text": "When our team visits, you and each partner agree to promote each other. Nobody is paid per referral or per customer." },
-    { "title": "Never another gym", "text": "We never visit other gyms or fitness studios for you. Every stop is a business that doesn't compete." },
-    { "title": "Your first-visit offer", "text": "Each staff card opens your first-visit offer, written in your words." }
-  ],
-  "exclusivity": "When our team visits, partners agree to promote one gym or studio like yours, and only yours, for as long as you are a client.",
   "faq": [
     { "q": "What if a business on the list feels too close to mine?", "a": "Take it off the list. We only visit the businesses you approve." },
-    { "q": "Can't I just walk into the juice bar next door myself?", "a": "You can. The hard part is finding the right businesses, visiting every month and tracking every sign-up." },
-    { "q": "Do I need to come along on the visits?", "a": "No. Our field team makes every visit, and you see each stop in your portal." }
+    { "q": "Can't I just walk into the juice bar next door myself?", "a": "You can. The hard part is finding the right businesses, going back every month and tracking every tap and scan." },
+    { "q": "Do I need to come along on the visits?", "a": "No. Our runner makes every visit, and you see each host in your portal." }
   ],
   "aboutKey": "gyms-fitness-studios",
   "aboutText": "I'm asking about referral partners for my gym or fitness studio."

@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, ROOT), 'utf8');
 const ORIGIN = 'https://ouroptimization.com';
-const TOWNS = ['Franklin Park', 'Oak Brook', 'Lombard', 'Elmhurst', 'Naperville', 'Downers Grove', 'Hinsdale'];
+const TOWNS = ['Oak Brook', 'Lombard', 'Elmhurst', 'Naperville', 'Downers Grove', 'Hinsdale'];
 
 /* ---------- text ---------- */
 // Plain text in the data becomes HTML: & < > " escaped, straight apostrophes curled the way the site writes them.
@@ -102,113 +102,29 @@ function shell() {
 const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const ARROW = icon('i-arrow');
 
-/* ---------- the focused template (November 23, 2026; the med spa page first) ----------
-   The home page's beats, for one kind of business, after the hero: 2. who shares your clients (#partners), 3. who we
-   never connect you with (#never), 4. how the connection is made (#visits), 5. what you see (#see, the portal in words),
-   then the questions and the call. No visit scenes, no portal screenshot and no demo figures: those live on the home page. The page-specific words come from the data (people,
-   partners and their icons, competitors, treatsIntro, treatExamples, portalNote); every line about the agreement, the
-   exclusivity and the treats is written here once, in the words of terms.html and /referral-network#agreement:
-   one of your kind is a commitment ("agrees to promote") and holds when our team visits; the coffee and treats sit in
-   their own block, with no word about referrals or sign-ups. */
+/* ---------- the page template (December 2, 2026: one template for all eight pages, the $600 managed plan) ----------
+   After the hero: 1. where your stand goes (#partners: the six kinds of host business, and never a competitor),
+   2. the first visit (#visits: the coffee scene; coffee, donuts or breakfast, permission and a visible spot),
+   3. the stand (#stand: the stand scene; the custom QR and NFC countertop stand, installed and tested),
+   4. getting to 20, then every month (#month: batches of 20 until 20 hosts, up to 30 field stops, monthly check-ins),
+   5. the price (#plan: $600 a month, billed at month-end and itemized, linking /#pricing),
+   6. your portal (#portal: taps, scans and form sign-ups for each host, bookings only when verified, linking /#portal;
+      no screenshots), then the questions and the call.
+   The data gives only what differs by industry (people, partners, competitors, treatsIntro, treatExamples, portalNote,
+   faq). The coffee is hospitality for the host's staff: no line ever ties it to referrals, sign-ups or results.
+   How many businesses say yes, and how fast, varies: no line here promises clients, bookings or a timeline. */
 const NOWRAP = (h) => h.replace(/\b([A-Za-z]+(?:-[A-Za-z]+)+)\b/g, '<span class="nowrap">$1</span>');
-function focusedBeats(d) {
-  const care = d.healthcare;
-  const people = esc(d.people);
-  const noun = esc(d.noun);
-  const out = [];
+const SIGNUP = '<span class="nowrap">sign-up</span>';
+const check = (i, b, rest) => `        <li>${icon(i)}<span><b>${b}</b> ${rest}</span></li>`;
 
-  // 2. who shares your clients: the six kinds of business, each with its icon and one plain line
-  out.push(`
-<section class="section bg-paper" aria-labelledby="partners-h" id="partners">
-  <div class="wrap">
-    <div class="section-head center reveal">
-      <p class="eyebrow">Who shares your ${people}</p>
-      <h2 id="partners-h">Same ${people}, <em class="dn-line">different businesses.</em></h2>
-      <p class="intro">${esc(d.partnersIntro)}</p>
-    </div>
-    <ul class="cardgrid icon-side share-types reveal">
-${d.partners.map((p) => `      <li>${icon(p.icon)}<h3>${esc(p.name)}</h3><p>${NOWRAP(esc(p.why))}</p></li>`).join('\n')}
-    </ul>
-  </div>
-</section>`);
-
-  // 3. who we never connect you with: no competitors, one of your kind (when our team visits), you approve every name
-  const never = [
-    ['i-no', 'No competitors', `We never put ${esc(d.competitors)} on your route.`],
-    ['i-shield', `One ${noun}, yours`, `When our team visits, each partner agrees to promote one ${noun}, yours, for as long as you are a client.`],
-    ['i-check', 'You approve every name', 'You approve the list before any visit, and you can cross any business off it. We skip any business you already work with unless you ask.']
-  ];
-  out.push(`
-<section class="section bg-stone" aria-labelledby="never-h" id="never">
-  <div class="wrap">
-    <div class="section-head center reveal">
-      <p class="eyebrow">Never a competitor</p>
-      <h2 id="never-h">Who we never <em class="dn-line">connect you with.</em></h2>
-      <p class="intro">Your partners share your ${people}, not your services. Here is how we keep it that way.</p>
-    </div>
-    <ul class="cardgrid never-cards reveal">
-${never.map(([i, h, p]) => `      <li>${icon(i)}<h3>${h}</h3><p>${p}</p></li>`).join('\n')}
-    </ul>
-    <p class="owc-more center reveal"><a class="textlink" href="/referral-network#agreement">What the partner agreement says${ARROW}</a></p>
-  </div>
-</section>`);
-
-  // 4. how the connection is made: the coffee and treats in their own block, then what every visit brings
-  const SIGNUP = '<span class="nowrap">sign-up</span>';
-  const cards = [
-    ['i-tap', 'A <span class="nowrap">tap-to-schedule</span> card for each staff member', `Every staff member we meet gets a personal card with an NFC tag and a QR code. A tap or a scan opens your <span class="nowrap">first-visit</span> offer and a short ${SIGNUP} form.`],
-    ['i-doc', 'A <span class="nowrap">one-page</span> partner agreement', `Every partner signs one. Each side promotes the other. Nobody is paid per referral or per ${care ? 'patient' : 'customer'}.${care ? '' : ' Partners never see who signed up.'}`],
-    ...(care ? [['i-lock', 'No patient records, ever', `We never receive patient records, and partners never see who signed up. The ${SIGNUP} form asks no health questions.`]] : []),
-    ['i-track', 'Every visit in your portal', 'Your portal logs each visit.']
-  ];
-  out.push(`
-<section class="section" aria-labelledby="visits-h" id="visits">
-  <div class="wrap">
-    <div class="section-head center reveal">
-      <p class="eyebrow">How the connection is made</p>
-      <h2 id="visits-h">In person, <em class="dn-line">every month.</em></h2>
-      <p class="intro">When our team visits, we go to every business on your route each month. Here is what happens on each visit.</p>
-    </div>
-    <div class="ind-treats visit-treats reveal">
-      <h3>Coffee and treats</h3>
-      <p>${esc(d.treatsIntro)}</p>
-      <ul class="ex-chips">
-${d.treatExamples.map((t) => `        <li>${esc(t)}</li>`).join('\n')}
-      </ul>
-      <p class="ind-modest">We keep it modest: coffee, pastries and snacks. Never gift cards, cash, free services or anything of real value.</p>
-      <a class="textlink" href="/field-team#treats">More about our visits${ARROW}</a>
-    </div>
-    <ul class="cardgrid icon-side ind-visit-cards reveal">
-${cards.map(([i, h, p, more]) => `      <li>${icon(i)}<h3>${h}</h3><p>${p}</p>${more || ''}</li>`).join('\n')}
-    </ul>${care ? `
-    <div class="visit-words reveal">
-      <p>${icon('i-pen')}<span><strong>Your words only.</strong> We make no medical or health claims. We describe your services only in words you approve.</span></p>
-      <a class="textlink" href="/faq#healthcare">Healthcare practices: how it works for you${ARROW}</a>
-    </div>
-    <p class="hipaa-line" data-flag="hipaaConfirmed" data-flag-text="hipaaText" hidden><span></span></p>` : ''}
-  </div>
-</section>`);
-
-  // 5. what you see: the portal, in words (no screenshot and no demo figures; those live on the home page)
-  out.push(`
-<section class="section bg-stone" aria-labelledby="see-h" id="see">
-  <div class="wrap">
-    <div class="section-head center reveal">
-      <p class="eyebrow">What you see</p>
-      <h2 id="see-h">Every stop, <em class="dn-line">every ${SIGNUP}.</em></h2>
-      <p class="intro">Your portal shows every route, every stop, the staff we met and every ${SIGNUP}. ${NOWRAP(esc(d.portalNote))}${care ? ' <span class="nowrap">Sign-ups</span> show how your campaign is doing and are never used to reward anyone.' : ''}</p>
-    </div>
-    <p class="owc-more center reveal"><a class="textlink" href="/portals">See the three portals${ARROW}</a></p>
-  </div>
-</section>`);
-  return out.join('\n');
-}
-
-/* ---------- the page template ---------- */
 function main(d) {
   const key = d.aboutKey;
   const care = d.healthcare;
+  const noun = esc(d.noun);
+  const people = esc(d.people);
+  const competitors = esc(d.competitors);
   const neighbors = d.partners.slice(0, 3).map((p) => p.name.toLowerCase());
+  const scenes = shell.cache.scenes;
   const out = [];
   out.push(`<main id="main" class="dn-page ind-page" tabindex="-1">`);
   out.push(`<!-- ===== Industry page: built by tools/build-industries.mjs from tools/industries/${d.slug}.json. Edit the data, then run node tools/build-industries.mjs ===== -->`);
@@ -230,103 +146,172 @@ function main(d) {
       <p class="dg-k">At a glance</p>
       <ul>
         <li>${icon('i-pin')}<span><b>Who we visit:</b> ${esc(neighbors.join(', '))}, and more.</span></li>
-        <li>${icon('i-coffee')}<span><b>Treats for Staff</b> on every visit.</span></li>
-        <li>${icon('i-track')}<span><b>Your portal:</b> every stop and every sign-up.</span></li>
-        <li>${icon('i-check')}<span><b>You approve</b> every business before we visit.</span></li>
+        <li>${icon('i-no')}<span><b>No competitors.</b> Your stand never goes to ${competitors}.</span></li>
+        <li>${icon('i-coffee')}<span><b>Our runner visits in person,</b> with coffee, donuts or breakfast.</span></li>
+        <li>${icon('i-tap')}<span><b>Your custom QR and NFC stand</b> on 20 counters near you.</span></li>
+        <li>${icon('i-doc')}<span><b>$600 a month,</b> billed at month-end.</span></li>
       </ul>
     </aside>
   </div>
 </section>`);
 
-  // a focused page (November 23, 2026; the med spa page first) tells its story in the home page's beats: see focusedBeats
-  if (d.focused === true) out.push(focusedBeats(d));
-  else {
-    // who shares your customers
-    out.push(`
+  // 1. where your stand goes: the six kinds of host business (with icons, the home page's icon layout), then never a competitor
+  const icons = d.partners.every((p) => p.icon);
+  out.push(`
 <section class="section bg-paper" aria-labelledby="partners-h" id="partners">
   <div class="wrap">
-    <div class="section-head reveal">
-      <p class="eyebrow">Who shares your customers</p>
-      <h2 id="partners-h">Businesses near you <em class="dn-line">that know your customers.</em></h2>
+    <div class="section-head center reveal">
+      <p class="eyebrow">Where your stand goes</p>
+      <h2 id="partners-h">Same ${people}, <em class="dn-line">different businesses.</em></h2>
       <p class="intro">${esc(d.partnersIntro)}</p>
     </div>
-    <ul class="cardgrid ind-partners reveal">
-${d.partners.map((p) => `      <li><h3>${esc(p.name)}</h3><p>${esc(p.why)}</p></li>`).join('\n')}
+    <ul class="cardgrid ${icons ? 'icon-side share-types' : 'ind-partners'} reveal">
+${d.partners.map((p) => `      <li>${icons ? icon(p.icon) : ''}<h3>${esc(p.name)}</h3><p>${NOWRAP(esc(p.why))}</p></li>`).join('\n')}
     </ul>
-    <p class="ind-excl reveal">${icon('i-shield')}<span>${esc(d.exclusivity)} <a href="/referral-network#agreement">How the agreement works</a>.</span></p>
+    <div class="visit-words reveal">
+      <p>${icon('i-no')}<span><strong>Never a competitor.</strong> We never place your stand at ${competitors}. You approve the list before we visit anyone.</span></p>
+      <a class="textlink" href="/referral-network#matching">How we choose the businesses${ARROW}</a>
+    </div>
   </div>
 </section>`);
 
-    // the visits: one line here; the Field Team page tells the whole visit
-    const scenes = shell.cache.scenes;
-    out.push(`
+  // 2. the first visit: the coffee is hospitality for the staff; then permission and a visible spot
+  out.push(`
 <section class="section" aria-labelledby="visits-h" id="visits">
+  <div class="wrap own-split">
+    <div class="own-split-art reveal">${scenes.treats}</div>
+    <div class="reveal">
+      <div class="rule" aria-hidden="true"></div>
+      <p class="eyebrow">The first visit</p>
+      <h2 id="visits-h">Coffee first. <em class="dn-line">Then we ask.</em></h2>
+      <p class="intro">${esc(d.treatsIntro)}</p>
+      <ul class="dn-checks">
+${check('i-coffee', 'Simple hospitality.', 'Never tied to referrals or <span class="nowrap">sign-ups</span>.')}
+${check('i-gift', 'Modest by design.', 'Never gift cards, cash, free services or anything of real value.')}
+${check('i-chat', 'We ask permission.', 'Will they host your stand? It is their call.')}
+${check('i-pin', 'A visible spot.', 'If they say yes, we agree where your stand goes.')}
+      </ul>
+      <div class="owc-more">
+        <p class="dg-k">For example</p>
+        <ul class="ex-chips">
+${d.treatExamples.map((t) => `          <li>${esc(t)}</li>`).join('\n')}
+        </ul>
+      </div>
+      <p class="owc-more"><a class="textlink" href="/field-team#treats">More about our visits${ARROW}</a></p>
+    </div>
+  </div>
+</section>`);
+
+  // 3. the stand: our runner comes back to every yes, installs the custom QR and NFC stand and tests it
+  out.push(`
+<section class="section bg-paper" aria-labelledby="stand-h" id="stand">
+  <div class="wrap own-split own-split-flip">
+    <div class="own-split-art reveal">${scenes.tap}</div>
+    <div class="reveal">
+      <div class="rule" aria-hidden="true"></div>
+      <p class="eyebrow">The stand</p>
+      <h2 id="stand-h">Your stand, <em class="dn-line">on their counter.</em></h2>
+      <p class="intro">Where they say yes, our runner comes back with your custom countertop stand.</p>
+      <ul class="dn-checks">
+${check('i-tap', 'QR code and NFC tap.', `A tap or a scan opens your ${SIGNUP} form.`)}
+${check('i-box', 'In the agreed spot,', 'where people at the counter see it.')}
+${check('i-check', 'Tested before we leave.', 'We make sure the tap and the scan work.')}
+${check('i-no', 'No referral rewards.', `Nobody is paid per referral or per ${care ? 'patient' : 'customer'}.`)}
+      </ul>
+      <p class="owc-more"><a class="textlink" href="/referral-network#nfc">About the stand${ARROW}</a></p>
+    </div>
+  </div>
+</section>`);
+
+  // 4. getting to 20, then every month: batches of 20 until 20 hosts; how many say yes, and how fast, varies
+  const steps = [
+    ['i-pin', 'We pick 20 businesses', `Nearby businesses that see the same ${people} you do. You approve the list.`],
+    ['i-route', 'Then the next 20', 'Not at 20 yet? We pick 20 more. We stop when 20 different businesses show a tested stand.'],
+    ['i-box', 'Up to 30 field stops a month', `Introductions, installations and <span class="nowrap">check-ins</span> all count. An installation counts as that host&rsquo;s visit for the month.`],
+    ['i-check', 'All 20, every month', 'Once all 20 are in, we visit each one monthly. We fill any gap and check every stand is visible and working.']
+  ];
+  out.push(`
+<section class="section" aria-labelledby="month-h" id="month">
+  <div class="wrap dn-how">
+    <div class="dn-how-head reveal">
+      <div class="rule" aria-hidden="true"></div>
+      <p class="eyebrow">Getting to 20</p>
+      <h2 id="month-h">We keep going <em class="dn-line">until 20 show your stand.</em></h2>
+      <p class="intro">How many say yes, and how fast, varies. We don&rsquo;t promise clients, bookings or a timeline.</p>
+    </div>
+    <ol class="dn-steps reveal">
+${steps.map(([i, h, p], n) => `      <li>
+        <span class="dn-step-n" aria-hidden="true">0${n + 1}</span>
+        <h3>${icon(i)}${h}</h3>
+        <p>${p}</p>
+      </li>`).join('\n')}
+    </ol>
+  </div>
+</section>`);
+
+  // 5. the price: the managed plan, billed at month-end and itemized (the example numbers stay on /#pricing)
+  out.push(`
+<section class="section bg-stone" aria-labelledby="plan-h" id="plan">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="rule" aria-hidden="true"></div>
+      <p class="eyebrow">Price</p>
+      <h2 id="plan-h">One plan. <em class="dn-line">$600 a month.</em></h2>
+      <p class="intro">Billed at month-end, with every line itemized.</p>
+      <dl class="invoice">
+        <div><dt>Managed plan</dt><dd>$600</dd></div>
+        <div><dt>New stands that month</dt><dd>Your agreed price per stand</dd></div>
+        <div><dt>Refreshments</dt><dd>Actual receipts, within your agreed budget</dd></div>
+      </dl>
+      <p class="owc-more"><a class="textlink" href="/#pricing">See pricing${ARROW}</a></p>
+    </div>
+    <div class="lv-card lv-full price-card reveal">
+      <p class="lv-k">Managed plan</p>
+      <h3>Our runner does it for you.</h3>
+      <p class="plan-price"><strong>$600</strong> a month</p>
+      <p class="plan-setup">Billed at month-end</p>
+      <ul class="dn-checks">
+        <li>${icon('i-check')}<span>20 host businesses near you, never competitors</span></li>
+        <li>${icon('i-check')}<span>Up to 30 field stops a month: introductions, installs and <span class="nowrap">check-ins</span></span></li>
+        <li>${icon('i-check')}<span>Coffee, donuts or breakfast for the staff on first visits</span></li>
+        <li>${icon('i-check')}<span>Your stands installed, tested and checked every month</span></li>
+        <li>${icon('i-check')}<span>Your portal: taps, scans and form <span class="nowrap">sign-ups</span> for each host</span></li>
+      </ul>
+      <a class="btn btn-light" href="/contact?about=${key}">Book a call</a>
+    </div>
+  </div>
+</section>`);
+
+  // 6. your portal, in words (no screenshots: the portal screens are on the home page, /#portal)
+  out.push(`
+<section class="section bg-paper" aria-labelledby="portal-h" id="portal">
   <div class="wrap">
     <div class="section-head center reveal">
-      <p class="eyebrow">In person</p>
-      <h2 id="visits-h">Coffee, treats <em class="dn-line">and a real hello.</em></h2>
-      <p class="intro">${esc(d.treatsIntro)}</p>
+      <div class="rule" aria-hidden="true"></div>
+      <p class="eyebrow">Your portal</p>
+      <h2 id="portal-h">Every host, <em class="dn-line">in your portal.</em></h2>
+      <p class="intro">See what each host business brings in. The counts are never used to reward anyone. ${NOWRAP(esc(d.portalNote))}</p>
     </div>
-    <ul class="own-scenes reveal">
-      <li>${scenes.treats}
-        <h3>Treats for Staff</h3></li>
-      <li>${scenes.chat}
-        <h3>Real people, in person</h3></li>
-      <li>${scenes.tap}
-        <h3>A digital <span class="nowrap">sign-up</span> sheet for every business</h3></li>
-    </ul>
-    <div class="ind-treats reveal">
-      <p class="dg-k">What we bring</p>
-      <ul class="ex-chips">
-${d.treatExamples.map((t) => `        <li>${esc(t)}</li>`).join('\n')}
-      </ul>
-      <p class="ind-modest">Modest by design: coffee, pastries and snacks. Never gift cards, cash, free services or anything of real value.</p>
-      <p class="owc-more"><a class="textlink" href="/field-team">More about our visits${ARROW}</a></p>
-    </div>
-  </div>
-</section>`);
-
-    // the portal: who calls the sign-ups, in one or two lines; How it works shows the whole portal
-    const measure = care ? ' Sign-ups show how your campaign is doing and are never used to reward anyone.' : '';
-    out.push(`
-<section class="section bg-paper" aria-labelledby="portal-h" id="portal">
-  <div class="wrap ind-portal">
-    <div class="reveal">
-      <p class="eyebrow">Your client portal</p>
-      <h2 id="portal-h">Every stop and every sign-up, <em class="dn-line">in one place.</em></h2>
-      <p class="intro">${esc(d.portalNote + measure)}</p>
-      <p class="owc-more"><a class="textlink" href="/referral-network#dashboard">See everything in the portal${ARROW}</a></p>
-    </div>
-    <figure class="ind-shot reveal">
-      <div class="pt-browser"><div class="pt-bar" aria-hidden="true"><span></span><span></span><span></span><span class="pt-url">ournetworkportal.com</span></div>${resultsPicture("Screenshot of the client portal: the totals for five routes: stops visited, stops still to visit, referral cards handed out, staff sign-ups, bookings by the front desk and businesses that joined.")}</div>
-      <figcaption>Activity and results, as the campaign runs.</figcaption>
-    </figure>
-  </div>
-</section>`);
-
-    // good to know (healthcare: the protections)
-    const noteIcons = ['i-doc', 'i-shield', 'i-pen'];
-    out.push(`
-<section class="section" aria-labelledby="notes-h" id="good-to-know">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <p class="eyebrow">${care ? 'For healthcare practices' : 'Good to know'}</p>
-      <h2 id="notes-h">${esc(d.notesTitle)}</h2>
-    </div>
-    <ul class="cardgrid owc-comply reveal">
-${d.notes.map((n, i) => `      <li>${icon(noteIcons[i])}<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></li>`).join('\n')}
+    <ul class="cardgrid gt-keep reveal">
+      <li>${icon('i-tap')}<h3>Taps and scans</h3><p>From the stand at each host business.</p></li>
+      <li>${icon('i-doc')}<h3>Form <span class="nowrap">sign-ups</span></h3><p>Counted for each host business.</p></li>
+      <li>${icon('i-track')}<h3>Bookings, when verified</h3><p>A booking shows only once it is verified.</p></li>
     </ul>${care ? `
+    <div class="visit-words reveal">
+      <p>${icon('i-lock')}<span><strong>For healthcare practices.</strong> We never receive patient records. The ${SIGNUP} form asks no health questions. We make no medical or health claims.</span></p>
+      <a class="textlink" href="/faq#healthcare">Healthcare practices: how it works for you${ARROW}</a>
+    </div>
     <p class="hipaa-line" data-flag="hipaaConfirmed" data-flag-text="hipaaText" hidden><span></span></p>` : ''}
+    <p class="owc-more center reveal"><a class="textlink" href="/#portal">See the portal${ARROW}</a></p>
   </div>
 </section>`);
-  }
 
   // questions
   out.push(`
-<section class="section bg-paper" aria-labelledby="questions-h" id="questions">
+<section class="section" aria-labelledby="questions-h" id="questions">
   <div class="wrap">
     <div class="fq-head">
-      <h2 id="questions-h">Questions from ${esc(d.noun)} owners</h2>
+      <h2 id="questions-h">Questions from ${noun} owners</h2>
       <a class="textlink" href="/faq">All questions${ARROW}</a>
     </div>
     <div class="faq dn-faq fq-more">
@@ -347,7 +332,7 @@ ${d.faq.map((q) => {
   <div class="wrap">
     <div class="cta-inner reveal">
       <p class="eyebrow">Next step</p>
-      <h2 id="cta-h">See the businesses <em class="dn-line">around your ${esc(d.noun)}.</em></h2>
+      <h2 id="cta-h">See the businesses <em class="dn-line">around your ${noun}.</em></h2>
       <p class="intro">On a 15-minute call, we&rsquo;ll show you the businesses we would visit near you.</p>
       <div class="actions"><a class="btn btn-light" href="/contact?about=${key}">Book a 15-minute call</a></div>
     </div>
@@ -355,8 +340,11 @@ ${d.faq.map((q) => {
 </section>
 </main>`);
   const html = out.join('\n');
-  // November 22, 2026: no pricing links and no placeholder text, visible or in a comment
+  // no /pricing links (the price lives at /#pricing) and no placeholder text, visible or in a comment
   if (/href="\/pricing|\?about=pricing|\[[A-Z][A-Z :,'-]+\]/.test(html)) throw new Error(`${d.slug}: a pricing link or placeholder text in the page`);
+  // December 2, 2026: the managed plan only. No other price, no phone number, no old portal screenshots, no old offer
+  if (/\$\s?(?!600\b)\d|href="tel:|331-271-6851/.test(html)) throw new Error(`${d.slug}: a price other than $600, or the phone number`);
+  if (/portal[23]-|\btrial\b|neighbou?rhood plan|community plan|\b(5|five) businesses\b|\bper route\b|\b(your|our) team visits\b|tap-to-schedule|treats for staff|guarantee|refund|\bsamples?\b|[–—]|&[mn]dash;/i.test(html)) throw new Error(`${d.slug}: the old offer, an old portal screenshot, "sample" or a dash in the page`);
   return html;
 }
 

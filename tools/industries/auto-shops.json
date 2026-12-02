@@ -3,13 +3,15 @@
   "order": 8,
   "name": "Auto Shops",
   "noun": "auto shop",
+  "people": "drivers",
+  "competitors": "another auto repair shop",
   "healthcare": false,
   "title": "Referral Partners for Auto Shops | Local Impressions",
   "description": "We visit the car washes, parts stores and dealerships near your auto shop in Lombard, Elmhurst and Oak Brook. You see every sign-up in your portal.",
   "cardBlurb": "We visit the car washes, parts stores and dealerships drivers stop at.",
   "h1": "Local referral partners",
   "h1Em": "for auto shops.",
-  "intro": "We find businesses near your shop that drivers already stop at. Every month we visit them and introduce your shop by name.",
+  "intro": "We find businesses near your shop that drivers already stop at. Our runner places your custom QR stand at 20 of them.",
   "partnersIntro": "Drivers stop here often, and they ask the staff when their car acts up.",
   "partners": [
     { "name": "Car washes", "why": "Drivers who care for their cars come often, and the crew sees what shape they're in." },
@@ -19,24 +21,17 @@
     { "name": "Towing companies", "why": "Every tow ends with the same question: where should the car go?" },
     { "name": "Driving schools", "why": "New drivers and their parents need a shop they trust for a first car." }
   ],
-  "treatsIntro": "We bring coffee and treats for everyone on shift, from the counter to the crew out back.",
+  "treatsIntro": "Our runner brings coffee, donuts or breakfast for everyone on shift, from the counter to the crew out back.",
   "treatExamples": [
     "Coffee and donuts for a parts counter's morning crew",
-    "Snacks and coffee for a car wash crew before the Saturday rush",
-    "Muffins and coffee for a towing company's early dispatchers"
+    "Breakfast for a car wash crew before the Saturday rush",
+    "Coffee for a towing company's early dispatchers"
   ],
   "portalNote": "Each sign-up lands in your portal, ready for your service desk to call and book.",
-  "notesTitle": "Made for auto shops.",
-  "notes": [
-    { "title": "A one-page partner agreement", "text": "When our team visits, you and each partner agree to promote each other. Nobody is paid per referral or per customer." },
-    { "title": "No competing bays", "text": "We never visit other repair shops for you." },
-    { "title": "Your words only", "text": "We describe your shop only in words you approve." }
-  ],
-  "exclusivity": "When our team visits, partners agree to promote one auto shop like yours, and only yours, for as long as you are a client.",
   "faq": [
     { "q": "I already call a tow company. Will you visit them?", "a": "Not unless you ask. We skip businesses you already work with, and those relationships stay yours." },
     { "q": "Dealerships have their own service departments. Why visit one?", "a": "Only if it shares your customers without competing, and only if you approve it. If you'd rather skip dealerships, we leave them off." },
-    { "q": "Do I need to come along on the visits?", "a": "No. Our field team makes every visit, and you see each stop in your portal." }
+    { "q": "Do I need to come along on the visits?", "a": "No. Our runner makes every visit, and you see each host in your portal." }
   ],
   "aboutKey": "auto-shops",
   "aboutText": "I'm asking about referral partners for my auto shop."
