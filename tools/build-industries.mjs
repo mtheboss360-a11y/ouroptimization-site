@@ -108,7 +108,7 @@ const ARROW = icon('i-arrow');
    3. the stand (#stand: the stand scene; the custom QR and NFC countertop stand, installed and tested),
    4. getting to 20, then every month (#month: batches of 20 until 20 hosts, up to 30 field stops, monthly check-ins),
    5. the price (#plan: $600 a month, billed at month-end and itemized, linking /#pricing),
-   6. your portal (#portal: taps, scans and form sign-ups for each host, bookings only when verified, linking /#portal;
+   6. your portal (#portal: taps, scans and form sign-ups for each host, bookings only when verified, linking /portals;
       no screenshots), then the questions and the call.
    The data gives only what differs by industry (people, partners, competitors, treatsIntro, treatExamples, portalNote,
    faq). The coffee is hospitality for the host's staff: no line ever ties it to referrals, sign-ups or results.
@@ -274,7 +274,7 @@ ${steps.map(([i, h, p], n) => `      <li>
         <li>${icon('i-check')}<span>20 host businesses near you, never competitors</span></li>
         <li>${icon('i-check')}<span>Up to 30 field stops a month: introductions, installs and <span class="nowrap">check-ins</span></span></li>
         <li>${icon('i-check')}<span>Coffee, donuts or breakfast for the staff on first visits</span></li>
-        <li>${icon('i-check')}<span>Your stands installed, tested and checked every month</span></li>
+        <li>${icon('i-check')}<span>Your stands installed and tested, then checked monthly once all 20 are in</span></li>
         <li>${icon('i-check')}<span>Your portal: taps, scans and form <span class="nowrap">sign-ups</span> for each host</span></li>
       </ul>
       <a class="btn btn-light" href="/contact?about=${key}">Book a call</a>
@@ -282,7 +282,7 @@ ${steps.map(([i, h, p], n) => `      <li>
   </div>
 </section>`);
 
-  // 6. your portal, in words (no screenshots: the portal screens are on the home page, /#portal)
+  // 6. your portal, in words (no screenshots: the portal screens are on the home page, /#dashboard, and on /portals)
   out.push(`
 <section class="section bg-paper" aria-labelledby="portal-h" id="portal">
   <div class="wrap">
@@ -290,7 +290,7 @@ ${steps.map(([i, h, p], n) => `      <li>
       <div class="rule" aria-hidden="true"></div>
       <p class="eyebrow">Your portal</p>
       <h2 id="portal-h">Every host, <em class="dn-line">in your portal.</em></h2>
-      <p class="intro">See what each host business brings in. The counts are never used to reward anyone. ${NOWRAP(esc(d.portalNote))}</p>
+      <p class="intro">Your portal shows the taps, scans and sign-ups from each host. The counts never reward anyone. ${NOWRAP(esc(d.portalNote))}</p>
     </div>
     <ul class="cardgrid gt-keep reveal">
       <li>${icon('i-tap')}<h3>Taps and scans</h3><p>From the stand at each host business.</p></li>
@@ -302,7 +302,7 @@ ${steps.map(([i, h, p], n) => `      <li>
       <a class="textlink" href="/faq#healthcare">Healthcare practices: how it works for you${ARROW}</a>
     </div>
     <p class="hipaa-line" data-flag="hipaaConfirmed" data-flag-text="hipaaText" hidden><span></span></p>` : ''}
-    <p class="owc-more center reveal"><a class="textlink" href="/#portal">See the portal${ARROW}</a></p>
+    <p class="owc-more center reveal"><a class="textlink" href="/portals">See the portals${ARROW}</a></p>
   </div>
 </section>`);
 

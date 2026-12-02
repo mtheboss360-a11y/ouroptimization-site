@@ -325,9 +325,10 @@ describe('forms (Netlify detects them from the static HTML)', () => {
     assert.match(text(form), /Please don't include any health or patient information\./);
     for (const name of ['name', 'clinic', 'phone', 'email', 'town', 'best_time', 'message']) assert.match(form, new RegExp(`name="${name}"`), name);
   });
-  test('dinner-call on /contact is byte for byte the production form (December 2, 2026: the contact form is unchanged)', () => {
+  test('dinner-call on /contact is the production form; only the first choice\'s visible label changed (December 2, 2026: "The $600 managed plan", value still "Referral routes")', () => {
     const form = /<form\b[^>]*name="dinner-call"[\s\S]*?<\/form>/.exec(page['contact.html'])[0];
-    assert.equal(sha(form), '43c2c632065eb3cc66fc90973b5981fa6d5a025fbe40973a473065d52d6b6c0c');
+    assert.equal(sha(form.replace('required>The $600 managed plan</label>', 'required>Referral routes</label>')), '43c2c632065eb3cc66fc90973b5981fa6d5a025fbe40973a473065d52d6b6c0c', 'otherwise byte for byte production');
+    assert.equal(sha(form), 'bfb095d6e821af5f21dc12a37122031c5c00df026bd9335fd231f9f51bd8a80c');
   });
   test('expo-vendor on /expo-vendors: the form and its script are byte-for-byte the live ones', () => {
     const src = page['expo-vendors.html'];
@@ -425,7 +426,7 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
     const faq = page['faq.html'];
     assert.ok(faq.includes(TODO));
     assert.match(text(bodyOf(faq)), /Partner programs for healthcare practices are reviewed for compliance with applicable state rules before launch\./);
-    assert.match(text(bodyOf(faq)), /Treats are shared with the whole staff on every visit, whether or not anyone refers a customer\./);
+    assert.match(text(bodyOf(faq)), /Treats go to the whole staff on the first visit, whether or not anyone refers a customer\./);
     assert.match(faq, /<script src="\/assets\/site-config\.js" defer><\/script>\n<script src="\/assets\/site\.js" defer>/);
   });
   test('the industry pages: titles and descriptions name the towns; each page is in the menu-less list and the sitemap', () => {
@@ -500,7 +501,7 @@ describe('November 23, 2026: every question answered, plain names, matching', ()
   });
   test('How it works: how matching works, in one short beat, and no claims about software', () => {
     const m = text(byId(page['referral-network.html'], 'matching'));
-    assert.match(m, /We look for businesses near you that already serve your customers\. Same customers, different service\. You approve the list before anyone is visited\./);
+    assert.match(m, /Choosing 20 businesses near you\. Never a competitor\. You approve the list before anyone is visited\./);
     assert.match(m, /We never match you with a business that competes with you\./);
     for (const p of PAGES) {
       if (p.file === 'terms.html') continue; /* the legal terms keep their own wording */
@@ -636,7 +637,7 @@ describe('portal screenshots', () => {
         assert.notEqual(slot(page[f], n), null, `${f}: ${n}`);
       }
     }
-    assert.ok(slot(page['index.html'], 'managed-gallery') !== null && byId(page['index.html'], 'portal').includes('slot:managed-gallery:start'), 'the gallery sits in the home page\'s portal section');
+    assert.ok(slot(page['index.html'], 'managed-gallery') !== null && byId(page['index.html'], 'dashboard').includes('slot:managed-gallery:start'), 'the gallery sits in the home page\'s portal section');
     assert.ok(byId(page['portals.html'], 'owner').includes('slot:managed-owner:start'), '/portals #owner');
     assert.ok(byId(page['portals.html'], 'runner').includes('slot:managed-runner:start'), '/portals #runner');
     const managedOn = (f) => [...page[f].matchAll(/\/assets\/img\/managed-[\w.-]+/g)].map((m) => m[0]);

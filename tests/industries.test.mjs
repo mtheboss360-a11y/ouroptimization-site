@@ -112,9 +112,9 @@ for (const d of loadIndustries()) {
     test('your portal (#portal), in words: taps and scans, form sign-ups and verified bookings for each host; no screenshots', () => {
       const s = sec('portal');
       assert.deepEqual([...s.matchAll(/<h3>([\s\S]*?)<\/h3>/g)].map((m) => text(m[1])), ['Taps and scans', 'Form sign-ups', 'Bookings, when verified']);
-      assert.match(text(s), /The counts are never used to reward anyone\./);
+      assert.match(text(s), /Your portal shows the taps, scans and sign-ups from each host\. The counts never reward anyone\./);
       assert.ok(text(s).includes(d.portalNote), 'the portal note from the data');
-      assert.ok(links(s).some((l) => l.href === '/#portal'));
+      assert.ok(links(s).some((l) => l.href === '/portals' && l.text === 'See the portals'));
       assert.equal(tags(s, 'img').length, 0);
       if (d.healthcare) {
         assert.match(text(s), /For healthcare practices\. We never receive patient records\. The sign-up form asks no health questions\. We make no medical or health claims\./);

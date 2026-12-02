@@ -54,7 +54,7 @@ describe('/contact: the call form', () => {
     const radios = by('dinner');
     // October 23, 2026: the referral routes first, then the add-ons, then "Not sure yet" (the owner's brief).
     assert.deepEqual(radios.map((t) => attr(t, 'value')), ['Referral routes', 'Online search / review tags / website', 'Not sure yet']);
-    assert.deepEqual([...form.matchAll(/<label><input type="radio" name="dinner" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)].map((m) => m[1] === m[2]), [true, true, true], 'each label reads the same as its value');
+    assert.deepEqual([...form.matchAll(/<label><input type="radio" name="dinner" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)].map((m) => [m[1], m[2]]), [['Referral routes', 'The $600 managed plan'], ['Online search / review tags / website', 'Online search / review tags / website'], ['Not sure yet', 'Not sure yet']], 'the first choice reads as the managed plan; its value stays, so submissions and call.js are unchanged');
     assert.ok(radios.every((t) => attr(t, 'type') === 'radio' && hasAttr(t, 'required')));
     assert.deepEqual(radios.map((t) => attr(t, 'value')), call.DINNERS, 'call.js knows the same three choices');
     assert.match(form, /<legend>What would you like to talk about\?<\/legend>/);

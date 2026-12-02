@@ -495,7 +495,7 @@ const LOCKED = existsSync(new URL('../tools/portal-shots.lock.json', import.meta
 await scenario('home (December 2, 2026): the sections in order, each one showing, the price and the labelled example, software only smaller, the gallery waiting for the verified screenshots', async () => {
   for (const [width, motion] of [[320, 'reduce'], [390, 'no-preference'], [768, 'reduce'], [1280, 'no-preference']]) {
     const s = await open({ path: '/', width, height: 844, motion });
-    assert.deepEqual(await s.page.$$eval('main > section', (l) => l.map((x) => x.id || x.className.split(' ')[0])), ['hero-orb', 'how', 'pricing', 'industries', 'never', 'portal', 'book'], `${width}px: the hero, how it works, pricing, who shares your customers, what we never do, your portal, the call`);
+    assert.deepEqual(await s.page.$$eval('main > section', (l) => l.map((x) => x.id || x.className.split(' ')[0])), ['hero-orb', 'how', 'pricing', 'industries', 'never', 'dashboard', 'book'], `${width}px: the hero, how it works, pricing, who shares your customers, what we never do, your portal, the call`);
     const heads = await s.page.$$eval('main > section[id] .eyebrow', (l) => l.map((e) => e.textContent.trim()));
     assert.deepEqual(heads, ['How it works', 'Pricing', 'Who shares your customers', 'What we never do', 'Your portal'], `${width}px: the sections' labels`);
     assert.equal(await s.page.locator('#how .how-steps > li').count(), 5, 'the five steps');
@@ -506,7 +506,7 @@ await scenario('home (December 2, 2026): the sections in order, each one showing
     assert.doesNotMatch(body, /Level\s*[12]\b|sample|your team visits|our team visits|tap-to-schedule|\btrial\b/i, `${width}px: nothing of the old offer`);
     assert.ok(pricesOk(body), `${width}px: $600, and $7 and $96 only in the labelled example`);
     assert.match(await s.page.textContent('#pricing .invoice-eg'), /^Example only: a stand at \$7 and \$96 of refreshment receipts\./);
-    for (const sel of ['#how .how-steps', '#pricing .price-card', '#pricing .invoice-card', '#pricing .sw-only', '#industries .share-types', '#never .never-cards', '#portal .section-head']) {
+    for (const sel of ['#how .how-steps', '#pricing .price-card', '#pricing .invoice-card', '#pricing .sw-only', '#industries .share-types', '#never .never-cards', '#dashboard .section-head']) {
       await s.page.locator(sel).scrollIntoViewIfNeeded();
       await s.page.waitForTimeout(motion === 'reduce' ? 80 : 900);
       assert.equal(await s.page.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el.closest('.reveal') || el).opacity === '1'; }), true, `${width}px: ${sel} shows`);
@@ -515,11 +515,11 @@ await scenario('home (December 2, 2026): the sections in order, each one showing
     assert.ok(await area('#pricing .sw-only') < await area('#pricing .price-card'), `${width}px: software only is smaller than the managed plan`);
     assert.equal(await s.page.locator('#pricing .sw-only .btn').count(), 0, 'software only has a text link, not a plan button');
     await s.page.waitForFunction(() => { const i = document.querySelector('#how img'); return i && i.complete && i.naturalWidth > 0; });
-    if (!LOCKED) assert.equal(await s.page.locator('#portal img').count(), 0, 'the gallery stays empty until the verified screenshots are imported');
+    if (!LOCKED) assert.equal(await s.page.locator('#dashboard img').count(), 0, 'the gallery stays empty until the verified screenshots are imported');
     else {
-      assert.equal(await s.page.locator('#portal .pgal img').count(), 3, 'the three verified screenshots');
-      for (const i of await s.page.locator('#portal .pgal img').all()) { await i.scrollIntoViewIfNeeded(); await s.page.waitForFunction((el) => el.complete && el.naturalWidth > 0, await i.elementHandle()); }
-      assert.match(await s.page.textContent('#portal .pgal'), /Owner[\s\S]*Runner/);
+      assert.equal(await s.page.locator('#dashboard .pgal img').count(), 3, 'the three verified screenshots');
+      for (const i of await s.page.locator('#dashboard .pgal img').all()) { await i.scrollIntoViewIfNeeded(); await s.page.waitForFunction((el) => el.complete && el.naturalWidth > 0, await i.elementHandle()); }
+      assert.match(await s.page.textContent('#dashboard .pgal'), /Owner[\s\S]*Runner/);
     }
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px: no sideways scroll`);
     assert.deepEqual(s.outside, [], 'no requests to other sites');

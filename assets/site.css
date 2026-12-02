@@ -1591,7 +1591,7 @@ html:not(.js) .ptour-panel[hidden]{display:block}
 .hero-orb .wrap{position:relative;z-index:2;pointer-events:none;padding-block:clamp(40px,8vh,104px) 48px}
 .hero-orb .wrap>*{pointer-events:auto}
 .hero-orb .hero-copy{max-width:700px}
-.hero-orb h1{font-family:var(--hero);font-weight:780;font-size:clamp(2.4rem,1.4rem + 3.9vw,4.3rem);line-height:1.04;letter-spacing:-.03em;color:var(--ink)}
+.hero-orb h1{font-family:var(--hero);font-weight:780;font-size:clamp(2.4rem,1.4rem + 3.9vw,4rem);line-height:1.04;letter-spacing:-.03em;color:var(--ink)}
 .hero-orb h1 em{display:block;color:var(--gold-lg)}
 .hero-orb .lede{margin-top:22px;max-width:32em;font-size:clamp(1.04rem,.98rem + .3vw,1.2rem);color:var(--ink-2);text-wrap:pretty}
 .hero-orb .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
@@ -1892,9 +1892,10 @@ html:not(.js) .hiw-orb{display:none}
 .how-visit img{display:block;width:100%;height:auto;border-radius:var(--r-panel,18px);border:1px solid var(--line);background:var(--surface)}
 .how-visit figcaption{margin-top:12px;font-size:.95rem;color:var(--ink-2)}
 .how-steps{max-width:1180px;margin-inline:auto}
+@media (min-width:700px) and (max-width:1099.98px){.how-steps{grid-template-columns:repeat(6,minmax(0,1fr))}.how-steps li{grid-column:span 2}.how-steps li:nth-child(4){grid-column:2 / span 2}}
 @media (min-width:1100px){.how-steps{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .price-grid{display:grid;gap:16px;max-width:980px;margin:clamp(28px,4vw,44px) auto 0;align-items:start}
-@media (min-width:860px){.price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:860px){.price-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}}
 .price-grid .lv-card{display:flex;flex-direction:column}
 .price-grid h3 .lv-k{display:block;margin-bottom:8px;font-size:.84rem}
 .plan-price{margin-top:16px;font-size:1rem;color:var(--ink-2)}
@@ -1907,7 +1908,9 @@ html:not(.js) .hiw-orb{display:none}
 .invoice{margin:16px 0 0;border-top:1px solid var(--line)}
 .invoice div{display:flex;justify-content:space-between;gap:16px;padding:12px 2px;border-bottom:1px solid var(--line)}
 .invoice dt{font-weight:600;color:var(--ink)}
-.invoice dd{margin:0;text-align:right;color:var(--ink-2)}
+.invoice dd{margin:0;text-align:right;color:var(--ink-2);text-wrap:balance}
+@media (min-width:480px){.invoice dt{flex:none}}
+@media (max-width:479.98px){.invoice div{flex-direction:column;gap:2px}.invoice dd{text-align:left}}
 .invoice-eg{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--paper);font-size:.92rem;line-height:1.5;color:var(--ink-2)}
 .invoice-eg strong{color:var(--gold-sm)}
 .invoice-note{margin-top:12px;font-size:.92rem;color:var(--ink-2)}
@@ -1930,3 +1933,11 @@ html:not(.js) .hiw-orb{display:none}
 .pr-shot-phone img{width:auto;max-width:min(320px,100%);margin-inline:auto}
 .pr-shot figcaption{margin-top:10px;font-size:.95rem;line-height:1.5;color:var(--ink-2)}
 .ind-page #portal .hipaa-line{max-width:1040px;margin-inline:auto}
+
+/* Until the verified portal screenshots are imported, an empty screenshot stage takes no room, and the hero fan shows two phones, centred. */
+.pr-shots:not(:has(img)){display:none}
+@media (min-width:1000px){.pr-portal:has(>.pr-shots):not(:has(>.pr-shots img)){grid-template-columns:minmax(0,1fr);max-width:760px;margin-inline:auto}}
+.pr-fan{--fw:clamp(150px,17vw,200px)}
+@media (max-width:560px){.pr-fan{--fw:132px}}
+.pr-fan:not(:has(.pr-fan-3)) .pr-fan-1{left:calc(50% - var(--fw) * .85)}
+.pr-fan:not(:has(.pr-fan-3)) .pr-fan-2{left:calc(50% - var(--fw) * .15);transform:none}

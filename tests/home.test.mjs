@@ -2,7 +2,7 @@
 // December 2, 2026: the $600 managed plan (the owner's offer). The home page: 1. the hero (the owner's line, the stand
 // and the field service in a few words, the price), 2. how it works in five steps (#how), 3. the price (#pricing: the
 // plan, the month-end invoice with the owner's labelled example, and software only, separate and smaller), 4. who shares
-// your customers (#industries, production's section), 5. what we never do (#never), 6. your portal (#portal, with the
+// your customers (#industries, production's section), 5. what we never do (#never), 6. your portal (#dashboard, with the
 // gallery slot that waits for the verified portal screenshots), then the call (#book).
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,7 +25,7 @@ const h3s = (s) => [...s.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g)].map((m) => te
 describe('home: order, head and hero', () => {
   test('the sections in order (December 2, 2026): how it works, pricing, who shares your customers, what we never do, your portal, the call', () => {
     const ids = [...main.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<section\b[^>]*\sid="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(ids, ['how', 'pricing', 'industries', 'never', 'portal', 'book']);
+    assert.deepEqual(ids, ['how', 'pricing', 'industries', 'never', 'dashboard', 'book'], 'the portal section keeps production\'s #dashboard (other pages link /#dashboard; site.js sends /#portal there)');
     for (const gone of ['in-person', 'levels', 'network', 'treats', 'compliance']) assert.ok(!byId(main, gone), `#${gone}: the old beats are gone`);
     const heroAt = main.indexOf('class="hero-orb"');
     assert.ok(heroAt >= 0 && heroAt < main.indexOf('id="how"'), 'the hero comes first');
@@ -35,9 +35,9 @@ describe('home: order, head and hero', () => {
     assert.equal(text(/<title>([\s\S]*?)<\/title>/.exec(head)[1]), title);
     assert.equal(meta('property', 'og:title'), title);
     assert.equal(meta('name', 'twitter:title'), title);
-    const desc = '$600 a month. Our runner places your QR stands at 20 nearby businesses that share your customers, never competitors, and checks them monthly. Oak Brook, Naperville and nearby.';
+    const desc = '$600 a month. Our runner places your QR stands at 20 nearby businesses that share your customers, never competitors, and checks them monthly. Oak Brook and nearby.';
     for (const [a, n] of [['name', 'description'], ['property', 'og:description'], ['name', 'twitter:description']]) assert.equal(meta(a, n), desc, n);
-    assert.ok(desc.length <= 175);
+    assert.ok(desc.length <= 165);
     assert.equal(meta('property', 'og:image'), 'https://ouroptimization.com/assets/img/og-network.jpg');
     assert.equal(meta('property', 'og:image:alt'), OG_ALT);
     const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(head)[1]);
@@ -51,7 +51,7 @@ describe('home: order, head and hero', () => {
     const hero = /<section class="hero-orb"[\s\S]*?<\/section>/.exec(main)[0];
     assert.match(hero, /<h1 id="hero-h">Boots on the ground <em>for your local business\.<\/em><\/h1>/, 'the owner\'s line, as the headline');
     assert.equal(count(text(main), SLOGAN), 1, 'the line once in the page copy');
-    assert.match(hero, /<p class="lede">We put your custom QR stand on the counters of 20 nearby businesses that share your customers\. Never competitors\. Our runner places every stand and checks it every month\.<\/p>/);
+    assert.match(hero, /<p class="lede">We put your custom stand on the counters of 20 nearby businesses that share your customers\. Never competitors\. Customers scan it or tap it with a phone\. Our runner places every stand and checks them monthly once all 20 are in\.<\/p>/);
     assert.match(hero, /<p class="hero-price"><strong>\$600 a month\.<\/strong> Billed at month-end\.<\/p>/);
     assert.deepEqual(links(hero).filter((l) => /class="btn/.test(l.tag)).map((l) => [l.text, l.href]), [['Book a call', '/contact?about=managed'], ['See pricing', '#pricing']]);
     const photos = ['salon', 'bakery', 'medspa'];
@@ -114,8 +114,8 @@ describe('home: 2. how it works (#how), in five steps', () => {
     assert.deepEqual(steps.slice(0, 4), [
       ['01', 'We pick 20 businesses.', 'Nearby, with the same customers as you. Never a competitor. You approve the list.'],
       ['02', 'Our runner visits.', 'In person, with coffee, donuts or breakfast. We ask permission and agree on a visible spot.'],
-      ['03', 'We install your stand.', 'Your custom QR and NFC countertop stand, tested before we leave.'],
-      ['04', 'We fill all 20.', 'We keep going, 20 businesses at a time, until 20 show your stand. How many say yes, and how fast, varies.'],
+      ['03', 'Where they say yes, we install.', 'Our runner comes back with your custom countertop stand. Customers scan its QR code or tap it with a phone. We test it before we leave.'],
+      ['04', 'We fill all 20.', 'Not at 20 yet? We pick 20 more and keep going until 20 show your stand. How many say yes, and how fast, varies.'],
     ]);
     assert.equal(steps.length, 5);
     const [n5, h5, p5] = steps[4];
@@ -147,14 +147,14 @@ describe('home: 3. pricing (#pricing): the managed plan, the month-end invoice, 
       '20 host businesses that share your customers, never competitors',
       'Up to 30 field stops a month: introductions, installs and check-ins',
       'Coffee, donuts or breakfast for the staff on first visits',
-      'Your stands installed, tested and checked every month',
+      'Your stands installed and tested, then checked monthly once all 20 are in',
       'Your portal: taps, scans and form sign-ups for each host'
     ]);
   });
   test('the month-end invoice: the $600 fee, new stands at your agreed price, refreshments at actual receipts; the owner\'s numbers only as a labelled example', () => {
     const inv = /<div class="lv-card invoice-card">([\s\S]*?)<\/div>\s*<\/div>\s*<div class="sw-only/.exec(s);
     assert.ok(inv, 'the invoice card, beside the plan');
-    assert.match(inv[1], /<h3>Your month-end invoice<\/h3>/);
+    assert.match(inv[1], /<h3>Your <span class="nowrap">month-end<\/span> invoice<\/h3>/);
     const rows = [...inv[1].matchAll(/<dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((m) => [text(m[1]), text(m[2])]);
     assert.deepEqual(rows, [['Managed plan', '$600'], ['New stands that month', 'Your agreed price per stand'], ['Refreshments', 'Actual receipts, within your agreed budget']]);
     assert.match(inv[1], /<p class="invoice-eg"><strong>Example only:<\/strong> a stand at \$7 and \$96 of refreshment receipts\. Your stand price and refreshment budget are agreed with you\.<\/p>/);
@@ -233,10 +233,10 @@ describe('home: 5. what we never do (#never)', () => {
   });
 });
 
-describe('home: 6. your portal (#portal) and its gallery slot', () => {
-  const s = sec('portal');
+describe('home: 6. your portal (#dashboard) and its gallery slot', () => {
+  const s = sec('dashboard');
   test('the head: store-level taps, scans and form sign-ups; bookings only when verified', () => {
-    assert.match(main, /<section class="section bg-ink owc-dash-band" aria-labelledby="portal-h" id="portal">/, 'on the dark band');
+    assert.match(main, /<section class="section bg-ink owc-dash-band" aria-labelledby="portal-h" id="dashboard">/, 'on the dark band');
     assert.match(s, /<p class="eyebrow">Your portal<\/p>/);
     assert.equal(text(/<h2 id="portal-h">([\s\S]*?)<\/h2>/.exec(s)[1]), 'Every host, every stop, every scan.');
     assert.match(text(s), /Taps, scans and form sign-ups for each host business\. Bookings only when verified\./);
@@ -254,7 +254,7 @@ describe('home: 6. your portal (#portal) and its gallery slot', () => {
   test('the testimonial stays hidden (commented out) until the owner gives a real quote; nothing invented shows', () => {
     assert.doesNotMatch(main.replace(/<!--[\s\S]*?-->/g, ''), /id="testimonial"|own-quote/, 'not on the page');
     assert.match(main, /<!-- ===== Testimonial: HIDDEN[\s\S]*?id="testimonial"[\s\S]*?The client's exact words go here\.[\s\S]*?-->/, 'ready in a comment');
-    assert.ok(main.indexOf('Testimonial: HIDDEN') > main.indexOf('id="portal"') && main.indexOf('Testimonial: HIDDEN') < main.indexOf('id="book"'), 'between the portal and the call');
+    assert.ok(main.indexOf('Testimonial: HIDDEN') > main.indexOf('id="dashboard"') && main.indexOf('Testimonial: HIDDEN') < main.indexOf('id="book"'), 'between the portal and the call');
   });
 });
 
@@ -323,7 +323,7 @@ describe('the Field Team page (/field-team): the runner, the stand and the month
   test('the first visit (#treats): coffee, donuts or breakfast for the staff, modest, never tied to referrals; then permission and a visible spot', () => {
     const s = text(sec('treats', gm));
     assert.match(s, /Our runner walks in with coffee, donuts or breakfast for the staff\./);
-    assert.match(s, /Treats for Staff\. Simple hospitality for the people on shift\./);
+    assert.match(s, /Simple hospitality\. For the people on shift\. Never tied to referrals or sign-ups\./);
     assert.match(s, /Modest by design\. Never gift cards, cash, free services or anything of real value\./);
     assert.match(s, /We ask permission\. Will they host your stand\? It is their call\./);
     assert.match(s, /A visible spot\. If they say yes, we agree where your stand goes\./);
@@ -354,7 +354,7 @@ describe('the Field Team page (/field-team): the runner, the stand and the month
   test('what you see (#tracking): in words, linking the home page\'s portal section; no screens, no demo figures', () => {
     const s = sec('tracking', gm);
     assert.deepEqual(h3s(s), ['Taps and scans', 'Form sign-ups', 'Bookings, when verified']);
-    assert.ok(links(s).some((l) => l.href === '/#portal'));
+    assert.ok(links(s).some((l) => l.href === '/portals'));
     assert.equal(tags(s, 'img').length, 0);
     assert.doesNotMatch(s, /data-ptour|own-stats|demo account/i);
   });
@@ -446,7 +446,7 @@ describe('the FAQ (/faq): price and billing, the treats, results', () => {
     const t = text(sec('treats', src));
     assert.match(t, /You do, at actual receipts, within the budget you agree with us\./);
     assert.match(t, /Are the treats a reward for referrals\? No\. Treats are never tied to referrals, sign-ups or results\./);
-    assert.match(t, /Treats are shared with the whole staff on every visit, whether or not anyone refers a customer\./);
+    assert.match(t, /Treats go to the whole staff on the first visit, whether or not anyone refers a customer\./);
   });
 });
 
