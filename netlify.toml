@@ -25,11 +25,11 @@
   [headers.values]
     Content-Type = "application/manifest+json"
 
-# --- November 21, 2026: pricing came off the site ---
-# /pricing and /pricing.html go to /contact (book a call).
+# --- November 21, 2026: pricing came off the site. December 2, 2026: the $600 managed plan is on the home page ---
+# /pricing and /pricing.html go to the home page's pricing section (/#pricing).
 [[redirects]]
   from = "/pricing"
-  to = "/contact"
+  to = "/#pricing"
   status = 301
   force = true
 
@@ -92,7 +92,7 @@
 
 [[redirects]]
   from = "/pricing.html"
-  to = "/contact"
+  to = "/#pricing"
   status = 301
   force = true
 
