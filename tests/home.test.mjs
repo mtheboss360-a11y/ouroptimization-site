@@ -35,10 +35,10 @@ describe('home: order, head and hero', () => {
     assert.equal(text(/<title>([\s\S]*?)<\/title>/.exec(head)[1]), title);
     assert.equal(meta('property', 'og:title'), title);
     assert.equal(meta('name', 'twitter:title'), title);
-    const desc = '$600 a month. Our runner places your QR stands at 20 nearby businesses that share your customers, never competitors, and checks them monthly. Oak Brook and nearby.';
+    const desc = '$600 a month. Our runner places your QR stands at 20 businesses near you that share your customers, never competitors, and checks them monthly once all 20 are in.';
     for (const [a, n] of [['name', 'description'], ['property', 'og:description'], ['name', 'twitter:description']]) assert.equal(meta(a, n), desc, n);
     assert.ok(desc.length <= 165);
-    assert.equal(meta('property', 'og:image'), 'https://ouroptimization.com/assets/img/og-network.jpg');
+    assert.equal(meta('property', 'og:image'), 'https://ouroptimization.com/assets/img/og-network.jpg?v=2', 'a new URL, so share caches fetch the new line');
     assert.equal(meta('property', 'og:image:alt'), OG_ALT);
     const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(head)[1]);
     assert.equal(ld.slogan, SLOGAN);

@@ -308,7 +308,7 @@ ${steps.map(([i, h, p], n) => `      <li>
 
   // questions
   out.push(`
-<section class="section" aria-labelledby="questions-h" id="questions">
+<section class="section bg-stone" aria-labelledby="questions-h" id="questions">
   <div class="wrap">
     <div class="fq-head">
       <h2 id="questions-h">Questions from ${noun} owners</h2>
@@ -375,14 +375,14 @@ export function renderPage(d) {
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
 <meta property="og:url" content="${ORIGIN}${url}">
-<meta property="og:image" content="${ORIGIN}/assets/img/og-network.jpg">
+<meta property="og:image" content="${ORIGIN}/assets/img/og-network.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${s.ogAlt}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${desc}">
-<meta name="twitter:image" content="${ORIGIN}/assets/img/og-network.jpg">
+<meta name="twitter:image" content="${ORIGIN}/assets/img/og-network.jpg?v=2">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 ${s.headScript}

@@ -65,7 +65,7 @@ describe('every page: head', () => {
       assert.equal(meta(src, 'property', 'og:site_name'), 'Local Impressions');
       assert.equal(meta(src, 'property', 'og:title'), meta(src, 'name', 'twitter:title'));
       assert.ok(meta(src, 'property', 'og:description'));
-      assert.equal(meta(src, 'property', 'og:image'), `${ORIGIN}/assets/img/og-network.jpg`);
+      assert.equal(meta(src, 'property', 'og:image'), `${ORIGIN}/assets/img/og-network.jpg?v=2`);
       assert.equal(meta(src, 'property', 'og:image:width'), '1200');
       assert.equal(meta(src, 'property', 'og:image:height'), '630');
       assert.ok(meta(src, 'property', 'og:image:alt'));

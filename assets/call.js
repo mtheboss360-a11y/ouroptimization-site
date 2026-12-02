@@ -40,7 +40,7 @@
     'online-search-network': "I'm asking about Google Ads in my own account.",
     'review-tags': "I'm asking about review tags.",
     'website-design': "I'm asking about a website redesign.",
-    'sample-contract': "I'm asking about the partner agreement.",
+    'sample-contract': "I'm asking about the host agreement.",
     'patient-dinners': "I'd like to book a call.",
     'flyer-drops': "I'm asking about referral routes.",
     'google-ads': "I'm asking about Google Ads in my own account.",

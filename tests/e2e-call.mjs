@@ -230,7 +230,7 @@ await scenario('every service page key prefills on /contact, and the keys from b
   for (const [key, message] of [
     ['referral-network', "I'm asking about referral routes."], ['flyer-network', "I'm asking about referral routes."],
     ['patient-network', "I'd like to book a call."], ['online-search-network', "I'm asking about Google Ads in my own account."],
-    ['pricing', "I'd like to book a call."], ['sample-contract', "I'm asking about the partner agreement."],
+    ['pricing', "I'd like to book a call."], ['sample-contract', "I'm asking about the host agreement."],
     ['patient-dinners', "I'd like to book a call."], ['flyer-drops', "I'm asking about referral routes."], ['google-ads', "I'm asking about Google Ads in my own account."],
     // December 2, 2026: the two offers, the $600 managed plan and software only; the old level keys land on them
     ['managed', "I'm interested in the $600 managed plan."], ['software-only', "I'm asking about software only, with my own team visiting."],

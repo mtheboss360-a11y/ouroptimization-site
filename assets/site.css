@@ -1596,6 +1596,7 @@ html:not(.js) .ptour-panel[hidden]{display:block}
 .hero-orb .lede{margin-top:22px;max-width:32em;font-size:clamp(1.04rem,.98rem + .3vw,1.2rem);color:var(--ink-2);text-wrap:pretty}
 .hero-orb .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 @media (max-width:759.98px){.hero-orb .wrap{padding-block:28px clamp(300px,92vw,400px)}}
+@media (min-width:760px) and (max-width:899.98px){.hero-orb .wrap{padding-bottom:160px}}
 html:not(.js) .hero-orb{min-height:0}
 html:not(.js) .hero-orb .wrap{padding-bottom:clamp(48px,8vh,96px)}
 /* How It Works' matching orb: gold at the centre too */

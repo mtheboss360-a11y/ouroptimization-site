@@ -94,7 +94,7 @@ describe('/contact: the call form', () => {
     assert.match(t, /We work with local businesses in Chicago's western suburbs\./);
     /* December 2, 2026: what the call covers, for the managed plan */
     assert.deepEqual([...byId(html, 'call').matchAll(/<ul class="dn-oncall">([\s\S]*?)<\/ul>/g)].flatMap((m) => [...m[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((x) => text(x[1]))),
-      ['We show you your matched businesses', 'What our runner does on each visit', 'The $600 plan and your month-end invoice', 'The one-page partner agreement']);
+      ['We show you your matched businesses', 'What our runner does on each visit', 'The $600 plan and your month-end invoice', 'The one-page host agreement']);
   });
 });
 
@@ -241,7 +241,7 @@ describe('call.js: ?about= prefill', () => {
     'online-search-network': "I'm asking about Google Ads in my own account.",
     'review-tags': "I'm asking about review tags.",
     'website-design': "I'm asking about a website redesign.",
-    'sample-contract': "I'm asking about the partner agreement.",
+    'sample-contract': "I'm asking about the host agreement.",
     'patient-dinners': "I'd like to book a call.",
     'flyer-drops': "I'm asking about referral routes.",
     'google-ads': "I'm asking about Google Ads in my own account.",
