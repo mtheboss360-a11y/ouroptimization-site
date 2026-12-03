@@ -82,15 +82,31 @@
 </header>
 
 <main id="main" class="pr-home" tabindex="-1">
-  <section id="services" class="hero-orb pr-lead" aria-labelledby="hero-h">
+  <section id="home-hero" class="hero-orb pr-lead" aria-labelledby="hero-h">
     <canvas id="orb" role="img" aria-label="Your business at the center of a half orb, connected to six illustrated neighborhood businesses."></canvas>
     <div class="wrap">
-      <div class="hero-copy" id="how">
-        <h1 id="hero-h">Your local <em>public relations</em> team.</h1>
-        <ul class="hero-services" aria-label="Our services">
-          <li><a href="/field-team">Local partnerships</a></li>
-          <li><a href="/social-media#owner-interview">Inspirational owner interview</a></li>
-          <li><a href="/social-media#short-videos">Monthly promotional videos</a></li>
+      <div class="hero-copy">
+        <span class="hero-area eyebrow">Chicago’s western suburbs</span>
+        <h1 id="hero-h"><span>Your local</span> <em>public relations</em> team.</h1>
+        <ul class="hero-services" role="list" aria-label="Our services">
+          <li>
+            <a href="/field-team" aria-labelledby="hero-partners" aria-describedby="hero-partners-detail">
+              <span id="hero-partners">Local partnerships</span>
+              <small id="hero-partners-detail">In-person introductions</small>
+            </a>
+          </li>
+          <li>
+            <a href="/social-media#owner-interview" aria-labelledby="hero-interview" aria-describedby="hero-interview-detail">
+              <span id="hero-interview">Inspirational owner interview</span>
+              <small id="hero-interview-detail">Your story on YouTube</small>
+            </a>
+          </li>
+          <li>
+            <a href="/social-media#short-videos" aria-labelledby="hero-videos" aria-describedby="hero-videos-detail">
+              <span id="hero-videos">Monthly promotional videos</span>
+              <small id="hero-videos-detail">15 short videos a month</small>
+            </a>
+          </li>
         </ul>
         <div class="actions">
           <a class="btn btn-primary" href="/contact">Book a 15-minute call</a>
@@ -99,43 +115,65 @@
     </div>
   </section>
 
-  <aside class="pr-addons" aria-labelledby="addons-h">
-    <div class="wrap">
-      <h2 id="addons-h">Partnership add-ons</h2>
-      <ul>
-        <li><a href="/online-search-network">Google Ads</a></li>
-        <li><a href="/review-tags">Google review tags</a></li>
-        <li><a href="/website-design">Website design</a></li>
-      </ul>
-    </div>
-  </aside>
-
-  <section class="pr-work" aria-labelledby="portal-h" id="dashboard">
-    <div class="wrap">
-      <div class="pr-proof">
-        <div>
-          <h2 id="portal-h">See where your referrals come from.</h2>
-          <p>When someone asks for a call through a stand, your portal shows which partner sent them.</p>
-        </div>
-        <figure class="pr-stands" aria-label="Countertop stands we made for local businesses">
-          <ul>
-          <li><a href="/assets/img/display-salon.png"><picture><source type="image/avif" srcset="/assets/img/display-salon-480.avif 480w, /assets/img/display-salon-768.avif 768w" sizes="(min-width:900px) 155px, (min-width:600px) 29vw, 27vw"><source type="image/webp" srcset="/assets/img/display-salon-480.webp 480w, /assets/img/display-salon-768.webp 768w" sizes="(min-width:900px) 155px, (min-width:600px) 29vw, 27vw"><img src="/assets/img/display-salon.png" width="1208" height="1302" alt="Two counter displays for Wonderland Beauty Salon on a marble front desk, in front of the Ace Dental sign. One has a QR code to book. The other lists the salon&rsquo;s services and prices." decoding="async"></picture></a><span class="hero-dsp-k">Hair salon</span></li>
-          <li><a href="/assets/img/display-bakery.png"><picture><source type="image/avif" srcset="/assets/img/display-bakery-480.avif 480w, /assets/img/display-bakery-768.avif 768w" sizes="(min-width:900px) 155px, (min-width:600px) 29vw, 27vw"><source type="image/webp" srcset="/assets/img/display-bakery-480.webp 480w, /assets/img/display-bakery-768.webp 768w" sizes="(min-width:900px) 155px, (min-width:600px) 29vw, 27vw"><img src="/assets/img/display-bakery.png" width="1312" height="1199" alt="Two counter displays for Maple &amp; Spice Sweets on a marble front desk, in front of the Niswa sign. One has a QR code to order catering. The other is the catering menu with prices." decoding="async"></picture></a><span class="hero-dsp-k">Bakery</span></li>
-          <li><a href="/assets/img/display-medspa.png"><picture><source type="image/avif" srcset="/assets/img/display-medspa-480.avif 480w, /assets/img/display-medspa-768.avif 768w" sizes="(min-width:900px) 155px, (min-width:600px) 29vw, 27vw"><source type="image/webp" srcset="/assets/img/display-medspa-480.webp 480w, /assets/img/display-medspa-768.webp 768w" sizes="(min-width:900px) 155px, (min-width:600px) 29vw, 27vw"><img src="/assets/img/display-medspa.png" width="1312" height="1199" alt="Two counter displays for Glow Aesthetics Med Spa on the front desk of Glendale Heights Family Dental. One says tap here with your phone or scan the QR code to book. The other lists the med spa&rsquo;s services." decoding="async"></picture></a><span class="hero-dsp-k">Med spa</span></li>
+  <section id="services" class="home-services" aria-labelledby="services-h">
+    <div class="wrap" id="how">
+      <h2 id="services-h">Our services</h2>
+      <div class="service-spread">
+        <article aria-labelledby="partners-h">
+          <ul class="stand-spread" role="list" aria-label="Countertop stand examples">
+            <li><a href="/assets/img/display-salon.png"><picture><source type="image/avif" srcset="/assets/img/display-salon-480.avif 480w, /assets/img/display-salon-768.avif 768w" sizes="(min-width:1180px) 340px, (min-width:760px) 29vw, 60vw"><source type="image/webp" srcset="/assets/img/display-salon-480.webp 480w, /assets/img/display-salon-768.webp 768w" sizes="(min-width:1180px) 340px, (min-width:760px) 29vw, 60vw"><img src="/assets/img/display-salon.png" width="1208" height="1302" alt="Two counter displays for Wonderland Beauty Salon on a marble front desk, in front of the Ace Dental sign. One has a QR code to book. The other lists the salon&rsquo;s services and prices." loading="lazy" decoding="async"></picture><span>Hair salon</span></a></li>
+            <li><a href="/assets/img/display-bakery.png"><picture><source type="image/avif" srcset="/assets/img/display-bakery-480.avif 480w, /assets/img/display-bakery-768.avif 768w" sizes="(min-width:1180px) 180px, (min-width:760px) 16vw, 30vw"><source type="image/webp" srcset="/assets/img/display-bakery-480.webp 480w, /assets/img/display-bakery-768.webp 768w" sizes="(min-width:1180px) 180px, (min-width:760px) 16vw, 30vw"><img src="/assets/img/display-bakery.png" width="1312" height="1199" alt="Two counter displays for Maple &amp; Spice Sweets on a marble front desk, in front of the Niswa sign. One has a QR code to order catering. The other is the catering menu with prices." loading="lazy" decoding="async"></picture><span>Bakery</span></a></li>
+            <li><a href="/assets/img/display-medspa.png"><picture><source type="image/avif" srcset="/assets/img/display-medspa-480.avif 480w, /assets/img/display-medspa-768.avif 768w" sizes="(min-width:1180px) 180px, (min-width:760px) 16vw, 30vw"><source type="image/webp" srcset="/assets/img/display-medspa-480.webp 480w, /assets/img/display-medspa-768.webp 768w" sizes="(min-width:1180px) 180px, (min-width:760px) 16vw, 30vw"><img src="/assets/img/display-medspa.png" width="1312" height="1199" alt="Two counter displays for Glow Aesthetics Med Spa on the front desk of Glendale Heights Family Dental. One says tap here with your phone or scan the QR code to book. The other lists the med spa&rsquo;s services." loading="lazy" decoding="async"></picture><span>Med spa</span></a></li>
           </ul>
-        </figure>
+          <h3 id="partners-h">Local partnerships</h3>
+          <p>We start with coffee and introductions at 20 nearby businesses. When a business agrees to host your stand, we set it up and visit every month.</p>
+          <a class="pr-link" href="/field-team">See how partner visits work</a>
+        </article>
+        <article aria-labelledby="video-h">
+          <picture class="service-shoot">
+            <source type="image/webp" srcset="/assets/img/on-location-640.webp 640w, /assets/img/on-location-1120.webp 1120w" sizes="(min-width:1180px) 550px, (min-width:760px) 46vw, calc(100vw - 40px)">
+            <img src="/assets/img/on-location-1120.jpg" width="1120" height="747" alt="A camera operator sets up for an on-site shoot at a neighborhood business." loading="lazy" decoding="async">
+          </picture>
+          <h3 id="video-h">On-site video production</h3>
+          <dl class="service-formats">
+            <div>
+              <dt><a href="/social-media#owner-interview">Owner interview</a></dt>
+              <dd>A relaxed YouTube conversation about what inspired you to start your business.</dd>
+            </div>
+            <div>
+              <dt><a href="/social-media#short-videos">Monthly videos</a></dt>
+              <dd>One shoot, 15 short videos. We film for 2 to 3 hours and post one every other day on TikTok and YouTube Shorts.</dd>
+            </div>
+          </dl>
+        </article>
       </div>
-      <details class="pr-gallery">
-        <summary>View portal screenshots</summary>
+      <aside class="pr-addons" aria-labelledby="addons-h">
+        <h3 id="addons-h">Partnership add-ons</h3>
+        <ul>
+          <li><a href="/online-search-network">Google Ads</a></li>
+          <li><a href="/review-tags">Google review tags</a></li>
+          <li><a href="/website-design">Website design</a></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section id="dashboard" class="portal-feature" aria-labelledby="portal-h">
+    <div class="wrap portal-layout">
+      <div class="portal-intro">
+        <h2 id="portal-h">Inside your owner portal.</h2>
+        <p>See which businesses we’ve visited, who hosts your stand, and which partners send you callback requests.</p>
+        <a class="pr-link" href="/portals">Take the portal tour</a>
+      </div>
+      <div class="portal-screens">
         <!-- slot:managed-gallery:start (filled by tools/import-portal-shots.py from the verified portal commit) -->
-    <ul class="pgal reveal">
-      <li><figure class="pgal-shot"><span class="pgal-who">Owner</span><a class="managed-photo" href="/assets/img/managed-network/owner-network.png" aria-label="Open full-size owner Network screen"><picture><source type="image/avif" srcset="/assets/img/managed-owner-network-800.avif 800w, /assets/img/managed-owner-network-1280.avif 1280w" sizes="(min-width:900px) 560px, calc(100vw - 40px)"><source type="image/webp" srcset="/assets/img/managed-owner-network-800.webp 800w, /assets/img/managed-owner-network-1280.webp 1280w" sizes="(min-width:900px) 560px, calc(100vw - 40px)"><img src="/assets/img/managed-owner-network-1280.jpg" srcset="/assets/img/managed-owner-network-800.jpg 800w, /assets/img/managed-owner-network-1280.jpg 1280w" sizes="(min-width:900px) 560px, calc(100vw - 40px)" width="1280" height="800" alt="Owner Network screen showing nine of twenty active hosts and a list of businesses awaiting an introduction." loading="lazy" decoding="async"></picture></a><figcaption><strong>Network.</strong> See who still needs a first visit and how many hosts have a working stand.</figcaption></figure></li>
-      <li><figure class="pgal-shot"><span class="pgal-who">Owner</span><a class="managed-photo" href="/assets/img/managed-network/owner-routes.png" aria-label="Open full-size owner Routes screen"><picture><source type="image/avif" srcset="/assets/img/managed-owner-routes-800.avif 800w, /assets/img/managed-owner-routes-1280.avif 1280w" sizes="(min-width:900px) 560px, calc(100vw - 40px)"><source type="image/webp" srcset="/assets/img/managed-owner-routes-800.webp 800w, /assets/img/managed-owner-routes-1280.webp 1280w" sizes="(min-width:900px) 560px, calc(100vw - 40px)"><img src="/assets/img/managed-owner-routes-1280.jpg" srcset="/assets/img/managed-owner-routes-800.jpg 800w, /assets/img/managed-owner-routes-1280.jpg 1280w" sizes="(min-width:900px) 560px, calc(100vw - 40px)" width="1280" height="800" alt="Owner Routes screen showing four of thirty stops used, the visit types and the next scheduled route." loading="lazy" decoding="async"></picture></a><figcaption><strong>Routes.</strong> See how the monthly stops were used and where the runner goes next.</figcaption></figure></li>
-      <li><figure class="pgal-shot"><span class="pgal-who">Runner</span><a class="managed-photo" href="/assets/img/managed-network/runner.png" aria-label="Open full-size Route Runner schedule"><picture><source type="image/avif" srcset="/assets/img/managed-runner-800.avif 800w, /assets/img/managed-runner-1280.avif 1280w" sizes="(min-width:1160px) 1120px, calc(100vw - 40px)"><source type="image/webp" srcset="/assets/img/managed-runner-800.webp 800w, /assets/img/managed-runner-1280.webp 1280w" sizes="(min-width:1160px) 1120px, calc(100vw - 40px)"><img src="/assets/img/managed-runner-1280.jpg" srcset="/assets/img/managed-runner-800.jpg 800w, /assets/img/managed-runner-1280.jpg 1280w" sizes="(min-width:1160px) 1120px, calc(100vw - 40px)" width="1280" height="800" alt="Route Runner weekly calendar with assigned businesses, route start times and the types of visits scheduled." loading="lazy" decoding="async"></picture></a><figcaption><strong>The runner’s week.</strong> The runner sees assigned businesses, start times and the purpose of each stop.</figcaption></figure></li>
-    </ul>
-    <!-- slot:managed-gallery:end -->
-        <a class="pr-link" href="/portals">Explore the portals</a>
-      </details>
+        <figure class="pgal-shot"><span class="pgal-who">Owner</span><a class="managed-photo" href="/assets/img/managed-network/owner-network.png" aria-label="Open full-size owner Network screen"><picture><source type="image/avif" srcset="/assets/img/managed-owner-network-800.avif 800w, /assets/img/managed-owner-network-1280.avif 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><source type="image/webp" srcset="/assets/img/managed-owner-network-800.webp 800w, /assets/img/managed-owner-network-1280.webp 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><img src="/assets/img/managed-owner-network-1280.jpg" srcset="/assets/img/managed-owner-network-800.jpg 800w, /assets/img/managed-owner-network-1280.jpg 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)" width="1280" height="800" alt="Owner Network screen showing nine of twenty active hosts and a list of businesses awaiting an introduction." loading="lazy" decoding="async"></picture></a><figcaption><strong>Network.</strong> See who still needs a first visit and how many hosts have a working stand.</figcaption></figure>
+        <details class="portal-more">
+          <summary>See the routes and runner schedule</summary>
+          <div><figure class="pgal-shot"><span class="pgal-who">Owner</span><a class="managed-photo" href="/assets/img/managed-network/owner-routes.png" aria-label="Open full-size owner Routes screen"><picture><source type="image/avif" srcset="/assets/img/managed-owner-routes-800.avif 800w, /assets/img/managed-owner-routes-1280.avif 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><source type="image/webp" srcset="/assets/img/managed-owner-routes-800.webp 800w, /assets/img/managed-owner-routes-1280.webp 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><img src="/assets/img/managed-owner-routes-1280.jpg" srcset="/assets/img/managed-owner-routes-800.jpg 800w, /assets/img/managed-owner-routes-1280.jpg 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)" width="1280" height="800" alt="Owner Routes screen showing four of thirty stops used, the visit types and the next scheduled route." loading="lazy" decoding="async"></picture></a><figcaption><strong>Routes.</strong> See how the monthly stops were used and where the runner goes next.</figcaption></figure><figure class="pgal-shot"><span class="pgal-who">Runner</span><a class="managed-photo" href="/assets/img/managed-network/runner.png" aria-label="Open full-size Route Runner schedule"><picture><source type="image/avif" srcset="/assets/img/managed-runner-800.avif 800w, /assets/img/managed-runner-1280.avif 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><source type="image/webp" srcset="/assets/img/managed-runner-800.webp 800w, /assets/img/managed-runner-1280.webp 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><img src="/assets/img/managed-runner-1280.jpg" srcset="/assets/img/managed-runner-800.jpg 800w, /assets/img/managed-runner-1280.jpg 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)" width="1280" height="800" alt="Route Runner weekly calendar with assigned businesses, route start times and the types of visits scheduled." loading="lazy" decoding="async"></picture></a><figcaption><strong>The runner’s week.</strong> The runner sees assigned businesses, start times and the purpose of each stop.</figcaption></figure></div>
+        </details>
+        <!-- slot:managed-gallery:end -->
+      </div>
     </div>
   </section>
 
@@ -159,7 +197,10 @@
 
   <section class="pr-close" id="book" aria-labelledby="final-h">
     <div class="wrap">
-      <h2 id="final-h">Let’s talk about your business.</h2>
+      <div>
+        <h2 id="final-h">Let’s talk about your business.</h2>
+        <p>Tell us who you want to reach. We’ll help you choose where to start.</p>
+      </div>
       <div class="actions">
         <a class="btn btn-light" href="/contact">Book a 15-minute call</a>
         <a class="pr-phone-link" href="tel:+13312716851">Call or text 331-271-6851</a>

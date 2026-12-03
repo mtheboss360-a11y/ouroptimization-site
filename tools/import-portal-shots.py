@@ -120,9 +120,20 @@ def main():
                 f'<figcaption><strong>{m["title"]}</strong> {m["caption"]}</figcaption></figure>')
 
     home = (ROOT / 'index.html').read_text()
-    wide = lambda i, n: i == len(NAMES) - 1 and len(NAMES) % 2 == 1 and not portrait(n)  # a lone last screen spans the row (assets/site.css .pgal)
-    items = ''.join(f'\n      <li>{figure(n, "pgal-shot" + (" pgal-phone" if portrait(n) else ""), "(min-width:1160px) 1120px, calc(100vw - 40px)" if wide(i, n) else "(min-width:900px) 560px, calc(100vw - 40px)")}</li>' for i, n in enumerate(NAMES))
-    home = fill(home, 'managed-gallery', f'\n    <ul class="pgal reveal">{items}\n    </ul>')
+    # Show the network immediately, with the two supporting screenshots in a native disclosure.
+    home_sizes = '(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)'
+    home_figures = {
+        name: figure(name, "pgal-shot pgal-phone" if portrait(name) else "pgal-shot", home_sizes)
+        for name in NAMES
+    }
+    gallery = (
+        f'\n        {home_figures["owner-network"]}\n'
+        '        <details class="portal-more">\n'
+        '          <summary>See the routes and runner schedule</summary>\n'
+        f'          <div>{home_figures["owner-routes"]}{home_figures["runner"]}</div>\n'
+        '        </details>'
+    )
+    home = fill(home, 'managed-gallery', gallery)
     (ROOT / 'index.html').write_text(home)
 
     portals = (ROOT / 'portals.html').read_text()
