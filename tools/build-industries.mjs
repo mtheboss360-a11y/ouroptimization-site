@@ -1,4 +1,4 @@
-// Builds the industry landing pages (industries/<slug>.html) and the home page's Industries cards from one
+// Builds the industry landing pages (industries/<slug>.html) and the industry directory from one
 // template and one data file per industry (tools/industries/<slug>.json).
 //
 //   node tools/build-industries.mjs           write the pages
@@ -41,7 +41,7 @@ export function loadIndustries() {
     'intro', 'partners', 'faq', 'aboutKey', 'aboutText'];
   // the old offer's blocks (the "focused" and "full" templates, the notes and the "When our team visits" exclusivity line)
   // came off on December 2, 2026; the card blurb, the partners intro, the treat examples and the portal note on
-  // December 3, 2026 (the home page cards are names only; the visits and the portal are described once, in the template)
+  // December 3, 2026 (the directory uses examples from the six partner types)
   const RETIRED = ['focused', 'notesTitle', 'notes', 'exclusivity', 'cardBlurb', 'partnersIntro', 'treatsIntro', 'treatExamples', 'portalNote'];
   for (const d of list) {
     for (const k of need) if (d[k] === undefined || d[k] === '') problems.push(`${d.slug}: missing ${k}`);
@@ -82,7 +82,7 @@ function shell() {
   const index = read('index.html');
   const take = (re, what) => { const m = re.exec(index); if (!m) throw new Error(`index.html: no ${what}`); return m[0]; };
   const header = take(/<header class="site-header"[\s\S]*?<\/header>/, 'header').replaceAll(' aria-current="page"', '')
-    .replaceAll('href="/#industries"', 'href="/#industries" aria-current="true"');
+    .replaceAll('href="/industries"', 'href="/industries" aria-current="true"');
   const footer = take(/<footer class="site-foot">[\s\S]*?<\/footer>/, 'footer');
   const headScript = take(/<script>document\.documentElement[\s\S]*?<\/script>/, 'head script');
   const ld = take(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, 'structured data');
@@ -130,7 +130,7 @@ function main(d) {
   out.push(`<section class="pg-hero pg-hero-text ind-hero" aria-labelledby="pg-h">
   <div class="wrap">
     <div class="pg-hero-copy">
-      <nav class="pg-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#industries">Industries</a></li><li><span aria-current="page">${esc(d.name)}</span></li></ol></nav>
+      <nav class="pg-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/industries">Industries</a></li><li><span aria-current="page">${esc(d.name)}</span></li></ol></nav>
       <h1 id="pg-h">${esc(d.h1)} <em class="dn-line">${esc(d.h1Em)}</em></h1>
       <p class="intro">${esc(d.intro)}</p>
       <div class="actions">
@@ -282,9 +282,12 @@ ${s.footer}
 `;
 }
 
-/* ---------- the home page's Industries cards (December 3, 2026: the name and its link, nothing else) ---------- */
+/* Each directory entry uses the first two partner types from its own profile. */
 export function renderCards(list) {
-  return list.map((d) => `      <li><a class="ind-card" href="/industries/${d.slug}"><span class="ind-card-name">${esc(d.name)}</span></a></li>`).join('\n');
+  return list.map((d) => {
+    const examples = d.partners.slice(0, 2).map((partner) => esc(partner.name)).join(' &middot; ');
+    return `      <li><a class="ind-card" href="/industries/${d.slug}" aria-labelledby="${d.slug}-name" aria-describedby="${d.slug}-examples"><span class="ind-card-name" id="${d.slug}-name">${esc(d.name)}</span><span class="ind-examples" id="${d.slug}-examples">${examples}</span></a></li>`;
+  }).join('\n');
 }
 const CARDS_START = '<!-- industries:start (built by tools/build-industries.mjs; edit tools/industries/*.json) -->';
 const CARDS_END = '<!-- industries:end -->';
@@ -294,10 +297,10 @@ export function build({ check = false } = {}) {
   const list = loadIndustries();
   const outputs = new Map();
   for (const d of list) outputs.set(`industries/${d.slug}.html`, renderPage(d));
-  const index = read('index.html');
-  const a = index.indexOf(CARDS_START), b = index.indexOf(CARDS_END);
-  if (a < 0 || b < a) throw new Error('index.html: the industries markers are missing');
-  outputs.set('index.html', index.slice(0, a + CARDS_START.length) + '\n' + renderCards(list) + '\n      ' + index.slice(b));
+  const directory = read('industries.html');
+  const a = directory.indexOf(CARDS_START), b = directory.indexOf(CARDS_END);
+  if (a < 0 || b < a) throw new Error('industries.html: the directory markers are missing');
+  outputs.set('industries.html', directory.slice(0, a + CARDS_START.length) + '\n' + renderCards(list) + '\n      ' + directory.slice(b));
   const stale = [];
   for (const [file, html] of outputs) {
     const path = new URL(file, ROOT);

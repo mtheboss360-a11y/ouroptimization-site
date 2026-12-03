@@ -58,6 +58,7 @@
     'auto-shops': "I'm asking about referral partners for my auto shop."
   };
 
+  ABOUT['monthly-videos'] = ABOUT['social-media'];
   function str(v) { return v == null ? '' : String(v); }
   function trim(v) { return str(v).replace(/^\s+|\s+$/g, ''); }
 
@@ -244,6 +245,7 @@
     'pr-team': 'Local PR team',
     'owner-interview': 'YouTube owner interview',
     'social-media': 'Social media videos',
+    'monthly-videos': 'Social media videos',
     'managed': 'Referral routes',
     'level-2': 'Referral routes',
     'field-team': 'Referral routes',

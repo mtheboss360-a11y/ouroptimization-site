@@ -479,7 +479,7 @@ await scenario('the homepage presents all three services and the real portal gal
       }
       return gold > 30;
     }, undefined, { timeout: 10000 });
-    assert.equal(await main.locator('#industries .ind-card').count(), industries.length);
+    assert.equal(await main.getByRole('link', { name: 'Find your industry' }).getAttribute('href'), '/industries');
     const gallery = main.locator('#dashboard');
     const networkShot = gallery.getByRole('link', { name: 'Open full-size owner Network screen' });
     assert.equal(await networkShot.isVisible(), true);
@@ -498,22 +498,47 @@ await scenario('the homepage presents all three services and the real portal gal
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px`);
     if (width >= 760 && width < 1000) await s.page.getByRole('button', { name: 'Menu' }).click();
     await s.page.getByRole('link', { name: 'Services', exact: true }).click();
-    assert.equal(new URL(s.page.url()).hash, '#services');
+    assert.equal(new URL(s.page.url()).pathname, '/services');
+    assert.equal(new URL(s.page.url()).hash, '');
+    assert.equal(await s.page.evaluate(() => scrollY), 0);
     await s.page.reload();
-    await s.page.waitForFunction(() => {
-      const top = document.getElementById('services').getBoundingClientRect().top;
-      return top >= 0 && top < 120;
-    });
-    assert.equal(await s.page.locator('.tabbar [aria-current="location"]').getAttribute('href'), '/#services');
-    assert.match(await main.locator('#services h2').innerText(), /Our services/);
-    for (const photo of await main.locator('#services img').all()) {
+    assert.equal(await s.page.locator('.tabbar [aria-current="page"]').getAttribute('href'), '/services');
+    assert.equal(await main.locator('h1').innerText(), 'Our services');
+    for (const photo of await main.locator('.service-photo img').all()) {
       await photo.scrollIntoViewIfNeeded();
       await photo.evaluate((img) => img.decode());
     }
-    await main.locator('.pr-lead .btn-primary').click();
+    await s.page.locator('.site-header .btn-book').click();
     assert.equal(new URL(s.page.url()).pathname, '/contact');
     assert.equal(await s.page.locator('input[name="dinner"]:checked').count(), 0);
     assert.deepEqual([...s.jsErrors, ...s.missing, ...s.outside], []);
+    await s.close();
+  }
+});
+
+await scenario('fresh navigation starts at the top and Back restores the previous reading position', async () => {
+  for (const width of [390, 1280]) {
+    const s = await open({ path: '/', width });
+    await s.page.locator('#services').scrollIntoViewIfNeeded();
+    const before = await s.page.evaluate(() => scrollY);
+    assert.ok(before > 100);
+    await s.page.locator('#services').click();
+    await s.page.waitForURL('**/services');
+    assert.equal(await s.page.evaluate(() => scrollY), 0);
+    await s.page.goBack();
+    await s.page.waitForFunction((y) => Math.abs(scrollY - y) < 5, before);
+    await s.page.goForward();
+    assert.equal(new URL(s.page.url()).pathname, '/services');
+    assert.equal(await s.page.evaluate(() => scrollY), 0);
+    await s.close();
+  }
+});
+
+await scenario('old service and video bookmarks open the right page with their query intact', async () => {
+  for (const [old, current] of [['/#how', '/services'], ['/#services', '/services'], ['/social-media#owner-interview', '/owner-interview'], ['/social-media#short-videos', '/monthly-videos']]) {
+    const s = await open({ path: old.replace('#', '?utm_source=bookmark#') });
+    await s.page.waitForURL('**' + current + '?utm_source=bookmark');
+    assert.equal(await s.page.evaluate(() => scrollY), 0);
     await s.close();
   }
 });
@@ -522,15 +547,11 @@ await scenario('the video offer opens the correct booking form and carries its t
   const s = await open({ width: 390 });
   await s.page.goto(BASE + '/');
   await s.page.getByRole('link', { name: 'Inspirational owner interview', exact: true }).click();
-  assert.equal(new URL(s.page.url()).pathname, '/social-media');
-  assert.equal(new URL(s.page.url()).hash, '#owner-interview');
+  assert.equal(new URL(s.page.url()).pathname, '/owner-interview');
+  assert.equal(new URL(s.page.url()).hash, '');
   const main = s.page.locator('main');
   const copy = await main.innerText();
   assert.match(copy, /relaxed YouTube interview/);
-  assert.match(copy, /15 short videos/);
-  assert.match(copy, /2 to 3 hours/);
-  assert.match(copy, /every other day/i);
-  assert.match(copy, /TikTok and YouTube Shorts/);
   assert.doesNotMatch(copy, /\$\s*\d/);
   await main.locator('.pr-hero-media img').evaluate((img) => img.decode());
   assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -553,8 +574,14 @@ await scenario('the video offer opens the correct booking form and carries its t
 
 await scenario('the monthly package keeps its own booking topic', async () => {
   const s = await open({ path: '/#services', width: 390 });
-  await s.page.locator('#services').getByRole('link', { name: 'Monthly videos', exact: true }).click();
-  assert.equal(new URL(s.page.url()).hash, '#short-videos');
+  await s.page.waitForURL('**/services');
+  await s.page.locator('main').getByRole('link', { name: 'Monthly promotional videos', exact: true }).click();
+  assert.equal(new URL(s.page.url()).pathname, '/monthly-videos');
+  const copy = await s.page.locator('main').innerText();
+  assert.match(copy, /15 short videos/);
+  assert.match(copy, /2 to 3 hours/);
+  assert.match(copy, /every other day/i);
+  assert.match(copy, /TikTok and YouTube Shorts/);
   await s.page.getByRole('link', { name: 'Plan your 15-video shoot' }).click();
   assert.equal(await s.page.locator('input[name="dinner"]:checked').inputValue(), 'Social media videos');
   assert.match(await s.page.inputValue('#call-message'), /15-video package/);
@@ -567,7 +594,7 @@ await scenario('the monthly package keeps its own booking topic', async () => {
   await s.close();
 });
 
-await scenario('historic pricing links reach contact and the industry shortcut still opens its section', async () => {
+await scenario('historic pricing links reach contact and old directory bookmarks open the full pages', async () => {
   for (const path of ['/pricing', '/pricing.html', '/social-media.html']) {
     const response = await fetch(BASE + path, { redirect: 'manual' });
     assert.equal(response.status, 301, path);
@@ -577,7 +604,8 @@ await scenario('historic pricing links reach contact and the industry shortcut s
   const s = await open({ path: '/?utm_source=old#pricing' });
   await s.page.waitForURL('**/contact?utm_source=old');
   await s.page.goto(BASE + '/#industries');
-  assert.equal(await s.page.locator('#industries').isVisible(), true);
+  await s.page.waitForURL('**/industries');
+  assert.equal(await s.page.locator('main .ind-card').count(), industries.length);
   assert.equal(await s.page.locator('a[href="/pricing"],a[href="/#pricing"]').count(), 0);
   await s.close();
 });
@@ -634,7 +662,7 @@ await scenario('the field team stays reachable in the menu, on phones and via pr
     else if (width < 1000) await s.page.click('.menu-btn');
     const items = await s.page.$$eval('#site-nav li:not(.nav-cta) a', (l) => l.map((a) => a.textContent.trim()));
     assert.deepEqual(items.slice(0, 4), ['Home', 'Services', 'Industries', 'Portal tour']);
-    assert.equal(await s.page.$eval('#site-nav a[aria-current="true"]', (a) => a.getAttribute('href')), '/#services');
+    assert.equal(await s.page.$eval('#site-nav a[aria-current="true"]', (a) => a.getAttribute('href')), '/services');
     if (width >= 1000) {
       const tops = await s.page.$$eval('#site-nav li', (l) => l.filter((li) => li.offsetParent).map((li) => li.getBoundingClientRect().top));
       assert.equal(new Set(tops.map(Math.round)).size, 1, `${width}px: the menu fits on one line`);

@@ -237,6 +237,7 @@ describe('call.js: ?about= prefill', () => {
     'pr-team': "I'd like to discuss a mix of services for my business.",
     'owner-interview': "I'd like to plan a relaxed YouTube interview at my business.",
     'social-media': "I'd like to talk about the 15-video package for TikTok and YouTube Shorts.",
+    'monthly-videos': "I'd like to talk about the 15-video package for TikTok and YouTube Shorts.",
     'pricing': "I'd like to book a call.",
     'referral-network': "I'm asking about referral routes.",
     'flyer-network': "I'm asking about referral routes.",
@@ -271,7 +272,7 @@ describe('call.js: ?about= prefill', () => {
     for (const [old, now] of [['patient-dinners', 'patient-network'], ['flyer-drops', 'referral-network'], ['flyer-network', 'referral-network'], ['google-ads', 'online-search-network']]) {
       assert.equal(call.prefillFor(`?about=${old}`, ''), call.prefillFor(`?about=${now}`, ''), `${old} and ${now} prefill the same message`);
     }
-    for (const p of PAGES.filter((x) => x.url && !x.noindex && !['/', '/about', '/faq', '/contact', '/privacy', '/terms'].includes(x.url))) {
+    for (const p of PAGES.filter((x) => x.url && !x.noindex && !['/', '/services', '/industries', '/about', '/faq', '/contact', '/privacy', '/terms'].includes(x.url))) {
       assert.ok(Object.hasOwn(KEYS, p.url.split('/').pop()), `${p.url} has a key`);
     }
     for (const [key, message] of Object.entries(KEYS)) {

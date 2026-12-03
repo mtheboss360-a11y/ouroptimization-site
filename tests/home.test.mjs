@@ -6,6 +6,9 @@ import { read, text, attr, tags, byId, mainOf, links, PAGES, SLOGAN } from './ht
 const home = read('index.html');
 const social = read('social-media.html');
 const field = read('field-team.html');
+const directory = read('services.html');
+const interview = read('owner-interview.html');
+const monthly = read('monthly-videos.html');
 const offer = (html) => text(mainOf(html));
 const destinations = (html) => links(html).map((link) => link.href);
 
@@ -22,8 +25,8 @@ test('the homepage hero contains the PR headline, three service bullets and a bo
   ]);
   assert.deepEqual(rows, [
     ['Local referral partnership', 'In-person introductions', '/field-team'],
-    ['Inspirational owner interview', 'Your story on YouTube', '/social-media#owner-interview'],
-    ['Monthly promotional videos', '15 short videos a month', '/social-media#short-videos'],
+    ['Inspirational owner interview', 'Your story on YouTube', '/owner-interview'],
+    ['Monthly promotional videos', '15 short videos a month', '/monthly-videos'],
   ]);
   assert.deepEqual(links(hero).slice(3).map(({text, href}) => [text, href]), [['Book a 15-minute call', '/contact']]);
   assert.doesNotMatch(hero, /<p\b|<article\b|<img\b/);
@@ -32,20 +35,17 @@ test('the homepage hero contains the PR headline, three service bullets and a bo
   assert.doesNotMatch(offer(home), /invoice|billed at|field stops|allowance|software only|\$\s?\d/i);
 });
 
-test('the Services link opens an illustrated guide to field work and both video options', () => {
-  const services = byId(home, 'services');
-  assert.equal(text(byId(services, 'services-h')), 'Our services');
-  assert.ok(byId(services, 'how'), 'historic How link opens the guide');
-  assert.doesNotMatch(services, /hero-h/);
-  const [partners, videos] = [...services.matchAll(/<article[^>]*>([\s\S]*?)<\/article>/g)].map((m) => m[1]);
-  assert.match(text(partners), /coffee and introductions at 20 nearby businesses.*every month/);
-  assert.deepEqual(destinations(partners), ['salon', 'bakery', 'medspa'].map((name) => '/assets/img/display-' + name + '.png').concat('/field-team'));
-  const photo = tags(videos, 'img')[0];
-  assert.equal(attr(photo, 'src'), '/assets/img/acme-dentistry-shoot-940.jpg');
-  assert.match(attr(photo, 'alt'), /ACME Dentistry/);
-  assert.deepEqual(destinations(videos), ['/social-media#owner-interview', '/social-media#short-videos']);
-  assert.match(text(videos), /relaxed YouTube conversation.*15 short videos.*every other day/);
-  const addons = /<aside class="pr-addons"[\s\S]*?<\/aside>/.exec(services)[0];
+test('the Services page puts three direct choices before the shoot photo and partnership add-ons', () => {
+  const main = mainOf(directory);
+  assert.equal(text(byId(main, 'services-h')), 'Our services');
+  assert.ok(destinations(mainOf(home)).includes('/services'));
+  const options = /<ul class="service-options"[^>]*>([\s\S]*?)<\/ul>/.exec(main)[1];
+  assert.deepEqual(destinations(options), ['/field-team', '/owner-interview', '/monthly-videos']);
+  assert.match(text(byId(options, 'partnership-summary')), /20 nearby businesses.*every month/);
+  assert.match(text(byId(options, 'interview-summary')), /relaxed YouTube interview/i);
+  assert.match(text(byId(options, 'videos-summary')), /15 short videos.*every other day/);
+  assert.ok(main.indexOf('class="service-options"') < main.indexOf('class="service-photo"'));
+  const addons = /<aside class="pr-addons"[\s\S]*?<\/aside>/.exec(main)[0];
   assert.deepEqual(destinations(addons), ['/online-search-network', '/review-tags', '/website-design']);
   assert.ok(destinations(byId(home, 'book')).includes('tel:+13312716851'));
 });
@@ -57,34 +57,36 @@ test('the local referral partnership page explains the visits, stands and monthl
 });
 
 test('the monthly promotional video page gives the filming and publishing cadence', () => {
-  const clipDetails = text(byId(social, 'short-videos'));
+  const clipDetails = offer(monthly);
   assert.match(clipDetails, /Monthly promotional videos/);
   assert.match(clipDetails, /2 to 3 hours/i);
   assert.match(clipDetails, /15 short videos/i);
   assert.match(clipDetails, /one day/i);
   assert.match(clipDetails, /one every other day/i);
   assert.match(clipDetails, /TikTok.*YouTube Shorts/i);
-  assert.doesNotMatch(offer(social), /guarantee|\$\s?\d/i);
+  assert.doesNotMatch(clipDetails, /guarantee|\$\s?\d/i);
 });
 
-test('the video package books the correct conversation and connects back to field work', () => {
-  assert.match(text(byId(social, 'owner-interview')), /Inspirational owner interview.*come to your business to film a relaxed YouTube interview/i);
-  const pic = tags(mainOf(social), 'img')[0];
-  assert.equal(attr(pic, 'src'), '/assets/img/acme-dentistry-shoot-940.jpg');
-  assert.match(attr(pic, 'alt'), /ACME Dentistry/);
-  assert.equal(attr(pic, 'width'), '940');
-  assert.equal(attr(pic, 'height'), '752');
-  const hrefs = destinations(mainOf(social));
-  assert.deepEqual(hrefs.slice(0, 2), ['#owner-interview', '#short-videos']);
-  assert.deepEqual(destinations(byId(social, 'owner-interview')), ['/contact?about=owner-interview']);
-  assert.deepEqual(destinations(byId(social, 'short-videos')), ['/contact?about=social-media']);
-  assert.ok(hrefs.includes('/field-team'));
-  assert.doesNotMatch(mainOf(social), /<iframe|<video|coming soon/i);
+test('the interview and monthly package have distinct booking topics and share a video directory', () => {
+  assert.match(offer(interview), /Inspirational owner interview.*come to your business to film a relaxed YouTube interview/i);
+  assert.ok(destinations(mainOf(interview)).includes('/contact?about=owner-interview'));
+  assert.ok(destinations(mainOf(monthly)).includes('/contact?about=monthly-videos'));
+  assert.ok(destinations(mainOf(social)).includes('/owner-interview'));
+  assert.ok(destinations(mainOf(social)).includes('/monthly-videos'));
+  assert.ok(destinations(mainOf(social)).includes('/field-team'));
+  for (const source of [home, directory, social, interview]) {
+    const pic = tags(mainOf(source), 'img').find((tag) => attr(tag, 'src') === '/assets/img/acme-dentistry-shoot-940.jpg');
+    assert.ok(pic);
+    assert.match(attr(pic, 'alt'), /ACME Dentistry/);
+    assert.equal(attr(pic, 'width'), '940');
+    assert.equal(attr(pic, 'height'), '752');
+  }
 });
 
-test('the homepage still opens all industry pages and verified portal screenshots', () => {
-  const industryLinks = destinations(byId(home,'industries'));
-  assert.deepEqual(industryLinks.slice().sort(), PAGES.filter((p) => p.industry).map((p) => p.url).sort());
+test('the homepage opens the industry directory and the verified portal screenshots', () => {
+  assert.ok(destinations(mainOf(home)).includes('/industries'));
+  const profiles = destinations(mainOf(read('industries.html'))).filter((href) => href.startsWith('/industries/'));
+  assert.deepEqual(profiles.slice().sort(), PAGES.filter((p) => p.industry).map((p) => p.url).sort());
   const gallery = byId(home, 'dashboard');
   const extra = /<details class="portal-more">([\s\S]*?)<\/details>/.exec(gallery)[1];
   assert.ok(destinations(gallery.split('<details')[0]).includes('/assets/img/managed-network/owner-network.png'));

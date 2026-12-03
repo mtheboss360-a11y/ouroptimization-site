@@ -8,6 +8,10 @@ export const read = (p) => readFileSync(new URL(p, ROOT), 'utf8');
 /* Public routes and their page or parent section in the main navigation. */
 export const PAGES = [
   { file: 'index.html', url: '/', nav: 'Home' },
+  { file: 'services.html', url: '/services', nav: 'Services' },
+  { file: 'industries.html', url: '/industries', nav: 'Industries' },
+  { file: 'owner-interview.html', url: '/owner-interview', nav: 'Services' },
+  { file: 'monthly-videos.html', url: '/monthly-videos', nav: 'Services' },
   { file: 'field-team.html', url: '/field-team', nav: 'Services' },
   { file: 'social-media.html', url: '/social-media', nav: 'Services' },
   { file: 'referral-network.html', url: '/referral-network', nav: 'Services' },
@@ -33,7 +37,7 @@ export const PAGES = [
   { file: 'industries/auto-shops.html', url: '/industries/auto-shops', nav: 'Industries', industry: true }
 ];
 /* The first four links also appear in the mobile tab bar. */
-export const NAV = [['Home', '/'], ['Services', '/#services'], ['Industries', '/#industries'], ['Portal tour', '/portals'], ['FAQ', '/faq'], ['About', '/about']];
+export const NAV = [['Home', '/'], ['Services', '/services'], ['Industries', '/industries'], ['Portal tour', '/portals'], ['FAQ', '/faq'], ['About', '/about']];
 export const PORTAL = 'https://www.ournetworkportal.com';
 export const ORIGIN = 'https://ouroptimization.com';
 /* Words that must never appear on the site, built from pieces so this file does not contain them.

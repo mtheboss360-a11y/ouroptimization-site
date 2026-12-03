@@ -6,57 +6,31 @@
   window.__owoReady = true;
   root.classList.add('js'); /* restore it if a slow load made the head script drop it */
 
-  /* Every page opens at its top. Some browsers and embedded previews carry the last page's scroll position
-     over when a menu tab is clicked, which dropped visitors at the bottom of the new page. A link to a
-     section (#pricing-faq) still opens at that section. */
-  if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
-  var toTop = function () { if (!window.location.hash) { try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); } } };
-  toTop();
-  window.addEventListener('pageshow', function (e) {
-    if (e.persisted) { toTop(); return; }
-    var target = document.getElementById(window.location.hash.slice(1));
-    if (target && target.closest('main.pr-home, main.pr-social')) {
-      /* Manual scroll restoration can take a refreshed deep link back to the hero. */
-      window.requestAnimationFrame(function () {
-        target.scrollIntoView({ block: 'start', behavior: 'instant' });
-      });
-    }
-  });
-
-  /* The home page used to hold every section. Old links to those sections now open their own page
-     (/#faq opens /faq). The home page's call band came off on October 22, 2026, so /#call opens the
-     call form on /contact, with any old query (/#call?package=website) carried along. */
-  var MOVED = {
-    how: '/referral-network', 'how-it-works': '/referral-network',
-    pricing: '/contact', never: '/faq', who: '/about', 'add-ons': '/faq#add-ons', referrals: '/referral-network',
-    'flyer-drops': '/referral-network', faq: '/faq', call: '/contact#call'
-  };
-  var old = /^#([A-Za-z][\w-]*)(?:\?(.*))?$/.exec(window.location.hash);
-  if (old && (window.location.pathname === '/' || window.location.pathname === '/index.html') &&
-      Object.prototype.hasOwnProperty.call(MOVED, old[1]) && !document.getElementById(old[1])) {
-    var to = MOVED[old[1]].split('#');
-    var q = window.location.search;
-    if (old[2]) q = (q ? q + '&' : '?') + old[2];
-    window.location.replace(to[0] + q + (to[1] ? '#' + to[1] : ''));
-    return;
-  }
-
-  if (document.querySelector('main.pr-home')) {
-    var updateHomeNav = function () {
-      var fragment = window.location.hash;
-      var section = fragment === '#how' ? '#services' : fragment;
-      var current = (section === '#services' || section === '#industries') ? '/' + section : '/';
-      document.querySelectorAll('.site-nav a, .tabbar a').forEach(function (link) {
-        if (link.getAttribute('href') === current) {
-          link.setAttribute('aria-current', current === '/' ? 'page' : 'location');
-        } else {
-          link.removeAttribute('aria-current');
-        }
-      });
+  /* Fragments are never sent to the server. Forward old bookmarks to their new pages
+     without adding an extra history entry. Normal links and scroll restoration are native. */
+  var pagePath = window.location.pathname.replace(/\.html$|\/$/g, '');
+  var moved;
+  if (pagePath === '' || pagePath === '/index') {
+    moved = {
+      services: '/services', how: '/services', industries: '/industries',
+      'how-it-works': '/referral-network', pricing: '/contact', never: '/faq', who: '/about',
+      'add-ons': '/faq#add-ons', referrals: '/referral-network', 'flyer-drops': '/referral-network',
+      faq: '/faq', call: '/contact#call'
     };
-    updateHomeNav();
-    window.addEventListener('hashchange', updateHomeNav);
+  } else if (pagePath === '/social-media') {
+    moved = { 'owner-interview': '/owner-interview', 'short-videos': '/monthly-videos' };
   }
+  function openMovedSection() {
+    var old = /^#([A-Za-z][\w-]*)(?:\?(.*))?$/.exec(window.location.hash);
+    if (!moved || !old || !Object.prototype.hasOwnProperty.call(moved, old[1])) return false;
+    var to = moved[old[1]].split('#');
+    var query = window.location.search;
+    if (old[2]) query += (query ? '&' : '?') + old[2];
+    window.location.replace(to[0] + query + (to[1] ? '#' + to[1] : ''));
+    return true;
+  }
+  if (openMovedSection()) return;
+  if (moved) window.addEventListener('hashchange', openMovedSection);
 
   /* /review-tags#in-use (the stand photo section, removed October 22, 2026) now opens the NFC explainer, #nfc. */
   if (/^\/review-tags(?:\.html)?$/.test(window.location.pathname) && window.location.hash === '#in-use' && !document.getElementById('in-use')) {

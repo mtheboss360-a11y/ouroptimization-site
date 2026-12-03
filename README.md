@@ -18,11 +18,13 @@ Netlify site "ouroptimization", linked to this repo, branch `main`. No build com
 
 | URL | File | In the menu | Notes |
 | --- | --- | --- | --- |
-| `/` | `index.html` | Home | Public relations team, field visits, videos, industry links, portal screenshots and a call request. |
-| `/#services` | (homepage section) | Services | Countertop examples and on-site video options, followed by partnership add-ons. |
+| `/` | `index.html` | Home | PR team, links to the three services, work photos, portal screenshots and a call request. |
+| `/services` | `services.html` | Services | Direct links to the three services, followed by partnership add-ons. |
+| `/owner-interview` | `owner-interview.html` | Services | On-site YouTube interview and booking. |
+| `/monthly-videos` | `monthly-videos.html` | Services | Monthly filming and posting schedule and booking. |
 | `/field-team` | `field-team.html` | Services | Introductions, placement with permission and monthly visits. |
 | `/social-media` | `social-media.html` | Services | The on-site YouTube owner interview and the monthly 15-video package for TikTok and YouTube Shorts. |
-| `/#industries` | (home section) | Industries | Links to the eight industry pages. |
+| `/industries` | `industries.html` | Industries | Eight industry guides, with example partner types. |
 | `/industries/<slug>` | `industries/<slug>.html` | no | Generated pages with host examples and industry-specific enquiries. |
 | `/referral-network` | `referral-network.html` | Services | Host matching, visits, stands and the partner agreement. |
 | `/faq` | `faq.html` | FAQ | Local routes, videos, billing, hosts, data and healthcare questions. |
@@ -37,11 +39,11 @@ Netlify site "ouroptimization", linked to this repo, branch `main`. No build com
 | `/thanks` | `thanks.html` | no | The call form's confirmation (noindex). |
 | (any unknown URL) | `404.html` | no | Served with status 404. |
 
-The shared Services link jumps to the illustrated service guide below the hero. Its three primary offers lead to their detail pages, with Google Ads, review tags and website design listed as partnership add-ons. Mobile shortcuts are Home, Services, Industries and Portal tour. Each page uses the same three primary offers in its structured data.
+Services and Industries open standalone directories. Each of the three primary services opens at its own URL. The Services directory also lists Google Ads, review tags and website design as partnership add-ons. Mobile shortcuts are Home, Services, Industries and Portal tour. Each page uses the same three primary offers in its structured data.
 
 ## Industry pages (`tools/`)
 
-The eight profiles in `tools/industries/` provide the local examples, six partner types, questions and booking language. The generator uses the homepage header and schema and writes the eight pages plus the homepage industry links.
+The eight profiles in `tools/industries/` provide the local examples, six partner types, questions and booking language. The generator uses the homepage header and schema and writes the eight pages plus the industry directory links.
 
 ```
 node tools/build-industries.mjs           # write the pages
@@ -92,6 +94,7 @@ Fonts: headlines in Plus Jakarta Sans and Inter as the text fallback, both self-
 
 ## URLs and redirects (`netlify.toml`)
 
+- Old homepage links to the service or industry sections open the matching directory. Old video option links open the matching service page. Browser Back and Forward use native scroll restoration.
 - Clean URLs: every page's `.html` URL 301s to its clean URL.
 - `/flyer-network`, `/flyer-network.html` and every older flyer path (`/flyer-drops`, `/flyers`, `/direct-mail`, ...) 301 straight to `/referral-network`, so old links and printed QR codes keep working.
 - Retired pages 301 to the page that covers them; no redirect points at another redirect (a test checks this).
