@@ -10,19 +10,20 @@ const offer = (html) => text(mainOf(html));
 const destinations = (html) => links(html).map((link) => link.href);
 
 test('the homepage hero contains the PR headline, three service bullets and a booking button', () => {
-  const hero = byId(home, 'services');
+  const hero = byId(home, 'home-hero');
   assert.ok(hero && mainOf(home).includes('class="hero-orb pr-lead"'));
   assert.equal(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(hero)[1]), SLOGAN);
   const list = /<ul class="hero-services"[^>]*>([\s\S]*?)<\/ul>/.exec(hero)[1];
-  const bullets = [...list.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((item) => links(item[1]).map(({text, href}) => [text, href]));
-  assert.deepEqual(bullets, [
-    [['Local partnerships', '/field-team']],
-    [['Inspirational owner interview', '/social-media#owner-interview']],
-    [['Monthly promotional videos', '/social-media#short-videos']],
+  const rows = links(list).map(({tag, href}) => [
+    text(byId(tag, attr(tag, 'aria-labelledby'))),
+    text(byId(tag, attr(tag, 'aria-describedby'))),
+    href,
   ]);
-  for (const [[, href]] of bullets) {
-    assert.equal(destinations(mainOf(home)).filter((destination) => destination === href).length, 1);
-  }
+  assert.deepEqual(rows, [
+    ['Local partnerships', 'In-person introductions', '/field-team'],
+    ['Inspirational owner interview', 'Your story on YouTube', '/social-media#owner-interview'],
+    ['Monthly promotional videos', '15 short videos a month', '/social-media#short-videos'],
+  ]);
   assert.deepEqual(links(hero).slice(3).map(({text, href}) => [text, href]), [['Book a 15-minute call', '/contact']]);
   assert.doesNotMatch(hero, /<p\b|<article\b|<img\b/);
   assert.match(hero, /<canvas id="orb" role="img" aria-label="[^"]+half orb[^"]+"/);
@@ -30,13 +31,19 @@ test('the homepage hero contains the PR headline, three service bullets and a bo
   assert.doesNotMatch(offer(home), /invoice|billed at|field stops|allowance|software only|\$\s?\d/i);
 });
 
-test('the homepage keeps the add-ons, stand examples and contact number outside the hero', () => {
-  const addons = /<aside class="pr-addons"[\s\S]*?<\/aside>/.exec(mainOf(home))[0];
-  assert.ok(!byId(home, 'services').includes(addons));
+test('the Services link opens an illustrated guide to field work and both video options', () => {
+  const services = byId(home, 'services');
+  assert.equal(text(byId(services, 'services-h')), 'Our services');
+  assert.ok(byId(services, 'how'), 'historic How link opens the guide');
+  assert.doesNotMatch(services, /hero-h/);
+  const [partners, videos] = [...services.matchAll(/<article[^>]*>([\s\S]*?)<\/article>/g)].map((m) => m[1]);
+  assert.match(text(partners), /coffee and introductions at 20 nearby businesses.*every month/);
+  assert.deepEqual(destinations(partners), ['salon', 'bakery', 'medspa'].map((name) => '/assets/img/display-' + name + '.png').concat('/field-team'));
+  assert.match(videos, /on-location-1120/);
+  assert.deepEqual(destinations(videos), ['/social-media#owner-interview', '/social-media#short-videos']);
+  assert.match(text(videos), /relaxed YouTube conversation.*15 short videos.*every other day/);
+  const addons = /<aside class="pr-addons"[\s\S]*?<\/aside>/.exec(services)[0];
   assert.deepEqual(destinations(addons), ['/online-search-network', '/review-tags', '/website-design']);
-  for (const name of ['salon', 'bakery', 'medspa']) {
-    assert.ok(destinations(byId(home, 'dashboard')).includes('/assets/img/display-' + name + '.png'));
-  }
   assert.ok(destinations(byId(home, 'book')).includes('tel:+13312716851'));
 });
 
@@ -72,10 +79,10 @@ test('the video package books the correct conversation and connects back to fiel
 test('the homepage still opens all industry pages and verified portal screenshots', () => {
   const industryLinks = destinations(byId(home,'industries'));
   assert.deepEqual(industryLinks.slice().sort(), PAGES.filter((p) => p.industry).map((p) => p.url).sort());
-  const gallery = byId(home,'dashboard');
-  assert.match(gallery, /<details\b[^>]*>[\s\S]*?<summary>View portal screenshots<\/summary>/);
-  for (const name of ['owner-network', 'owner-routes', 'runner']) {
-    assert.ok(destinations(gallery).includes('/assets/img/managed-network/' + name + '.png'));
-  }
+  const gallery = byId(home, 'dashboard');
+  const extra = /<details class="portal-more">([\s\S]*?)<\/details>/.exec(gallery)[1];
+  assert.ok(destinations(gallery.split('<details')[0]).includes('/assets/img/managed-network/owner-network.png'));
+  assert.match(extra, /<summary>See the routes and runner schedule<\/summary>/);
+  assert.deepEqual(destinations(extra), ['/assets/img/managed-network/owner-routes.png', '/assets/img/managed-network/runner.png']);
   assert.ok(destinations(gallery).includes('/portals'));
 });

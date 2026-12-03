@@ -19,7 +19,7 @@ Netlify site "ouroptimization", linked to this repo, branch `main`. No build com
 | URL | File | In the menu | Notes |
 | --- | --- | --- | --- |
 | `/` | `index.html` | Home | Public relations team, field visits, videos, industry links, portal screenshots and a call request. |
-| `/#services` | (homepage hero) | Services | Three service links and the call button. Partnership add-ons follow below. |
+| `/#services` | (homepage section) | Services | Countertop examples and on-site video options, followed by partnership add-ons. |
 | `/field-team` | `field-team.html` | Services | Introductions, placement with permission and monthly visits. |
 | `/social-media` | `social-media.html` | Services | The on-site YouTube owner interview and the monthly 15-video package for TikTok and YouTube Shorts. |
 | `/#industries` | (home section) | Industries | Links to the eight industry pages. |
@@ -37,7 +37,7 @@ Netlify site "ouroptimization", linked to this repo, branch `main`. No build com
 | `/thanks` | `thanks.html` | no | The call form's confirmation (noindex). |
 | (any unknown URL) | `404.html` | no | Served with status 404. |
 
-The shared Services link opens the homepage hero. Its three primary offers lead to their detail pages, with Google Ads, review tags and website design listed as partnership add-ons. Mobile shortcuts are Home, Services, Industries and Portal tour. Each page uses the same three primary offers in its structured data.
+The shared Services link jumps to the illustrated service guide below the hero. Its three primary offers lead to their detail pages, with Google Ads, review tags and website design listed as partnership add-ons. Mobile shortcuts are Home, Services, Industries and Portal tour. Each page uses the same three primary offers in its structured data.
 
 ## Industry pages (`tools/`)
 
@@ -63,7 +63,7 @@ The healthcare pages (med-spas, dental, chiropractic-physical-therapy) carry `<!
 
 ## Homepage orb and video-page photography
 
-The homepage uses the original neighborhood half-orb from `assets/home-orb.js`. The on-location camera photo on the video page illustrates the interview service. Its responsive WebP files and JPEG fallback are hosted on the site. The three countertop examples and the verified portal gallery are separate from the illustrative shoot. Add client video examples only when supplied.
+The homepage uses the original neighborhood half-orb from `assets/home-orb.js`. The on-location camera photo on the homepage and video page illustrates the interview service. Its responsive WebP files and JPEG fallback are hosted on the site. Three countertop examples illustrate local partnerships. The owner network screenshot is visible by default, with the routes and runner screenshots available on request in the same section. Add client video examples only when supplied.
 
 ## Portal screenshots
 

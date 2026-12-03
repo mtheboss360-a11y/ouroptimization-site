@@ -465,7 +465,7 @@ await scenario('the homepage presents all three services and the real portal gal
     const s = await open({ path: '/', width, height: 844, motion });
     const main = s.page.locator('main');
     assert.equal((await main.locator('h1').textContent()).trim(), 'Your local public relations team.');
-    assert.deepEqual(await main.locator('.hero-orb .hero-services li a').allTextContents(), ['Local partnerships', 'Inspirational owner interview', 'Monthly promotional videos']);
+    assert.deepEqual(await main.locator('.hero-services a span').allTextContents(), ['Local partnerships', 'Inspirational owner interview', 'Monthly promotional videos']);
     assert.doesNotMatch(await main.innerText(), /\$\s*\d/);
     assert.equal(await main.locator('.hero-orb p').count(), 0);
     // The original orb draws its gold hub only after the network opens. A blank canvas cannot pass.
@@ -480,8 +480,13 @@ await scenario('the homepage presents all three services and the real portal gal
       return gold > 30;
     }, undefined, { timeout: 10000 });
     assert.equal(await main.locator('#industries .ind-card').count(), industries.length);
-    const gallery = main.locator('details.pr-gallery');
+    const gallery = main.locator('#dashboard');
+    const networkShot = gallery.getByRole('link', { name: 'Open full-size owner Network screen' });
+    assert.equal(await networkShot.isVisible(), true);
+    const routeShot = gallery.getByRole('link', { name: 'Open full-size owner Routes screen' });
+    assert.equal(await routeShot.isVisible(), false);
     await gallery.locator('summary').click();
+    assert.equal(await routeShot.isVisible(), true);
     if (LOCKED) {
       const images = await gallery.locator('a.managed-photo img').all();
       assert.equal(images.length, 3);
@@ -500,6 +505,11 @@ await scenario('the homepage presents all three services and the real portal gal
       return top >= 0 && top < 120;
     });
     assert.equal(await s.page.locator('.tabbar [aria-current="location"]').getAttribute('href'), '/#services');
+    assert.match(await main.locator('#services h2').innerText(), /Our services/);
+    for (const photo of await main.locator('#services img').all()) {
+      await photo.scrollIntoViewIfNeeded();
+      await photo.evaluate((img) => img.decode());
+    }
     await main.locator('.pr-lead .btn-primary').click();
     assert.equal(new URL(s.page.url()).pathname, '/contact');
     assert.equal(await s.page.locator('input[name="dinner"]:checked').count(), 0);
@@ -543,7 +553,7 @@ await scenario('the video offer opens the correct booking form and carries its t
 
 await scenario('the monthly package keeps its own booking topic', async () => {
   const s = await open({ path: '/#services', width: 390 });
-  await s.page.getByRole('link', { name: 'Monthly promotional videos', exact: true }).click();
+  await s.page.locator('#services').getByRole('link', { name: 'Monthly videos', exact: true }).click();
   assert.equal(new URL(s.page.url()).hash, '#short-videos');
   await s.page.getByRole('link', { name: 'Plan your 15-video shoot' }).click();
   assert.equal(await s.page.locator('input[name="dinner"]:checked').inputValue(), 'Social media videos');
