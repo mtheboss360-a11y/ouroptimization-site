@@ -115,7 +115,7 @@ Fonts: headlines in Plus Jakarta Sans and Inter as the text fallback, both self-
 - Treats for Staff: coffee, donuts or breakfast for the host's staff, simple hospitality, billed at actual receipts within the agreed budget. Never gift cards, cash, free services or anything of real value. Never connected to referrals, sign-ups or results anywhere except the one FAQ line that says they are shared whether or not anyone refers a customer.
 - Name-tracked sign-ups are described only as measuring campaign performance for the client, never as a basis for rewarding anyone.
 - No legal conclusions and no claims of attorney review. Healthcare pages carry the attorney-review TODO comment.
-- The terms and the privacy policy are the owner's attorney's: their text is unchanged (a test pins it), and they still describe the old offer until the attorney updates them. A testimonial section waits, commented out, in index.html until the owner gives a real quote.
+- The managed-service notes on /terms and /privacy explain the current offer, billing and host tracking. The previously published legal text is preserved below each note and verified by hash. A testimonial section waits, commented out, in index.html until the owner gives a real quote.
 - No placeholder text anywhere, and nothing links to `/pricing` (the price is at `/#pricing`).
 - Plain words, short sentences; each page explains its own topic and points to the others instead of repeating them.
 - Copy uses no em or en dashes, and never the word "sample" (a test checks every page, head and comments included).

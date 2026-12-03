@@ -407,18 +407,27 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
     });
   }
   test('the old offer stays only in the attorney\'s terms, which keep their own words; the FAQ no longer states the 30-day guarantee', () => {
-    const g = 'For a customer with that written trial, if we have not visited all 5 businesses and set up your codes within 30 days, your trial fee comes back. You keep the partner relationships either way.';
+    const g = 'If we have not visited all 5 businesses and set up your codes within 30 days, your trial fee comes back. You keep the partner relationships either way.';
     assert.ok(text(page['terms.html']).includes(g), 'the terms keep the guarantee (legal text: the owner and the attorney update it)');
     const where = PAGES.filter((p) => p.file !== 'terms.html').filter((p) => text(page[p.file]).includes('within 30 days')).map((p) => p.file);
     assert.deepEqual(where, [], 'no page but the terms states it');
   });
-  test('managed-service terms describe the agreement, the month-end bill, and legacy trials', () => {
-    const terms = text(mainOf(page['terms.html']));
-    assert.match(terms, /Earlier written trial agreements/);
-    assert.match(terms, /managed service is \$600 per month, invoiced at the end of the service month/);
-    assert.match(terms, /stands actually supplied at the agreed unit price, and refreshment receipts within the agreed budget/);
-    assert.doesNotMatch(terms, /Your first month is a trial|covered by your trial or plan fee/);
-    assert.match(text(mainOf(page['privacy.html'])), /A submission from a stand is associated with its host business/);
+  test('the program notes explain the current offer and preserve the original legal text', () => {
+    const note = /<!-- managed-service-note:start -->[\s\S]*?<!-- managed-service-note:end -->\n/;
+    const expected = {
+      'terms.html': '4595f262f93c363ece2f5c6775bcfceed770c70d0fa3c634fbf907d3bc1149f3',
+      'privacy.html': 'a569676b171f6571e870d9fd20a24e4b91c4fc2ca0419179db885f99f2373306',
+    };
+    for (const [file, digest] of Object.entries(expected)) {
+      const body = mainOf(page[file]);
+      assert.ok(note.test(body));
+      assert.equal(sha(body.replace(note, '')), digest, file + ' retains the previously published text');
+    }
+    const terms = text(mainOf(page['terms.html']).match(note)[0]);
+    assert.match(terms, /\$600 per month, billed at month-end/);
+    assert.match(terms, /new stands supplied at your agreed price and refreshments at actual receipt cost/);
+    assert.match(terms, /earlier agreements that include them/);
+    assert.match(text(mainOf(page['privacy.html']).match(note)[0]), /Each new stand identifies its host business/);
   });
   test('the healthcare industry pages and the FAQ carry the attorney-review note and the state-rules line; the FAQ keeps its treats line', () => {
     for (const f of HEALTHCARE) {
