@@ -1,6 +1,6 @@
 # ouroptimization.com
 
-**Local Impressions** is a local public relations team in Chicago's western suburbs. The homepage lists local partnerships, YouTube owner interviews and monthly short videos. Each leads to its own service details and call enquiry.
+**Local Impressions** is a local public relations team in Chicago's western suburbs. The homepage hero links to local partnerships, inspirational owner interviews and monthly promotional videos. Each leads to its own service details and call enquiry.
 
 - Our field team introduces clients to nearby noncompeting businesses in groups of 20. We return to willing hosts to install a tracked countertop stand. The goal is 20 active hosts, each visited monthly.
 - Our video team comes to the business to film a relaxed YouTube interview with its owner. For the monthly short-video package, we visit for one 2 to 3 hour shoot. We film 15 videos for the month in one day, edit them and post one every other day on TikTok and YouTube Shorts. The owner can ask for visits, videos or both.
@@ -19,7 +19,7 @@ Netlify site "ouroptimization", linked to this repo, branch `main`. No build com
 | URL | File | In the menu | Notes |
 | --- | --- | --- | --- |
 | `/` | `index.html` | Home | Public relations team, field visits, videos, industry links, portal screenshots and a call request. |
-| `/#services` | (home section) | Services | Three service options and partnership add-ons. |
+| `/#services` | (homepage hero) | Services | Three service links and the call button. Partnership add-ons follow below. |
 | `/field-team` | `field-team.html` | Services | Introductions, placement with permission and monthly visits. |
 | `/social-media` | `social-media.html` | Services | The on-site YouTube owner interview and the monthly 15-video package for TikTok and YouTube Shorts. |
 | `/#industries` | (home section) | Industries | Links to the eight industry pages. |
@@ -37,7 +37,7 @@ Netlify site "ouroptimization", linked to this repo, branch `main`. No build com
 | `/thanks` | `thanks.html` | no | The call form's confirmation (noindex). |
 | (any unknown URL) | `404.html` | no | Served with status 404. |
 
-The shared Services link opens the homepage directory. Its three primary offers lead to their detail pages, with Google Ads, review tags and website design listed as partnership add-ons. Mobile shortcuts are Home, Services, Industries and Portal tour. Each page uses the same three primary offers in its structured data.
+The shared Services link opens the homepage hero. Its three primary offers lead to their detail pages, with Google Ads, review tags and website design listed as partnership add-ons. Mobile shortcuts are Home, Services, Industries and Portal tour. Each page uses the same three primary offers in its structured data.
 
 ## Industry pages (`tools/`)
 

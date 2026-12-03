@@ -465,9 +465,9 @@ await scenario('the homepage presents all three services and the real portal gal
     const s = await open({ path: '/', width, height: 844, motion });
     const main = s.page.locator('main');
     assert.equal((await main.locator('h1').textContent()).trim(), 'Your local public relations team.');
-    assert.deepEqual(await main.locator('#services article h3').allTextContents(), ['Local partnerships', 'YouTube owner interview', 'Monthly short videos']);
+    assert.deepEqual(await main.locator('.hero-orb .hero-services li a').allTextContents(), ['Local partnerships', 'Inspirational owner interview', 'Monthly promotional videos']);
     assert.doesNotMatch(await main.innerText(), /\$\s*\d/);
-    assert.match(await main.locator('.hero-orb .lede').innerText(), /relaxed YouTube interview/);
+    assert.equal(await main.locator('.hero-orb p').count(), 0);
     // The original orb draws its gold hub only after the network opens. A blank canvas cannot pass.
     await s.page.waitForFunction(() => {
       const canvas = document.getElementById('orb');
@@ -491,7 +491,8 @@ await scenario('the homepage presents all three services and the real portal gal
       }
     }
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px`);
-    await main.getByRole('link', { name: 'Explore services' }).click();
+    if (width >= 760 && width < 1000) await s.page.getByRole('button', { name: 'Menu' }).click();
+    await s.page.getByRole('link', { name: 'Services', exact: true }).click();
     assert.equal(new URL(s.page.url()).hash, '#services');
     await s.page.reload();
     await s.page.waitForFunction(() => {
@@ -510,7 +511,7 @@ await scenario('the homepage presents all three services and the real portal gal
 await scenario('the video offer opens the correct booking form and carries its topic through submission', async () => {
   const s = await open({ width: 390 });
   await s.page.goto(BASE + '/');
-  await s.page.getByRole('link', { name: 'Explore the interview' }).click();
+  await s.page.getByRole('link', { name: 'Inspirational owner interview', exact: true }).click();
   assert.equal(new URL(s.page.url()).pathname, '/social-media');
   assert.equal(new URL(s.page.url()).hash, '#owner-interview');
   const main = s.page.locator('main');
@@ -542,12 +543,12 @@ await scenario('the video offer opens the correct booking form and carries its t
 
 await scenario('the monthly package keeps its own booking topic', async () => {
   const s = await open({ path: '/#services', width: 390 });
-  await s.page.getByRole('link', { name: 'See the 15-video package' }).click();
+  await s.page.getByRole('link', { name: 'Monthly promotional videos', exact: true }).click();
   assert.equal(new URL(s.page.url()).hash, '#short-videos');
   await s.page.getByRole('link', { name: 'Plan your 15-video shoot' }).click();
   assert.equal(await s.page.locator('input[name="dinner"]:checked').inputValue(), 'Social media videos');
   assert.match(await s.page.inputValue('#call-message'), /15-video package/);
-  await s.page.getByRole('radio', { name: 'YouTube owner interview' }).check();
+  await s.page.getByRole('radio', { name: 'Inspirational owner interview' }).check();
   assert.equal(await s.page.inputValue('#call-message'), '');
   await s.page.fill('#call-message', 'I have an idea for a video.');
   await s.page.getByRole('radio', { name: 'A mix of services' }).check();
