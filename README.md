@@ -63,7 +63,7 @@ The healthcare pages (med-spas, dental, chiropractic-physical-therapy) carry `<!
 
 ## Homepage orb and video-page photography
 
-The homepage uses the original neighborhood half-orb from `assets/home-orb.js`. The on-location camera photo on the homepage and video page illustrates the interview service. Its responsive WebP files and JPEG fallback are hosted on the site. Three countertop examples illustrate the local referral partnership. The owner network screenshot is visible by default, with the routes and runner screenshots available on request in the same section. Add client video examples only when supplied.
+The homepage uses the original neighborhood half-orb from `assets/home-orb.js`. The homepage and video page feature a behind-the-scenes photo from the ACME Dentistry shoot. Its responsive WebP files and JPEG fallback are hosted on the site. Three countertop examples illustrate the local referral partnership. The owner network screenshot is visible by default, with the routes and runner screenshots available on request in the same section. Add client video examples only when supplied.
 
 ## Portal screenshots
 
