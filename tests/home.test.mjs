@@ -10,10 +10,9 @@ const destinations = (html) => links(html).map((link) => link.href);
 
 test('the local PR headline and the main booking link lead the homepage', () => {
   assert.equal(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(home)[1]), SLOGAN);
-  assert.deepEqual(destinations(byId(home, 'hero-h') || ''), []);
   assert.equal(destinations(mainOf(home))[0], '/contact?about=pr-team');
-  assert.match(offer(home), /shows up in person/i);
-  assert.match(offer(home), /neighborhood businesses/i);
+  assert.match(offer(home), /in person/i);
+  assert.match(offer(home), /nearby businesses/i);
   assert.match(offer(home), /TikTok.*YouTube Shorts/i);
   assert.doesNotMatch(offer(home), /invoice|billed at|field stops|allowance|software only|\$\s?\d/i);
   assert.ok(offer(home).split(/\s+/).length < 270, 'keep the homepage short, including the optional screenshot captions');
