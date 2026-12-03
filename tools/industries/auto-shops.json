@@ -30,7 +30,7 @@
   "portalNote": "Each sign-up lands in your portal, ready for your service desk to call and book.",
   "faq": [
     { "q": "I already call a tow company. Will you visit them?", "a": "Not unless you ask. We skip businesses you already work with, and those relationships stay yours." },
-    { "q": "Dealerships have their own service departments. Why visit one?", "a": "Only if it shares your customers without competing, and only if you approve it. If you'd rather skip dealerships, we leave them off." },
+    { "q": "Dealerships have their own service departments. Why visit one?", "a": "Only if it shares your customers without competing. If you'd rather skip dealerships, we leave them off." },
     { "q": "Do I need to come along on the visits?", "a": "No. Our runner makes every visit, and you see each host in your portal." }
   ],
   "aboutKey": "auto-shops",

@@ -1920,7 +1920,7 @@ html:not(.js) .hiw-orb{display:none}
 .sw-only h3{font-size:1.1rem}
 .sw-only p{margin:6px auto 10px;max-width:40em;color:var(--ink-2)}
 .pgal{list-style:none;display:grid;gap:clamp(18px,2.6vw,28px);max-width:1120px;margin:clamp(26px,3.6vw,40px) auto 0;padding:0}
-@media (min-width:900px){.pgal{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+@media (min-width:900px){.pgal{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.pgal>li:last-child:nth-child(odd){grid-column:1 / -1}}
 .pgal figure{margin:0}
 .managed-photo{display:block;border-radius:14px;cursor:zoom-in}
 .managed-photo:focus-visible{outline:3px solid var(--gold-bright,#E2C47B);outline-offset:4px}
