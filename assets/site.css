@@ -1971,17 +1971,6 @@ html:not(.js) .hiw-orb{display:none}
 }
 .pr-home .hero-orb h1 span { display: block; }
 .pr-home .hero-orb h1 em { display: inline-block; color: var(--pr-gold); }
-.hero-area {
-  display: inline-flex;
-  align-items: center;
-  gap: .65rem;
-  margin-bottom: .95rem;
-  color: var(--pr-muted);
-  font: 650 .875rem/1.4 var(--sans);
-  text-transform: none;
-  letter-spacing: .015em;
-}
-.hero-area::before { content: ""; width: 1.8rem; height: 2px; background: var(--pr-gold); }
 .hero-services {
   width: min(100%, 33rem);
   margin: 1.35rem 0 0;
