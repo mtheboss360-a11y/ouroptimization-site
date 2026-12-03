@@ -12,10 +12,11 @@ export const read = (p) => readFileSync(new URL(p, ROOT), 'utf8');
    October 24, 2026: the Growth team page joins the menu, second, after Home. Later that day it became Boots on the ground.
    November 20, 2026: it is the Field Team page (/field-team), and Industries (/#industries) follows it; the eight industry
    pages under /industries/ are built by tools/build-industries.mjs and are reached from the home page's Industries section.
-   December 2, 2026: same pages and URLs for the $600 managed plan; the price lives on the home page (/#pricing). */
+   Local visits and social media each have a public service page and a contact form topic. */
 export const PAGES = [
   { file: 'index.html', url: '/', nav: 'Home' },
   { file: 'field-team.html', url: '/field-team', nav: 'Field Team' },
+  { file: 'social-media.html', url: '/social-media', nav: 'Social Media' },
   { file: 'referral-network.html', url: '/referral-network', nav: 'How it works' },
   { file: 'portals.html', url: '/portals', nav: 'Portals' },
   { file: 'faq.html', url: '/faq', nav: 'FAQ' },
@@ -43,7 +44,7 @@ export const PAGES = [
    November 23, 2026: Portals (/portals) joins the menu after How it works; on phones it sits under More.
    December 2, 2026: the $600 managed plan. Pricing is back, as the home page's #pricing section, after How it works
    (/pricing and /pricing.html 301 to /#pricing). The phone tab bar still shows the first four items, then More. */
-export const NAV = [['Home', '/'], ['Field Team', '/field-team'], ['Industries', '/#industries'], ['How it works', '/referral-network'], ['Pricing', '/#pricing'], ['Portals', '/portals'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact']];
+export const NAV = [['Home', '/'], ['Field Team', '/field-team'], ['Social Media', '/social-media'], ['Industries', '/#industries'], ['How it works', '/referral-network'], ['Portals', '/portals'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact']];
 export const PORTAL = 'https://www.ournetworkportal.com';
 export const ORIGIN = 'https://ouroptimization.com';
 /* Words that must never appear on the site, built from pieces so this file does not contain them.
@@ -54,8 +55,8 @@ export const FORBIDDEN = [
 ];
 
 /* December 2, 2026: the $600 managed plan (the owner's offer, December 2, 2026). */
-export const SLOGAN = 'Boots on the ground for your local business.';
-export const OG_ALT = 'The Local Impressions logo above the line: ' + SLOGAN;
+export const SLOGAN = 'Your local public relations team.';
+export const OG_ALT = 'Camera and coffee on a neighborhood business counter during a video shoot.';
 /* The old offer, retired on December 2, 2026: these appear on no served page except the attorney's terms. */
 export const OLD_OFFER = /\btrial\b|first-month|Neighbou?rhood plan|Community plan|\b(5|five) businesses per route|\bper route\b|up to (5|five) businesses for a route|\b(your|our) team visits\b|Your team or ours|tap-to-schedule|30-day|within 30 days|fee comes back|refund|money back|priced on a call|included in your plan|at no charge|founding/i;
 /* The old dashboard screenshots: never on any page again. The /portals front desk and form screens (portal3-desk-inbox,

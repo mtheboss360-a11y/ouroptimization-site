@@ -8,30 +8,19 @@
   "healthcare": false,
   "title": "Referral Partners for Auto Shops | Local Impressions",
   "description": "We visit the car washes, parts stores and dealerships near your auto shop in Lombard, Elmhurst and Oak Brook. You see every sign-up in your portal.",
-  "cardBlurb": "We visit the car washes, parts stores and dealerships drivers stop at.",
-  "h1": "Your stand on 20 counters",
-  "h1Em": "near your auto shop.",
-  "intro": "We find businesses near your shop that drivers already stop at. Our runner places your custom QR stand at 20 of them.",
-  "partnersIntro": "Drivers stop here often, and they ask the staff when their car acts up.",
+  "h1": "Get introduced to the businesses",
+  "h1Em": "drivers already stop at.",
+  "intro": "Car washes, parts stores and dealerships near you already see drivers who need a shop. We introduce you, then place your stand with permission.",
   "partners": [
-    { "name": "Car washes", "why": "Drivers who care for their cars come often, and the crew sees what shape they're in." },
-    { "name": "Car dealerships", "why": "Buyers of used cars past warranty need a shop they trust close to home." },
-    { "name": "Auto parts stores", "why": "Do-it-yourselfers sometimes find out the job is bigger than the driveway." },
-    { "name": "Gas stations", "why": "Drivers ask the counter staff where to go when a warning light comes on." },
-    { "name": "Towing companies", "why": "Every tow ends with the same question: where should the car go?" },
-    { "name": "Driving schools", "why": "New drivers and their parents need a shop they trust for a first car." }
+    { "name": "Car washes", "why": "The crew sees what shape cars are in." },
+    { "name": "Car dealerships", "why": "Used-car buyers past warranty need a trusted shop." },
+    { "name": "Auto parts stores", "why": "Do-it-yourselfers sometimes need a pro." },
+    { "name": "Gas stations", "why": "Drivers ask staff about warning lights." },
+    { "name": "Towing companies", "why": "Every tow ends with: where should the car go?" },
+    { "name": "Driving schools", "why": "New drivers need a shop they trust." }
   ],
-  "treatsIntro": "Our runner brings coffee, donuts or breakfast for everyone on shift, from the counter to the crew out back.",
-  "treatExamples": [
-    "Coffee and donuts for a parts counter's morning crew",
-    "Breakfast for a car wash crew before the Saturday rush",
-    "Coffee for a towing company's early dispatchers"
-  ],
-  "portalNote": "Each sign-up lands in your portal, ready for your service desk to call and book.",
   "faq": [
-    { "q": "I already call a tow company. Will you visit them?", "a": "Not unless you ask. We skip businesses you already work with, and those relationships stay yours." },
-    { "q": "Dealerships have their own service departments. Why visit one?", "a": "Only if it shares your customers without competing. If you'd rather skip dealerships, we leave them off." },
-    { "q": "Do I need to come along on the visits?", "a": "No. Our runner makes every visit, and you see each host in your portal." }
+    { "q": "Dealerships have their own service departments. Why visit one?", "a": "Only if it shares your customers without competing. If you'd rather skip dealerships, we leave them off." }
   ],
   "aboutKey": "auto-shops",
   "aboutText": "I'm asking about referral partners for my auto shop."

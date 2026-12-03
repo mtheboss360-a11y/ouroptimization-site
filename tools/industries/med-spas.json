@@ -8,28 +8,18 @@
   "healthcare": true,
   "title": "Referral Partners for Med Spas | Local Impressions",
   "description": "We visit the gyms, salons and studios near your med spa in Oak Brook, Hinsdale and Naperville. You see every visit and every sign-up in your portal.",
-  "cardBlurb": "We visit the gyms, salons and studios your clients already go to.",
-  "h1": "Your stand on 20 counters",
-  "h1Em": "near your med spa.",
-  "intro": "We find the gyms, studios, salons and shops near you that already share your clients. Our runner places your custom QR stand at 20 of them.",
-  "partnersIntro": "Your clients already spend time at these places, and the staff see them often.",
+  "h1": "Get introduced to the businesses",
+  "h1Em": "your clients already visit.",
+  "intro": "Gyms, studios and salons near you already see the clients you want. We introduce you, then place your stand with permission.",
   "partners": [
-    { "name": "Gyms and fitness studios", "why": "Their members already put time and money into how they look and feel.", "icon": "i-gym" },
-    { "name": "Yoga and pilates studios", "why": "Regulars already set aside time each week to take care of themselves.", "icon": "i-yoga" },
-    { "name": "Hair salons", "why": "Clients talk with their stylist about how they want to look.", "icon": "i-salon" },
-    { "name": "Nail salons", "why": "Clients book regular time to look put together.", "icon": "i-sparkle" },
-    { "name": "Bridal shops", "why": "Brides and their families want to look their best on the big day.", "icon": "i-heart" },
-    { "name": "Clothing boutiques", "why": "Shoppers care about how they look and like to shop close to home.", "icon": "i-shop" }
+    { "name": "Gyms and fitness studios", "why": "Members invest in how they look and feel.", "icon": "i-gym" },
+    { "name": "Yoga and pilates studios", "why": "Regulars make weekly time for self-care.", "icon": "i-yoga" },
+    { "name": "Hair salons", "why": "Clients talk with stylists about their look.", "icon": "i-salon" },
+    { "name": "Nail salons", "why": "Clients book regular time to look polished.", "icon": "i-sparkle" },
+    { "name": "Bridal shops", "why": "Brides want to look their best.", "icon": "i-heart" },
+    { "name": "Clothing boutiques", "why": "Shoppers care how they look, close to home.", "icon": "i-shop" }
   ],
-  "treatsIntro": "Our runner brings coffee, donuts or breakfast for everyone on shift, from the front desk to the stylists.",
-  "treatExamples": [
-    "Coffee and donuts for a hair salon's morning stylists",
-    "Breakfast for a gym's opening front desk crew",
-    "Coffee for a nail salon's afternoon shift"
-  ],
-  "portalNote": "Your front desk makes the follow-up calls.",
   "faq": [
-    { "q": "Can't I just walk into the gym next door myself?", "a": "You can. The hard part is finding the right businesses, going back every month and tracking every tap and scan." },
     { "q": "What about the rules for healthcare practices?", "a": "Partner programs for healthcare practices are reviewed for compliance with applicable state rules before launch. Nobody is paid per referral or per patient. If your lawyer wants to read the partner agreement, we'll send it." }
   ],
   "aboutKey": "med-spas",

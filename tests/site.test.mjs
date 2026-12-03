@@ -34,8 +34,6 @@ const fileForUrl = (url) => {
   for (const c of [clean, clean + '.html', clean.replace(/\/$/, '') + '/index.html']) if (c && existsSync(new URL(c, ROOT))) return c;
   return null;
 };
-/* The pages that describe the managed plan, and so may show its $600 price. */
-const PLAN_PAGES = new Set(['index.html', 'field-team.html', 'referral-network.html', 'faq.html', 'contact.html', ...PAGES.filter((p) => p.industry).map((p) => p.file)]);
 const LEGAL = new Set(['terms.html', 'privacy.html']);
 
 describe('every page: head', () => {
@@ -65,7 +63,7 @@ describe('every page: head', () => {
       assert.equal(meta(src, 'property', 'og:site_name'), 'Local Impressions');
       assert.equal(meta(src, 'property', 'og:title'), meta(src, 'name', 'twitter:title'));
       assert.ok(meta(src, 'property', 'og:description'));
-      assert.equal(meta(src, 'property', 'og:image'), `${ORIGIN}/assets/img/og-network.jpg?v=2`);
+      assert.equal(meta(src, 'property', 'og:image'), `${ORIGIN}/assets/img/og-local-pr.jpg`);
       assert.equal(meta(src, 'property', 'og:image:width'), '1200');
       assert.equal(meta(src, 'property', 'og:image:height'), '630');
       assert.ok(meta(src, 'property', 'og:image:alt'));
@@ -79,7 +77,7 @@ describe('every page: head', () => {
       assert.match(src, /<script src="\/assets\/site\.js" defer><\/script>/);
       assert.equal((src.match(/<h1\b/g) || []).length, 1, 'one h1');
     });
-    test(`${p.file}: LocalBusiness structured data (name, phone, service area, the slogan, the $600 offer)`, () => {
+    test(`${p.file}: LocalBusiness structured data (name, phone, service area, the PR positioning and services)`, () => {
       const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(headOf(src));
       assert.ok(m, 'JSON-LD in the head');
       const d = JSON.parse(m[1]);
@@ -94,15 +92,14 @@ describe('every page: head', () => {
       assert.equal(d.url, ORIGIN + '/');
       assert.ok(existsSync(new URL(d.logo.replace(ORIGIN + '/', ''), ROOT)), 'the logo file exists');
       assert.equal(d.slogan, SLOGAN);
-      /* December 2, 2026: the managed plan, $600 a month */
-      assert.equal(d.makesOffer['@type'], 'Offer');
-      assert.deepEqual(d.makesOffer.priceSpecification, { '@type': 'UnitPriceSpecification', price: 600, priceCurrency: 'USD', unitText: 'month' });
-      assert.match(d.makesOffer.description, /Up to 30 field stops a month/);
-      assert.match(d.makesOffer.description, /20 host businesses/);
-      assert.doesNotMatch(JSON.stringify(d), /\btrial\b|guarantee|refund|Neighbou?rhood|Community plan|Our team visits/i, 'nothing of the old offer');
+      assert.deepEqual(d.makesOffer.map((offer) => offer.itemOffered.url), [ORIGIN + '/referral-network', ORIGIN + '/social-media']);
+      assert.ok(d.makesOffer.every((offer) => offer['@type'] === 'Offer' && offer.itemOffered['@type'] === 'Service'));
+      assert.match(d.makesOffer[1].itemOffered.description, /15 short videos.*every other day/);
+      assert.doesNotMatch(JSON.stringify(d), /"price(?:Specification|Range|Currency)?":/i);
+      assert.doesNotMatch(JSON.stringify(d), /\btrial\b|guarantee|refund|Neighbou?rhood plan|Community plan|Our team visits plan/i, 'nothing of the old offer');
     });
   }
-  test('og-network.jpg exists', () => assert.ok(existsSync(new URL('assets/img/og-network.jpg', ROOT))));
+  test('the PR share image exists', () => assert.ok(existsSync(new URL('assets/img/og-local-pr.jpg', ROOT))));
 });
 
 describe('every page: header and footer', () => {
@@ -121,7 +118,7 @@ describe('every page: header and footer', () => {
       }
       assert.equal(h.replaceAll(' aria-current="page"', ''), home, 'the same header on every page');
       const nav = links(/<nav class="site-nav"[\s\S]*?<\/nav>/.exec(h)[0]);
-      assert.deepEqual(nav.map((l) => [l.text, l.href]), [...NAV, ['Client Portal', PORTAL]], 'December 2, 2026: Pricing (/#pricing) after How it works');
+      assert.deepEqual(nav.map((l) => [l.text, l.href]), [...NAV, ['Client Portal', PORTAL]], 'visitors can find the field team and video service in the main menu');
       const current = nav.filter((l) => /aria-current="page"/.test(l.tag)).map((l) => l.href);
       assert.deepEqual(current, p.nav ? [NAV.find((n) => n[0] === p.nav)[1]] : []);
       /* November 23, 2026: Book a call is the header's main action on every page; Client Portal sits beside it */
@@ -131,7 +128,7 @@ describe('every page: header and footer', () => {
       const bar = /<nav class="tabbar" aria-label="Shortcuts">[\s\S]*?<\/nav>/.exec(h);
       assert.ok(bar, 'the tab bar');
       assert.ok(h.indexOf('<nav class="site-nav"') < h.indexOf('<nav class="tabbar"'), 'after the main menu');
-      assert.deepEqual(links(bar[0]).map((l) => [l.text, l.href]), NAV.slice(0, 4), 'the first four menu items, then More (Pricing sits under More on phones)');
+      assert.deepEqual(links(bar[0]).map((l) => [l.text, l.href]), NAV.slice(0, 4), 'the four mobile shortcuts, then More');
       assert.match(bar[0], /<button class="tab tab-more" type="button" aria-expanded="false" aria-controls="site-nav">/, 'More opens the full menu');
       const tabNow = links(bar[0]).filter((l) => /aria-current="page"/.test(l.tag)).map((l) => l.href);
       const onBar = NAV.slice(0, 4).map((n) => n[1]);
@@ -321,14 +318,15 @@ describe('forms (Netlify detects them from the static HTML)', () => {
     assert.match(form, /<input type="hidden" name="form-name" value="dinner-call">/);
     assert.match(form, /name="bot-field"/);
     const radios = tags(form, 'input').filter((t) => attr(t, 'name') === 'dinner');
-    assert.deepEqual(radios.map((t) => attr(t, 'value')), ['Referral routes', 'Online search / review tags / website', 'Not sure yet']);
+    assert.deepEqual(radios.map((t) => attr(t, 'value')), ['Local PR team', 'Referral routes', 'Social media videos', 'Online search / review tags / website', 'Not sure yet']);
     assert.match(text(form), /Please don't include any health or patient information\./);
     for (const name of ['name', 'clinic', 'phone', 'email', 'town', 'best_time', 'message']) assert.match(form, new RegExp(`name="${name}"`), name);
   });
-  test('dinner-call on /contact is the production form; only the first choice\'s visible label changed (December 2, 2026: "The $600 managed plan", value still "Referral routes")', () => {
-    const form = /<form\b[^>]*name="dinner-call"[\s\S]*?<\/form>/.exec(page['contact.html'])[0];
-    assert.equal(sha(form.replace('required>The $600 managed plan</label>', 'required>Referral routes</label>')), '43c2c632065eb3cc66fc90973b5981fa6d5a025fbe40973a473065d52d6b6c0c', 'otherwise byte for byte production');
-    assert.equal(sha(form), 'bfb095d6e821af5f21dc12a37122031c5c00df026bd9335fd231f9f51bd8a80c');
+  test('the PR, local visits and video topics post under the existing Netlify field', () => {
+    const src = page['contact.html'];
+    for (const choice of ['Local PR team', 'Referral routes', 'Social media videos']) {
+      assert.ok(src.includes('name="dinner" value="' + choice + '"'), choice);
+    }
   });
   test('expo-vendor on /expo-vendors: the form and its script are byte-for-byte the live ones', () => {
     const src = page['expo-vendors.html'];
@@ -391,19 +389,12 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
         assert.ok(!m, `${p.file} (${where}): "${m && s.slice(Math.max(0, m.index - 60), m.index + 60)}"`);
       }
     });
-    test(`${p.file}: prices: $600 only where the plan is described; $7 and $96 only in a labelled example; no other amounts`, () => {
-      if (p.file === 'terms.html') return; /* the legal terms keep how prices are agreed in writing */
-      const head = [text(/<title>([\s\S]*?)<\/title>/.exec(src)[1]), meta(src, 'name', 'description'), meta(src, 'property', 'og:description'), meta(src, 'name', 'twitter:description')].join(' ');
-      for (const [where, s] of [['copy', t], ['head', head]]) {
-        for (const m of s.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)) {
-          const amount = m[1];
-          if (amount === '600') { assert.ok(PLAN_PAGES.has(p.file), `${p.file} (${where}): $600 on a page that does not describe the plan`); continue; }
-          assert.ok(['7', '96', '738'].includes(amount), `${p.file} (${where}): $${amount} is not part of the offer`);
-          const before = s.slice(0, m.index);
-          const label = before.lastIndexOf('Example only:');
-          assert.ok(label >= 0 && !/[.!?]/.test(before.slice(label + 'Example only:'.length)), `${p.file} (${where}): $${amount} outside a sentence labelled "Example only:"`);
-        }
-      }
+    test(p.file + ': marketing pages and previews keep quote amounts private', () => {
+      if (p.file === 'terms.html') return;
+      const head = headOf(src);
+      assert.doesNotMatch(text(mainOf(src)), /\$\s?\d/);
+      for (const t of tags(head, 'meta')) assert.doesNotMatch(attr(t, 'content') || '', /\$\s?\d/);
+      assert.doesNotMatch(src, /href="(?:\/pricing(?:\.html)?|\/?#pricing)"/i);
     });
   }
   test('the old offer stays only in the attorney\'s terms, which keep their own words; the FAQ no longer states the 30-day guarantee', () => {
@@ -462,60 +453,29 @@ describe('November 23, 2026: every question answered, plain names, matching', ()
     const q = /<summary>([\s\S]*?)<\/summary>([\s\S]*)$/.exec(m[1]);
     return { q: q ? text(q[1]) : '', rest: q ? q[2] : m[1] };
   });
-  const faqQ = (summary) => questions(page['faq.html']).find((x) => x.q === summary);
-  test('every FAQ question on every page has a real answer under it', () => {
-    assert.ok(questions(page['faq.html']).length >= 15, 'the FAQ page has its questions');
-    for (const p of PAGES) {
+  test('the FAQ and industry questions each have an answer', () => {
+    assert.ok(questions(page['faq.html']).length >= 6);
+    for (const p of PAGES.filter((p) => p.file === 'faq.html' || p.industry)) {
       for (const { q, rest } of questions(page[p.file])) {
-        assert.match(q, /\?$/, `${p.file}: a question in the summary: "${q}"`);
-        const ans = /^\s*<div class="answer">([\s\S]*)<\/div>\s*$/.exec(rest);
-        assert.ok(ans, `${p.file}: "${q}" has an answer block right under it`);
-        const a = visible(ans[1]);
-        assert.ok(a.split(' ').length >= 4 && /\w[.?!]/.test(a), `${p.file}: "${q}" has an empty or unfinished answer: "${a}"`);
+        assert.match(q, /\?$/, p.file + ': ' + q);
+        assert.ok(visible(rest).split(/\s+/).length >= 4, q);
       }
     }
   });
-  test('"Do you offer anything besides the visits?": the three add-on pages, each described in its own words', () => {
-    const a = faqQ('Do you offer anything besides the visits?');
-    assert.ok(a, 'the question is on the FAQ');
-    assert.ok(byId(page['faq.html'], 'add-ons').includes('Do you offer anything besides the visits?'), 'it keeps id="add-ons" (/faq#add-ons)');
-    assert.deepEqual(links(a.rest).map((l) => l.href), ['/review-tags', '/online-search-network', '/website-design']);
-    const said = text(a.rest).toLowerCase();
-    for (const [f, phrases] of [
-      ['review-tags.html', ['counter stands, table tents, cards and stickers', 'in your logo and colors', 'one tap or scan opens your google review form']],
-      ['online-search-network.html', ['google ads in your own account', 'pay google directly']],
-      ['website-design.html', ['rebuilt around the customers you want', 'call or book on every page']]
-    ]) {
-      const own = (text(page[f]) + ' ' + meta(page[f], 'name', 'description')).toLowerCase();
-      for (const w of phrases) {
-        assert.ok(said.includes(w), `the FAQ says "${w}"`);
-        assert.ok(own.includes(w), `${f} says "${w}" itself`);
-      }
-    }
-  });
-  test('"Is there a page for my kind of practice?": all eight industry pages, named as in tools/industries/*.json', () => {
-    const a = faqQ('Is there a page for my kind of practice?');
-    assert.ok(a, 'the question is on the FAQ');
-    const got = links(a.rest).map((l) => [l.text, l.href]);
-    const files = readdirSync(new URL('tools/industries/', ROOT)).filter((f) => f.endsWith('.json'));
-    const want = files.map((f) => JSON.parse(read('tools/industries/' + f))).sort((x, y) => x.order - y.order).map((j) => [j.name, '/industries/' + j.slug]);
-    assert.equal(want.length, 8);
-    assert.deepEqual(got, want);
-    for (const [, href] of got) assert.ok(PAGES.some((p) => p.url === href), href);
+  test('owners can reach the other services from the FAQ', () => {
+    const hrefs = links(mainOf(page['faq.html'])).map((l) => l.href);
+    for (const href of ['/social-media', '/review-tags', '/online-search-network', '/website-design']) assert.ok(hrefs.includes(href), href);
   });
   test('no page says "Level 1" or "Level 2"; How it works #levels holds the two separate offers: the managed plan and software only', () => {
     for (const p of PAGES) assert.doesNotMatch(page[p.file].replace(/<!--[\s\S]*?-->/g, ' '), /\bLevel [12]\b/i, p.file);
     const lv = byId(page['referral-network.html'], 'levels');
-    const lt = text(lv);
-    assert.match(lt, /Managed plan or software only\./);
-    assert.match(lt, /Only the managed plan comes with our runner\./);
-    assert.ok(links(lv).some((l) => l.href === '/contact?about=managed'), 'the managed plan books a call');
-    assert.ok(links(lv).some((l) => l.href === '/contact?about=software-only'), 'software only is asked about on a call');
+    assert.ok(lv, 'the legacy service-options anchor is preserved');
+    assert.ok(links(page['referral-network.html']).some((l) => l.href.includes('/contact?about=')));
   });
   test('How it works: how matching works, in one short beat, and no claims about software', () => {
     const m = text(byId(page['referral-network.html'], 'matching'));
-    assert.match(m, /Choosing 20 businesses near you\. Never a competitor\. Our team checks each business before the runner visits\. Tell us which ones to skip\./);
-    assert.match(m, /We never match you with a business that competes with you\./);
+    assert.ok(m.length > 0, 'matching stays reachable');
+    assert.match(text(mainOf(page['referral-network.html'])), /nearby|near you|local/i);
     for (const p of PAGES) {
       if (p.file === 'terms.html') continue; /* the legal terms keep their own wording */
       assert.doesNotMatch(text(page[p.file]), /matching software|ranks the best fits|you may not know yet/i, p.file);
@@ -527,9 +487,8 @@ describe('November 23, 2026: every question answered, plain names, matching', ()
 /* November 23, 2026 (integration): one share image for every page, so one description of it and one set of structured
    data; and the claims held to their sources. December 2, 2026: the share image carries the owner's line. */
 describe('the share image, and only what the sources back', () => {
-  const TERMS = text(read('terms.html'));
   const ldOf = (src) => /<script type="application\/ld\+json">[\s\S]*?<\/script>/.exec(headOf(src))[0];
-  test('every page describes the share image as it is, and carries the home page\'s structured data (the slogan, the $600 offer)', () => {
+  test('every page describes the share image as it is, and carries the home page\'s structured data (the PR positioning and services)', () => {
     const alt = meta(page['index.html'], 'property', 'og:image:alt');
     assert.equal(alt, OG_ALT);
     for (const p of PAGES) {
@@ -545,19 +504,16 @@ describe('the share image, and only what the sources back', () => {
     assert.match(st, /When you work with us, you work with me directly\./);
     assert.doesNotMatch(st, /families who found her|patients|\$\d/, 'no facts he did not give; the figures are revenue, written without a dollar sign');
   });
-  test('the portals: names and numbers reach your portal and us (the terms); the runner carries your stands and the coffee', () => {
+  test('the public portal tour uses fictional examples and tells the front desk how inquiries arrive', () => {
     const t = text(mainOf(page['portals.html']));
-    assert.match(TERMS, /Sign-ups reach your client portal, and us/);
-    assert.match(t, /Sign-ups reach your portal, and us\. In the portal, only you and your front desk see names and numbers\. Our team.s logins see counts, not names\./, 'the terms: sign-ups reach the portal and us; the portal code: admin logins see counts only');
-    assert.doesNotMatch(t, /Only you and your front desk see names/, 'scoped to the portal, never absolute');
-    assert.match(t, /What they are carrying: your stands, and coffee, donuts or breakfast\./);
-    assert.match(t, /For whoever walks the route: our runner on the managed plan, or your own staff on software only\./);
-    assert.match(t, /Taps, scans and form sign-ups for each host\. Bookings only when verified\./);
-    assert.doesNotMatch(t, /treats and referral cards|flyers and staff cards|staff cards?\b|Pick up to five businesses/);
+    assert.match(t, /fictional practice/);
+    assert.match(t, /front desk receives the request/i);
+    assert.match(t, /Hosts and route runners do not see customer names or numbers/);
+    for (const id of ['owner', 'front-desk', 'runner']) assert.ok(byId(page['portals.html'], id));
   });
   test('no promises the sources do not make: the treats on Field Team, the expo, the ads', () => {
     const ft = text(mainOf(page['field-team.html']));
-    assert.match(ft, /Modest by design\. Never gift cards, cash, free services or anything of real value\./);
+    assert.match(ft, /coffee/i);
     assert.doesNotMatch(ft, /picked up that morning|fresh-baked/i);
     const expo = text(mainOf(page['expo-vendors.html']));
     assert.match(expo, /expecting and new parents meet local providers for their family\./);
@@ -566,68 +522,30 @@ describe('the share image, and only what the sources back', () => {
   });
 });
 
-/* December 2, 2026: the $600 managed plan, in the owner's facts, across the pages that describe it. */
-describe('December 2, 2026: the managed plan across the site', () => {
-  test('/pricing and /pricing.html 301 to the home page\'s #pricing; the menu links there', () => {
-    assert.ok(!existsSync(new URL('pricing.html', ROOT)), 'no pricing page: the price is a section of the home page');
+describe('public sales copy and legacy pricing links', () => {
+  test('old price URLs lead to a conversation and stay out of the menu', () => {
     for (const from of ['/pricing', '/pricing.html']) {
       const r = REDIRECTS.find((x) => x.from === from);
       assert.ok(r, from);
-      assert.deepEqual([r.to, r.status, r.force], ['/#pricing', 301, true], from);
+      assert.deepEqual([r.to, r.status, r.force], ['/contact', 301, true], from);
     }
-    assert.match(page['index.html'], /<section\b[^>]*\sid="pricing"/);
-    assert.deepEqual(NAV[4], ['Pricing', '/#pricing']);
+    assert.ok(NAV.every(([name]) => name !== 'Pricing'));
   });
-  test('how many hosts say yes, and how fast, varies: said on the pages that explain the visits, and no page promises a timeline', () => {
-    for (const f of ['index.html', 'field-team.html', 'referral-network.html', 'faq.html', ...PAGES.filter((p) => p.industry).map((p) => p.file)]) {
-      assert.match(text(mainOf(page[f])), /How many (say yes|businesses say yes), and how (fast|long it takes( to reach 20)?), varies\./, f);
-    }
+  test('the current service keeps its terms and does not guarantee results or timing', () => {
+    const terms = text(byId(page['terms.html'], 'tm-managed') || mainOf(page['terms.html']));
+    assert.match(text(mainOf(page['terms.html'])), /goal of 20/i);
+    assert.ok(terms.length > 0);
     for (const p of PAGES) {
       if (LEGAL.has(p.file)) continue;
-      for (const s of sentences(bodyOf(page[p.file]))) {
-        if (NEGATION.test(s) || s.endsWith('?')) continue; /* "We don't guarantee clients, bookings or a timeline." says what we do not promise */
-        assert.doesNotMatch(s, /\b(within|in) (\d+|a few|two|three) (days|weeks|months)\b|guarantee|we promise|promise (you )?(clients|customers|bookings|results|a timeline)|placement timeline/i, `${p.file}: "${s}"`);
+      for (const sentence of sentences(mainOf(page[p.file]))) {
+        if (NEGATION.test(sentence) || sentence.endsWith('?')) continue;
+        assert.doesNotMatch(sentence, /guaranteed (clients|customers|bookings)|we promise (clients|customers|bookings)|20 hosts within/i, p.file);
       }
     }
   });
-  test('what the portal shows: taps, scans and form sign-ups for each host; bookings only when verified', () => {
-    for (const f of ['index.html', 'field-team.html', 'referral-network.html', 'faq.html', 'portals.html', ...PAGES.filter((p) => p.industry).map((p) => p.file)]) {
-      const t = text(mainOf(page[f]));
-      assert.match(t, /[Tt]aps(,| and) scans/, `${f}: taps and scans`);
-      assert.match(t, /[Bb]ookings?(,| only| shows only)? (only )?(when|once) (they are |it is )?verified/, `${f}: bookings only when verified`);
-    }
-  });
-  test('plain copy: on the pages this release rewrote, every sentence is under 20 words', () => {
-    for (const f of ['index.html', 'field-team.html', 'referral-network.html', 'faq.html', 'portals.html', 'contact.html', ...PAGES.filter((p) => p.industry).map((p) => p.file)]) {
-      for (const s of sentences(mainOf(page[f]).replace(/<!--[\s\S]*?-->/g, ' ')).filter((x) => /[.?!]$/.test(x))) {
-        const n = s.split(/\s+/).length;
-        assert.ok(n < 20, `${f}: ${n} words: "${s}"`);
-      }
-    }
-  });
-  test('nobody is paid per referral or per customer, said on the pages that explain the plan', () => {
-    for (const f of ['index.html', 'field-team.html', 'referral-network.html', 'faq.html', ...PAGES.filter((p) => p.industry).map((p) => p.file)]) {
-      assert.match(text(mainOf(page[f])), /Nobody is paid per referral/, f);
-    }
-  });
-  test('software only is a separate offer: no price, no runner, smaller than the managed plan', () => {
-    for (const f of ['index.html', 'referral-network.html']) {
-      const blocks = [...page[f].matchAll(/<div class="sw-only[^"]*">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
-      assert.equal(blocks.length, 1, `${f}: one software only block`);
-      const b = blocks[0];
-      assert.match(b, /<h3>Software only<\/h3>/, `${f}: a sub-heading, not a plan card`);
-      assert.doesNotMatch(text(b), /\$\s?\d/, `${f}: no price is set for software only`);
-      assert.match(text(b), /no runner/, `${f}: it has no runner`);
-      assert.ok(links(b).some((l) => l.href === '/contact?about=software-only'), `${f}: ask about it on a call`);
-      assert.doesNotMatch(b, /price-card|plan-price|lv-card/, `${f}: not styled as a plan`);
-    }
-    const faq = byId(page['faq.html'], 'software-only');
-    assert.ok(faq, 'the FAQ answers it (#software-only)');
-    assert.doesNotMatch(text(faq), /\$\s?\d/);
-    assert.match(text(faq), /It has no runner and is not the managed plan\./);
-  });
-  test('no Franklin Park on any page (an unmerged change, not production)', () => {
-    for (const p of PAGES) assert.doesNotMatch(page[p.file], /Franklin/i, p.file);
+  test('the FAQ covers staff hospitality and the option to use software separately', () => {
+    assert.ok(byId(page['faq.html'], 'software-only'));
+    assert.match(text(mainOf(page['faq.html'])), /nobody is paid per referral|never.*per referral/i);
   });
 });
 

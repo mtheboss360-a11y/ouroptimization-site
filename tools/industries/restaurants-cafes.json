@@ -8,30 +8,19 @@
   "healthcare": false,
   "title": "Referral Partners for Restaurants and Cafes | Local Impressions",
   "description": "We visit the hotels, leasing offices and workplaces near your restaurant or cafe in Elmhurst, Naperville and Downers Grove, and track every sign-up.",
-  "cardBlurb": "We visit the hotels and offices where people ask where to eat.",
-  "h1": "Your stand on 20 counters",
-  "h1Em": "near your restaurant or cafe.",
-  "intro": "We find businesses near you that share your customers. Our runner places your custom QR stand at 20 of them.",
-  "partnersIntro": "Hotel guests, new neighbors and office teams all ask the staff here where to eat.",
+  "h1": "Get introduced to the businesses",
+  "h1Em": "where people ask where to eat.",
+  "intro": "Hotel desks, leasing offices and workplaces nearby get asked where to eat. We introduce you, then place your stand with permission.",
   "partners": [
-    { "name": "Hotels", "why": "Guests ask the front desk where to eat, and the staff want a place they trust." },
-    { "name": "Apartment leasing offices", "why": "New residents ask the leasing team for the good local spots." },
-    { "name": "Gyms and fitness studios", "why": "Members leaving a morning class want coffee or breakfast close by." },
-    { "name": "Offices and coworking spaces", "why": "Office managers order team lunches and pick spots for celebrations." },
-    { "name": "Movie theaters and entertainment venues", "why": "People on a night out want somewhere to eat before or after the show." },
-    { "name": "Auto shops and car dealerships", "why": "Customers waiting on a repair ask where to grab a bite." }
+    { "name": "Hotels", "why": "Guests ask the front desk where to eat." },
+    { "name": "Apartment leasing offices", "why": "New residents ask for the good local spots." },
+    { "name": "Gyms and fitness studios", "why": "Members want breakfast after a morning class." },
+    { "name": "Offices and coworking spaces", "why": "Office managers order team lunches." },
+    { "name": "Movie theaters and venues", "why": "People on a night out want dinner nearby." },
+    { "name": "Auto shops and car dealerships", "why": "Waiting customers ask where to eat." }
   ],
-  "treatsIntro": "You know hospitality better than anyone. Our runner brings coffee, donuts or breakfast for everyone on shift.",
-  "treatExamples": [
-    "Coffee and donuts for a hotel front desk's morning shift",
-    "Bagels and coffee for a leasing office team before the doors open",
-    "Coffee for a movie theater's evening box office crew"
-  ],
-  "portalNote": "Each sign-up lands in your portal, ready for your team to follow up.",
   "faq": [
-    { "q": "Can we keep the relationships we already have?", "a": "Yes. We skip businesses you already work with unless you ask, and those relationships stay yours." },
-    { "q": "Most of my customers just walk in. What counts as a sign-up?", "a": "Someone who taps or scans your stand at a host business and fills in your form. Your portal shows which host each one came from." },
-    { "q": "Do I need to come along on the visits?", "a": "No. Our runner makes every visit. Your part is approving the list and following up on sign-ups." }
+    { "q": "Most of my customers just walk in. What counts as a sign-up?", "a": "Someone who taps or scans your stand and asks for a callback. Your portal shows which host it came from." }
   ],
   "aboutKey": "restaurants-cafes",
   "aboutText": "I'm asking about referral partners for my restaurant or cafe."

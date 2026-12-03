@@ -19,7 +19,7 @@
      call form on /contact, with any old query (/#call?package=website) carried along. */
   var MOVED = {
     how: '/referral-network', 'how-it-works': '/referral-network',
-    who: '/about', 'add-ons': '/faq#add-ons', referrals: '/referral-network',
+    pricing: '/contact', never: '/faq', who: '/about', 'add-ons': '/faq#add-ons', referrals: '/referral-network',
     'flyer-drops': '/referral-network', faq: '/faq', call: '/contact#call'
   };
   var old = /^#([A-Za-z][\w-]*)(?:\?(.*))?$/.exec(window.location.hash);

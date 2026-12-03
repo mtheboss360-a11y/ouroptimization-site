@@ -25,11 +25,10 @@
   [headers.values]
     Content-Type = "application/manifest+json"
 
-# --- November 21, 2026: pricing came off the site. December 2, 2026: the $600 managed plan is on the home page ---
-# /pricing and /pricing.html go to the home page's pricing section (/#pricing).
+# Old pricing links open the call form.
 [[redirects]]
   from = "/pricing"
-  to = "/#pricing"
+  to = "/contact"
   status = 301
   force = true
 
@@ -92,7 +91,7 @@
 
 [[redirects]]
   from = "/pricing.html"
-  to = "/#pricing"
+  to = "/contact"
   status = 301
   force = true
 
@@ -118,6 +117,12 @@
 [[redirects]]
   from = "/field-team.html"
   to = "/field-team"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/social-media.html"
+  to = "/social-media"
   status = 301
   force = true
 
@@ -468,19 +473,6 @@
 [[redirects]]
   from = "/seo.html"
   to = "/website-design"
-  status = 301
-  force = true
-
-# /social-media
-[[redirects]]
-  from = "/social-media"
-  to = "/"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/social-media.html"
-  to = "/"
   status = 301
   force = true
 

@@ -8,30 +8,19 @@
   "healthcare": false,
   "title": "Referral Partners for Salons and Barbershops | Local Impressions",
   "description": "We visit the bridal shops, boutiques and studios near your salon or barbershop in Oak Brook, Lombard and Hinsdale. You see every sign-up in your portal.",
-  "cardBlurb": "We visit the bridal shops, boutiques and photo studios near you.",
-  "h1": "Your stand on 20 counters",
-  "h1Em": "near your salon or barbershop.",
-  "intro": "We find businesses near you where people get ready for a big day. Our runner places your custom QR stand at 20 of them.",
-  "partnersIntro": "People getting ready for a wedding, an interview or a night out stop here too.",
+  "h1": "Get introduced to the businesses",
+  "h1Em": "where people get ready for a big day.",
+  "intro": "Bridal shops, boutiques and photo studios near you already see people with an event coming up. We introduce you, then place your stand with permission.",
   "partners": [
-    { "name": "Bridal shops", "why": "Once the dress is chosen, brides and their wedding parties think about hair." },
-    { "name": "Clothing and menswear stores", "why": "Shoppers buying an outfit for an event often want a fresh cut to match." },
-    { "name": "Photography studios", "why": "People booking headshots and portraits want to look their best on camera." },
-    { "name": "Gyms and fitness studios", "why": "Members with a routine for how they look often keep a standing haircut too." },
-    { "name": "Tailors and dry cleaners", "why": "Regulars are getting suits and dresses ready for weddings and interviews." },
-    { "name": "Event venues and planners", "why": "Every wedding, gala and party they host has guests who want their hair done." }
+    { "name": "Bridal shops", "why": "Once the dress is chosen, hair comes next." },
+    { "name": "Clothing and menswear stores", "why": "New outfits call for a fresh cut." },
+    { "name": "Photography studios", "why": "Headshot clients want to look their best." },
+    { "name": "Gyms and fitness studios", "why": "Members with routines often book standing cuts." },
+    { "name": "Tailors and dry cleaners", "why": "Regulars are getting ready for weddings and interviews." },
+    { "name": "Event venues and planners", "why": "Guests at every event want their hair done." }
   ],
-  "treatsIntro": "Our runner brings coffee, donuts or breakfast for the whole staff.",
-  "treatExamples": [
-    "Coffee and donuts for a bridal shop's Saturday team",
-    "Breakfast for a gym's early front desk crew",
-    "Coffee for a dry cleaner's afternoon counter staff"
-  ],
-  "portalNote": "Each sign-up lands in your portal. You or your front desk call and book them like any other client.",
   "faq": [
-    { "q": "Can we keep the relationships we already have?", "a": "Yes. We skip businesses you already work with unless you ask, and those relationships stay yours." },
-    { "q": "Do I need to come along on the visits?", "a": "No. Our runner makes every visit, and you see each host in your portal." },
-    { "q": "What do you leave at each business?", "a": "Your custom countertop stand, with a QR code and an NFC tap. Our runner puts it in a visible spot the host agrees to, and tests it." }
+    { "q": "Can we keep the relationships we already have?", "a": "Yes. We skip businesses you already work with unless you ask, and those relationships stay yours." }
   ],
   "aboutKey": "salons-barbershops",
   "aboutText": "I'm asking about referral partners for my salon or barbershop."
