@@ -12,7 +12,16 @@
   if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
   var toTop = function () { if (!window.location.hash) { try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); } } };
   toTop();
-  window.addEventListener('pageshow', function (e) { if (e.persisted) toTop(); });
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) { toTop(); return; }
+    var target = document.getElementById(window.location.hash.slice(1));
+    if (target && target.closest('main.pr-home, main.pr-social')) {
+      /* Manual scroll restoration can take a refreshed deep link back to the hero. */
+      window.requestAnimationFrame(function () {
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
+    }
+  });
 
   /* The home page used to hold every section. Old links to those sections now open their own page
      (/#faq opens /faq). The home page's call band came off on October 22, 2026, so /#call opens the

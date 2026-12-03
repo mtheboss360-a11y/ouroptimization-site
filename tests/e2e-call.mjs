@@ -493,6 +493,11 @@ await scenario('the homepage presents all three services and the real portal gal
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px`);
     await main.getByRole('link', { name: 'Explore services' }).click();
     assert.equal(new URL(s.page.url()).hash, '#services');
+    await s.page.reload();
+    await s.page.waitForFunction(() => {
+      const top = document.getElementById('services').getBoundingClientRect().top;
+      return top >= 0 && top < 120;
+    });
     assert.equal(await s.page.locator('.tabbar [aria-current="location"]').getAttribute('href'), '/#services');
     await main.locator('.pr-lead .btn-primary').click();
     assert.equal(new URL(s.page.url()).pathname, '/contact');
