@@ -383,7 +383,7 @@ const industry = (slug) => JSON.parse(readFileSync(new URL(`../tools/industries/
 /* the dollar amounts a visitor reads: $600 only, and $7 or $96 only right after "Example only:" in the same sentence */
 const pricesOk = (body) => [...body.matchAll(/\$\s?(\d[\d,]*)/g)].every((m) => {
   if (m[1] === '600') return true;
-  if (!['7', '96'].includes(m[1])) return false;
+  if (!['7', '96', '738'].includes(m[1])) return false;
   const before = body.slice(0, m.index);
   const at = before.lastIndexOf('Example only:');
   return at >= 0 && !/[.!?]/.test(before.slice(at + 13));
@@ -505,7 +505,7 @@ await scenario('home (December 2, 2026): the sections in order, each one showing
     const body = await s.page.evaluate(() => document.body.innerText);
     assert.doesNotMatch(body, /Level\s*[12]\b|sample|your team visits|our team visits|tap-to-schedule|\btrial\b/i, `${width}px: nothing of the old offer`);
     assert.ok(pricesOk(body), `${width}px: $600, and $7 and $96 only in the labelled example`);
-    assert.match(await s.page.textContent('#pricing .invoice-eg'), /^Example only: a stand at \$7 and \$96 of refreshment receipts\./);
+    assert.match(await s.page.textContent('#pricing .invoice-eg'), /^Example only: six stands at \$7 each and \$96 in refreshment receipts bring the monthly total to \$738\./);
     for (const sel of ['#how .how-steps', '#pricing .price-card', '#pricing .invoice-card', '#pricing .sw-only', '#industries .share-types', '#never .never-cards', '#dashboard .section-head']) {
       await s.page.locator(sel).scrollIntoViewIfNeeded();
       await s.page.waitForTimeout(motion === 'reduce' ? 80 : 900);

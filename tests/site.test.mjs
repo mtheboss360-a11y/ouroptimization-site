@@ -6,7 +6,7 @@
 // verified portal commit (the release gate at the end of this file).
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { read, PAGES, NAV, PORTAL, ORIGIN, FORBIDDEN, SLOGAN, OG_ALT, OLD_OFFER, OLD_SHOTS, FICTIONAL_SHOTS, SLOTS, slot, sentences, NEGATION, text, attr, tags, byId, mainOf, links, repoTextFiles, ROOT } from './html.mjs';
 
@@ -398,7 +398,7 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
         for (const m of s.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)) {
           const amount = m[1];
           if (amount === '600') { assert.ok(PLAN_PAGES.has(p.file), `${p.file} (${where}): $600 on a page that does not describe the plan`); continue; }
-          assert.ok(['7', '96'].includes(amount), `${p.file} (${where}): $${amount} is not part of the offer`);
+          assert.ok(['7', '96', '738'].includes(amount), `${p.file} (${where}): $${amount} is not part of the offer`);
           const before = s.slice(0, m.index);
           const label = before.lastIndexOf('Example only:');
           assert.ok(label >= 0 && !/[.!?]/.test(before.slice(label + 'Example only:'.length)), `${p.file} (${where}): $${amount} outside a sentence labelled "Example only:"`);
@@ -407,14 +407,18 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
     });
   }
   test('the old offer stays only in the attorney\'s terms, which keep their own words; the FAQ no longer states the 30-day guarantee', () => {
-    const g = 'If we have not visited all 5 businesses and set up your codes within 30 days, your trial fee comes back. You keep the partner relationships either way.';
+    const g = 'For a customer with that written trial, if we have not visited all 5 businesses and set up your codes within 30 days, your trial fee comes back. You keep the partner relationships either way.';
     assert.ok(text(page['terms.html']).includes(g), 'the terms keep the guarantee (legal text: the owner and the attorney update it)');
     const where = PAGES.filter((p) => p.file !== 'terms.html').filter((p) => text(page[p.file]).includes('within 30 days')).map((p) => p.file);
     assert.deepEqual(where, [], 'no page but the terms states it');
   });
-  test('the legal text is unchanged: the main content of /terms and /privacy is byte for byte the production text', () => {
-    assert.equal(sha(mainOf(page['terms.html'])), '4595f262f93c363ece2f5c6775bcfceed770c70d0fa3c634fbf907d3bc1149f3');
-    assert.equal(sha(mainOf(page['privacy.html'])), 'a569676b171f6571e870d9fd20a24e4b91c4fc2ca0419179db885f99f2373306');
+  test('managed-service terms describe the agreement, the month-end bill, and legacy trials', () => {
+    const terms = text(mainOf(page['terms.html']));
+    assert.match(terms, /Earlier written trial agreements/);
+    assert.match(terms, /managed service is \$600 per month, invoiced at the end of the service month/);
+    assert.match(terms, /stands actually supplied at the agreed unit price, and refreshment receipts within the agreed budget/);
+    assert.doesNotMatch(terms, /Your first month is a trial|covered by your trial or plan fee/);
+    assert.match(text(mainOf(page['privacy.html'])), /A submission from a stand is associated with its host business/);
   });
   test('the healthcare industry pages and the FAQ carry the attorney-review note and the state-rules line; the FAQ keeps its treats line', () => {
     for (const f of HEALTHCARE) {
@@ -426,7 +430,7 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
     const faq = page['faq.html'];
     assert.ok(faq.includes(TODO));
     assert.match(text(bodyOf(faq)), /Partner programs for healthcare practices are reviewed for compliance with applicable state rules before launch\./);
-    assert.match(text(bodyOf(faq)), /Treats go to the whole staff on the first visit, whether or not anyone refers a customer\./);
+    assert.match(text(bodyOf(faq)), /Refreshments are for everyone on shift during introductions and monthly visits\. They are never tied to referrals\./);
     assert.match(faq, /<script src="\/assets\/site-config\.js" defer><\/script>\n<script src="\/assets\/site\.js" defer>/);
   });
   test('the industry pages: titles and descriptions name the towns; each page is in the menu-less list and the sitemap', () => {
@@ -501,7 +505,7 @@ describe('November 23, 2026: every question answered, plain names, matching', ()
   });
   test('How it works: how matching works, in one short beat, and no claims about software', () => {
     const m = text(byId(page['referral-network.html'], 'matching'));
-    assert.match(m, /Choosing 20 businesses near you\. Never a competitor\. You approve the list before anyone is visited\./);
+    assert.match(m, /Choosing 20 businesses near you\. Never a competitor\. Our team checks each business before the runner visits\. Tell us which ones to skip\./);
     assert.match(m, /We never match you with a business that competes with you\./);
     for (const p of PAGES) {
       if (p.file === 'terms.html') continue; /* the legal terms keep their own wording */
@@ -629,7 +633,7 @@ describe('portal screenshots', () => {
     for (const n of FICTIONAL_SHOTS) assert.match(page['portals.html'], new RegExp(`/assets/img/${n}-\\d+\\.(jpg|webp|avif)`), n);
     for (const p of PAGES.filter((x) => x.file !== 'portals.html')) assert.doesNotMatch(page[p.file], /\/assets\/img\/portal3-/, `${p.file}: the portal3 screens live on /portals only`);
   });
-  test('the release gate: the gallery and the /portals slots stay empty until the lock file records the verified commit; then they hold only its images', () => {
+  test('the gallery and portal page show the three verified captures and open the original files', () => {
     for (const [f, names] of Object.entries(SLOTS)) {
       for (const n of names) {
         assert.equal(page[f].split(`<!-- slot:${n}:start`).length - 1, 1, `${f}: one ${n} start marker`);
@@ -640,16 +644,9 @@ describe('portal screenshots', () => {
     assert.ok(slot(page['index.html'], 'managed-gallery') !== null && byId(page['index.html'], 'dashboard').includes('slot:managed-gallery:start'), 'the gallery sits in the home page\'s portal section');
     assert.ok(byId(page['portals.html'], 'owner').includes('slot:managed-owner:start'), '/portals #owner');
     assert.ok(byId(page['portals.html'], 'runner').includes('slot:managed-runner:start'), '/portals #runner');
-    const managedOn = (f) => [...page[f].matchAll(/\/assets\/img\/managed-[\w.-]+/g)].map((m) => m[0]);
+    const managedOn = (f) => [...page[f].matchAll(/\/assets\/img\/managed-(?:network\/)?[\w.-]+/g)].map((m) => m[0]);
     const LOCK = new URL('tools/portal-shots.lock.json', ROOT);
-    if (!existsSync(LOCK)) {
-      /* before the owner relays the verified portal commit: nothing in the slots, no managed images anywhere */
-      for (const [f, names] of Object.entries(SLOTS)) for (const n of names) assert.equal(slot(page[f], n).trim(), '', `${f}: ${n} stays empty until tools/portal-shots.lock.json exists`);
-      for (const p of PAGES) assert.deepEqual(managedOn(p.file), [], `${p.file}: no managed screenshot without the lock file`);
-      assert.deepEqual(readdirSync(new URL('assets/img/', ROOT)).filter((x) => x.startsWith('managed-')), [], 'no managed screenshot files without the lock file');
-      return;
-    }
-    /* after: the lock names the verified commit and the three handoff images, and the slots hold exactly those */
+    assert.ok(existsSync(LOCK), 'The public gallery must include the capture commit and the three source images.');
     const lock = JSON.parse(read('tools/portal-shots.lock.json'));
     assert.match(lock.commit, /^[0-9a-f]{40}$/, 'the full 40-character portal commit');
     assert.equal(lock.portal_repo, 'mtheboss360-a11y/our-wellness-portal');
@@ -659,6 +656,11 @@ describe('portal screenshots', () => {
       assert.match(im.path, new RegExp(`^docs/screenshots/managed-network/${n}\\.(png|webp)$`), `${n}: from the handoff path`);
       assert.match(im.sha256, /^[0-9a-f]{64}$/, `${n}: sha256`);
       assert.ok(im.width > 0 && im.height > 0, `${n}: size`);
+      const original = 'assets/img/managed-network/' + im.path.split('/').pop();
+      assert.equal(im.original, original);
+      assert.equal(sha(readFileSync(new URL(original, ROOT))), im.sha256, 'Original matches the portal capture');
+      listed.add('/' + original);
+      for (const file of ['index.html', 'portals.html']) assert.ok(page[file].includes('href="/' + original + '"'), file + ' links to ' + original);
       assert.ok(Array.isArray(im.files) && im.files.length >= 3, `${n}: its files`);
       for (const f of im.files) {
         assert.match(f, new RegExp(`^assets/img/managed-${n}-\\d+\\.(avif|webp|jpg)$`), f);

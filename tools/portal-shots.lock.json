@@ -1,0 +1,51 @@
+{
+  "portal_repo": "mtheboss360-a11y/our-wellness-portal",
+  "commit": "9c1fd8976f8ab15a314f5d250287e92bc645b4d4",
+  "images": {
+    "owner-network": {
+      "path": "docs/screenshots/managed-network/owner-network.png",
+      "sha256": "310a3112964d7d12361aa1ad95795f68c41ec32e015539957f91fb5a6a0c25f2",
+      "width": 1440,
+      "height": 900,
+      "original": "assets/img/managed-network/owner-network.png",
+      "files": [
+        "assets/img/managed-owner-network-800.avif",
+        "assets/img/managed-owner-network-800.webp",
+        "assets/img/managed-owner-network-800.jpg",
+        "assets/img/managed-owner-network-1280.avif",
+        "assets/img/managed-owner-network-1280.webp",
+        "assets/img/managed-owner-network-1280.jpg"
+      ]
+    },
+    "owner-routes": {
+      "path": "docs/screenshots/managed-network/owner-routes.png",
+      "sha256": "20a4fc1c7938b7ab078113b2d000f3e17d7a4d19cc422a12ae6f270d10047c9a",
+      "width": 1440,
+      "height": 900,
+      "original": "assets/img/managed-network/owner-routes.png",
+      "files": [
+        "assets/img/managed-owner-routes-800.avif",
+        "assets/img/managed-owner-routes-800.webp",
+        "assets/img/managed-owner-routes-800.jpg",
+        "assets/img/managed-owner-routes-1280.avif",
+        "assets/img/managed-owner-routes-1280.webp",
+        "assets/img/managed-owner-routes-1280.jpg"
+      ]
+    },
+    "runner": {
+      "path": "docs/screenshots/managed-network/runner.png",
+      "sha256": "2de67e971644491ac98dc8585303ffcc5ff42276b6003a04a588a98eff1b3933",
+      "width": 1440,
+      "height": 900,
+      "original": "assets/img/managed-network/runner.png",
+      "files": [
+        "assets/img/managed-runner-800.avif",
+        "assets/img/managed-runner-800.webp",
+        "assets/img/managed-runner-800.jpg",
+        "assets/img/managed-runner-1280.avif",
+        "assets/img/managed-runner-1280.webp",
+        "assets/img/managed-runner-1280.jpg"
+      ]
+    }
+  }
+}

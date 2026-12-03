@@ -103,14 +103,20 @@ def main():
         path, data = read_source(a.portal, a.commit, n)
         im = Image.open(io.BytesIO(data))
         made[n] = write_variants(n, im)
+        original = IMG / 'managed-network' / Path(path).name
+        original.parent.mkdir(parents=True, exist_ok=True)
+        original.write_bytes(data)
         lock['images'][n] = {'path': path, 'sha256': hashlib.sha256(data).hexdigest(), 'width': im.width, 'height': im.height,
+                             'original': original.relative_to(ROOT).as_posix(),
                              'files': [f'assets/img/managed-{n}-{w}.{e}' for w, _ in made[n] for e in ('avif', 'webp', 'jpg')]}
     esc = lambda t: t.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;')
     portrait = lambda n: lock['images'][n]['height'] > lock['images'][n]['width']
 
     def figure(n, cls, sizes):
         m = meta[n]
-        return (f'<figure class="{cls}"><span class="pgal-who">{m["who"]}</span>{picture(n, made[n], esc(m["alt"]), sizes)}'
+        original = lock['images'][n]['original']
+        return (f'<figure class="{cls}"><span class="pgal-who">{m["who"]}</span>'
+                f'<a class="managed-photo" href="/{original}" aria-label="Open full-size {esc(m["label"])}">{picture(n, made[n], esc(m["alt"]), sizes)}</a>'
                 f'<figcaption><strong>{m["title"]}</strong> {m["caption"]}</figcaption></figure>')
 
     home = (ROOT / 'index.html').read_text()

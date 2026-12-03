@@ -169,7 +169,7 @@ function main(d) {
 ${d.partners.map((p) => `      <li>${icons ? icon(p.icon) : ''}<h3>${esc(p.name)}</h3><p>${NOWRAP(esc(p.why))}</p></li>`).join('\n')}
     </ul>
     <div class="visit-words reveal">
-      <p>${icon('i-no')}<span><strong>Never a competitor.</strong> We never place your stand at ${competitors}. You approve the list before we visit anyone.</span></p>
+      <p>${icon('i-no')}<span><strong>Never a competitor.</strong> We never place your stand at ${competitors}. Our team reviews the list before the first visit.</span></p>
       <a class="textlink" href="/referral-network#matching">How we choose the businesses${ARROW}</a>
     </div>
   </div>
@@ -225,10 +225,10 @@ ${check('i-no', 'No referral rewards.', `Nobody is paid per referral or per ${ca
 
   // 4. getting to 20, then every month: batches of 20 until 20 hosts; how many say yes, and how fast, varies
   const steps = [
-    ['i-pin', 'We pick 20 businesses', `Nearby businesses that see the same ${people} you do. You approve the list.`],
+    ['i-pin', 'We pick 20 businesses', `Nearby businesses that see the same ${people} you do. Our team reviews each location.`],
     ['i-route', 'Then the next 20', 'Not at 20 yet? We pick 20 more. We stop when 20 different businesses show a tested stand.'],
     ['i-box', 'Up to 30 field stops a month', `Introductions, installations and <span class="nowrap">check-ins</span> all count. An installation counts as that host&rsquo;s visit for the month.`],
-    ['i-check', 'All 20, every month', 'Once all 20 are in, we visit each one monthly. We fill any gap and check every stand is visible and working.']
+    ['i-check', 'Each active host, every month', 'Monthly visits start with the first installation. We bring breakfast and check that the stand is visible and working. We fill any open host spots.']
   ];
   out.push(`
 <section class="section" aria-labelledby="month-h" id="month">
@@ -271,10 +271,10 @@ ${steps.map(([i, h, p], n) => `      <li>
       <p class="plan-price"><strong>$600</strong> a month</p>
       <p class="plan-setup">Billed at month-end</p>
       <ul class="dn-checks">
-        <li>${icon('i-check')}<span>20 host businesses near you, never competitors</span></li>
+        <li>${icon('i-check')}<span>A goal of 20 local hosts who serve the same customers</span></li>
         <li>${icon('i-check')}<span>Up to 30 field stops a month: introductions, installs and <span class="nowrap">check-ins</span></span></li>
-        <li>${icon('i-check')}<span>Coffee, donuts or breakfast for the staff on first visits</span></li>
-        <li>${icon('i-check')}<span>Your stands installed and tested, then checked monthly once all 20 are in</span></li>
+        <li>${icon('i-check')}<span>Coffee, donuts or breakfast on introductions and monthly host visits</span></li>
+        <li>${icon('i-check')}<span>Your stands installed, tested and checked monthly from placement</span></li>
         <li>${icon('i-check')}<span>Your portal: taps, scans and form <span class="nowrap">sign-ups</span> for each host</span></li>
       </ul>
       <a class="btn btn-light" href="/contact?about=${key}">Book a call</a>

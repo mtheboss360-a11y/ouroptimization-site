@@ -66,7 +66,7 @@ for (const d of loadIndustries()) {
       assert.equal(text(/<h2 id="partners-h">([\s\S]*?)<\/h2>/.exec(s)[1]), `Same ${d.people}, different businesses.`);
       assert.deepEqual([...s.matchAll(/<h3>([\s\S]*?)<\/h3>/g)].map((m) => text(m[1])), d.partners.map((p) => p.name));
       for (const p of d.partners) assert.ok(text(s).includes(p.why), p.why);
-      assert.match(text(s), new RegExp(`Never a competitor\\. We never place your stand at ${d.competitors}\\. You approve the list before we visit anyone\\.`));
+      assert.match(text(s), new RegExp(`Never a competitor\\. We never place your stand at ${d.competitors}\\. Our team reviews the list before the first visit\\.`));
       assert.ok(links(s).some((l) => l.href === '/referral-network#matching'));
     });
 
@@ -95,7 +95,7 @@ for (const d of loadIndustries()) {
       assert.match(st, /How many say yes, and how fast, varies\. We don't promise clients, bookings or a timeline\./);
       assert.match(st, /Not at 20 yet\? We pick 20 more\. We stop when 20 different businesses show a tested stand\./);
       assert.match(st, /Up to 30 field stops a month Introductions, installations and check-ins all count\. An installation counts as that host's visit for the month\./);
-      assert.match(st, /Once all 20 are in, we visit each one monthly\. We fill any gap and check every stand is visible and working\./);
+      assert.match(st, /Monthly visits start with the first installation\. We bring breakfast and check that the stand is visible and working\. We fill any open host spots\./);
     });
 
     test('the price (#plan): $600 a month, billed at month-end, the invoice lines and the plan; the example numbers stay on /#pricing', () => {

@@ -1,20 +1,23 @@
 {
   "owner-network": {
     "who": "Owner",
-    "title": "Your network.",
-    "caption": "The host businesses near you, and the status of each one.",
-    "alt": ""
+    "title": "Network.",
+    "label": "owner Network screen",
+    "caption": "See who still needs a first visit and how many hosts have a working stand.",
+    "alt": "Owner Network screen showing nine of twenty active hosts and a list of businesses awaiting an introduction."
   },
   "owner-routes": {
     "who": "Owner",
-    "title": "Your routes.",
-    "caption": "Every introduction, install and check-in, stop by stop.",
-    "alt": ""
+    "title": "Routes.",
+    "label": "owner Routes screen",
+    "caption": "See how the monthly stops were used and where the runner goes next.",
+    "alt": "Owner Routes screen showing four of thirty stops used, the visit types and the next scheduled route."
   },
   "runner": {
     "who": "Runner",
-    "title": "The runner's day.",
-    "caption": "Each stop in order, and what to do there.",
-    "alt": ""
+    "title": "The runner’s week.",
+    "label": "Route Runner schedule",
+    "caption": "The runner sees assigned businesses, start times and the purpose of each stop.",
+    "alt": "Route Runner weekly calendar with assigned businesses, route start times and the types of visits scheduled."
   }
 }
