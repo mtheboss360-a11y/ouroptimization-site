@@ -10,7 +10,7 @@
 // scenarios assert there are none.
 // Not part of `node --test` (it needs a browser and a running server).
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 const BASE = (process.env.E2E_BASE_URL || 'http://localhost:8770').replace(/\/+$/, '');
 if (/ouroptimization\.com/i.test(BASE)) {
@@ -230,10 +230,11 @@ await scenario('every service page key prefills on /contact, and the keys from b
   for (const [key, message] of [
     ['referral-network', "I'm asking about referral routes."], ['flyer-network', "I'm asking about referral routes."],
     ['patient-network', "I'd like to book a call."], ['online-search-network', "I'm asking about Google Ads in my own account."],
-    ['pricing', "I'd like to book a call."], ['sample-contract', "I'm asking about the partner agreement."],
+    ['pricing', "I'd like to book a call."], ['sample-contract', "I'm asking about the host agreement."],
     ['patient-dinners', "I'd like to book a call."], ['flyer-drops', "I'm asking about referral routes."], ['google-ads', "I'm asking about Google Ads in my own account."],
-    // November 23, 2026: the two ways to run it, in plain words (no "Level 1" or "Level 2")
-    ['level-1', "I'm interested in my team visiting the businesses."], ['level-2', "I'm interested in your team visiting the businesses."]
+    // December 2, 2026: the two offers, the $600 managed plan and software only; the old level keys land on them
+    ['managed', "I'm interested in the $600 managed plan."], ['software-only', "I'm asking about software only, with my own team visiting."],
+    ['level-1', "I'm asking about software only, with my own team visiting."], ['level-2', "I'm interested in the $600 managed plan."]
   ]) {
     const s = await open({ path: `/contact?about=${key}` });
     assert.equal(await s.page.inputValue('#call-message'), message, key);
@@ -377,31 +378,47 @@ await scenario('/thanks loads on its own: noindex, the promise, and a way home',
   await close();
 });
 
-await scenario('the med spa page (November 23, 2026): the home page\'s beats for med spas, what you see in words; no scenes, no portal screenshot, no demo figures', async () => {
-  for (const width of [320, 390, 768, 1280]) {
-    const s = await open({ path: '/industries/med-spas', width, height: 844 });
-    assert.equal((await s.page.textContent('h1')).replace(/\s+/g, ' ').trim(), 'New clients for your med spa, from the businesses next door.');
-    assert.equal((await s.page.textContent('.ind-hero .intro')).trim(), 'We connect your med spa with the gyms, studios, salons and shops that already share your clients, and never with your competitors.');
-    assert.deepEqual(await s.page.$$eval('main section[id]', (l) => l.map((x) => x.id)), ['partners', 'never', 'visits', 'see', 'questions'], 'who shares your clients, who we never connect you with, how the connection is made, what you see, the questions');
-    assert.equal(await s.page.locator('#partners .share-types > li').count(), 6, 'the six partners');
-    assert.deepEqual(await s.page.$$eval('#never .never-cards h3', (l) => l.map((h) => h.textContent.trim())), ['No competitors', 'One med spa, yours', 'You approve every name']);
-    assert.match(await s.page.textContent('#never'), /When our team visits, each partner agrees to promote one med spa, yours, for as long as you are a client\./);
-    assert.deepEqual(await s.page.$$eval('#visits .ind-visit-cards h3', (l) => l.map((h) => h.textContent.trim())), ['A tap-to-schedule card for each staff member', 'A one-page partner agreement', 'No patient records, ever', 'Every visit in your portal']);
-    assert.doesNotMatch(await s.page.textContent('#visits .ind-treats'), /refer|sign-?up|client|patient|partner|book/i, 'the coffee and treats in their own block, with no referral or sign-up words');
-    assert.equal(await s.page.locator('.ind-shot, .own-scenes, main img').count(), 0, 'no generic scenes, screenshot or images');
-    assert.equal(await s.page.locator('a[href="/portals"]').count() >= 1, true, 'points to the Portals page');
-    assert.doesNotMatch(await s.page.evaluate(() => document.body.innerText), /Level\s*[12]\b|sample/i);
-    for (const sel of ['#partners .share-types', '#never .never-cards', '#visits .ind-visit-cards', '#visits .visit-words', '#see .section-head']) {
-      await s.page.locator(sel).scrollIntoViewIfNeeded();
-      await s.page.waitForTimeout(120);
-      assert.equal(await s.page.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el.closest('.reveal') || el).opacity !== '0'; }), true, `${width}px: ${sel} shows`);
+/* December 2, 2026: one template for the eight industry pages, the $600 managed plan. */
+const industry = (slug) => JSON.parse(readFileSync(new URL(`../tools/industries/${slug}.json`, import.meta.url), 'utf8'));
+/* the dollar amounts a visitor reads: $600 only, and $7 or $96 only right after "Example only:" in the same sentence */
+const pricesOk = (body) => [...body.matchAll(/\$\s?(\d[\d,]*)/g)].every((m) => {
+  if (m[1] === '600') return true;
+  if (!['7', '96', '738'].includes(m[1])) return false;
+  const before = body.slice(0, m.index);
+  const at = before.lastIndexOf('Example only:');
+  return at >= 0 && !/[.!?]/.test(before.slice(at + 13));
+});
+
+await scenario('industry pages (December 2, 2026): one template for the managed plan, every section showing, the two clay scenes, $600 and no other price', async () => {
+  for (const [slug, widths] of [['med-spas', [320, 390, 768, 1280]], ['dental', [390, 1280]], ['auto-shops', [390, 1280]]]) {
+    const d = industry(slug);
+    for (const width of widths) {
+      const s = await open({ path: `/industries/${slug}`, width, height: 844 });
+      assert.equal((await s.page.textContent('h1')).replace(/\s+/g, ' ').trim(), `${d.h1} ${d.h1Em}`);
+      assert.deepEqual(await s.page.$$eval('main section[id]', (l) => l.map((x) => x.id)), ['partners', 'visits', 'stand', 'month', 'plan', 'portal', 'questions'], `${slug}: where your stand goes, the first visit, the stand, getting to 20, the price, your portal, the questions`);
+      assert.equal(await s.page.locator('#partners .cardgrid > li').count(), 6, 'the six kinds of host business');
+      assert.equal(await s.page.locator('#plan .plan-price').count(), 1, 'the managed plan card');
+      const body = await s.page.evaluate(() => document.body.innerText);
+      assert.ok(body.includes('$600'), 'the price');
+      assert.ok(pricesOk(body), `${slug}: no price but $600`);
+      assert.doesNotMatch(body, /Level\s*[12]\b|sample|tap-to-schedule|our team visits|\btrial\b/i);
+      for (const sel of ['#partners .cardgrid', '#visits .dn-checks', '#stand .dn-checks', '#month .dn-steps', '#plan .price-card', '#portal .cardgrid', '#questions .faq']) {
+        await s.page.locator(sel).scrollIntoViewIfNeeded();
+        await s.page.waitForTimeout(120);
+        assert.equal(await s.page.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el.closest('.reveal') || el).opacity !== '0'; }), true, `${slug} at ${width}px: ${sel} shows`);
+      }
+      for (const sel of ['#visits img', '#stand img']) {
+        await s.page.locator(sel).scrollIntoViewIfNeeded();
+        await s.page.waitForFunction((q) => { const i = document.querySelector(q); return i && i.complete && i.naturalWidth > 0; }, sel);
+      }
+      assert.equal(await s.page.locator('main img').count(), 2, 'the coffee scene and the stand scene, no screenshots');
+      if (d.healthcare) assert.equal(await s.page.$eval('[data-flag="hipaaConfirmed"]', (p) => p.hidden), true, 'the HIPAA line waits for the owner');
+      assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${slug} at ${width}px: no sideways scroll`);
+      assert.deepEqual(s.outside, [], 'no requests to other sites');
+      assert.deepEqual(s.jsErrors, []);
+      assert.deepEqual(s.missing, []);
+      await s.close();
     }
-    assert.equal(await s.page.$eval('[data-flag="hipaaConfirmed"]', (p) => p.hidden), true, 'the HIPAA line waits for the owner');
-    assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px: no sideways scroll`);
-    assert.deepEqual(s.outside, [], 'no requests to other sites');
-    assert.deepEqual(s.jsErrors, []);
-    assert.deepEqual(s.missing, []);
-    await s.close();
   }
 });
 
@@ -442,23 +459,6 @@ await scenario('Book a call in the header on every page size (November 23, 2026)
   await nojs.close();
 });
 
-await scenario('industry pages: the portal screen shows on phones and desktops, unlabelled, with no sideways scroll', async () => {
-  for (const [path, width] of [['/industries/auto-shops', 390], ['/industries/dental', 390], ['/industries/gyms-fitness-studios', 1280]]) {
-    const s = await open({ path, width, height: 844 });
-    await s.page.locator('.ind-shot').scrollIntoViewIfNeeded();
-    await s.page.waitForFunction(() => { const i = document.querySelector('.ind-shot img'); return i && i.complete && i.naturalWidth > 0; });
-    const shot = await s.page.$eval('.ind-shot', (f) => ({ h: f.querySelector('img').getBoundingClientRect().height, label: !!f.querySelector('.sample-tag'), cap: f.querySelector('figcaption').textContent.trim(), src: f.querySelector('img').currentSrc }));
-    assert.ok(shot.h > 200, `${path} at ${width}px: the screen is shown (${shot.h}px)`);
-    assert.equal(shot.label, false, 'no sample label (November 21, 2026)');
-    assert.equal(shot.cap, 'Activity and results, as the campaign runs.');
-    assert.match(shot.src, width < 760 ? /portal2-phone-routes-/ : /portal2-routes-/, shot.src);
-    assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${path} at ${width}px: no sideways scroll`);
-    assert.deepEqual(s.jsErrors, []);
-    assert.deepEqual(s.missing, []);
-    await s.close();
-  }
-});
-
 await scenario('healthcare pages: the HIPAA line stays hidden until the owner confirms it and turns it on', async () => {
   let s = await open({ path: '/industries/dental' });
   assert.equal(await s.page.$eval('[data-flag="hipaaConfirmed"]', (p) => p.hidden), true);
@@ -479,8 +479,9 @@ await scenario('home: the half orb builds its network, clear of the words, with 
     const c = await s.page.$eval('#orb', (el) => ({ w: el.width, h: el.height, lit: (() => { const d = el.getContext('2d').getImageData(0, 0, el.width, el.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; })() }));
     assert.ok(c.w > 0 && c.h > 0, `${width}px: the canvas has a size`);
     assert.ok(c.lit > 5000, `${width}px: the orb and its network are drawn (${c.lit} pixels)`);
-    assert.equal((await s.page.textContent('#hero-h')).replace(/\s+/g, ' ').trim(), 'Meet the local businesses your next customers already trust.', 'the hero line (November 24, 2026)');
-    assert.equal(await s.page.title(), 'Local Impressions | Meet the Businesses Your Next Customers Trust');
+    assert.equal((await s.page.textContent('#hero-h')).replace(/\s+/g, ' ').trim(), 'Boots on the ground for your local business.', 'the owner\'s line (December 2, 2026)');
+    assert.equal(await s.page.title(), 'Local Impressions | Boots on the Ground for Your Local Business');
+    assert.equal((await s.page.textContent('.hero-price')).replace(/\s+/g, ' ').trim(), '$600 a month. Billed at month-end.');
     assert.deepEqual(s.outside, [], 'no requests to other sites');
     assert.deepEqual(s.jsErrors, []);
     assert.deepEqual(s.missing, []);
@@ -488,117 +489,116 @@ await scenario('home: the half orb builds its network, clear of the words, with 
   }
 });
 
-await scenario('home (November 23, 2026): the five beats in order, each one showing, no Level labels, and the Industries link lands on its beat', async () => {
+/* The portal screenshots wait for the verified portal commit (tools/portal-shots.lock.json, written by the importer). */
+const LOCKED = existsSync(new URL('../tools/portal-shots.lock.json', import.meta.url));
+
+await scenario('home (December 2, 2026): the sections in order, each one showing, the price and the labelled example, software only smaller, the gallery waiting for the verified screenshots', async () => {
   for (const [width, motion] of [[320, 'reduce'], [390, 'no-preference'], [768, 'reduce'], [1280, 'no-preference']]) {
     const s = await open({ path: '/', width, height: 844, motion });
-    assert.deepEqual(await s.page.$$eval('main > section', (l) => l.map((x) => x.id || x.className.split(' ')[0])), ['hero-orb', 'industries', 'never', 'in-person', 'dashboard', 'book'], `${width}px: the hero, who shares your customers, who we never connect you with, how the connection is made, the two ways, what you see, the call`);
+    assert.deepEqual(await s.page.$$eval('main > section', (l) => l.map((x) => x.id || x.className.split(' ')[0])), ['hero-orb', 'how', 'pricing', 'industries', 'never', 'dashboard', 'book'], `${width}px: the hero, how it works, pricing, who shares your customers, what we never do, your portal, the call`);
     const heads = await s.page.$$eval('main > section[id] .eyebrow', (l) => l.map((e) => e.textContent.trim()));
-    assert.deepEqual(heads, ['Who shares your customers', 'Never a competitor', 'How the connection is made', 'What you see'], `${width}px: the beats' labels`);
+    assert.deepEqual(heads, ['How it works', 'Pricing', 'Who shares your customers', 'What we never do', 'Your portal'], `${width}px: the sections' labels`);
+    assert.equal(await s.page.locator('#how .how-steps > li').count(), 5, 'the five steps');
     assert.equal(await s.page.locator('#industries .share-types > li').count(), 6, 'six kinds of business');
     assert.equal(await s.page.locator('#industries .ind-grid .ind-card').count(), 8, 'then the eight industry cards');
-    assert.deepEqual(await s.page.$$eval('#never .never-cards h3', (l) => l.map((h) => h.textContent.trim())), ['No competitors', 'One of your kind', 'You approve every name']);
-    assert.deepEqual(await s.page.$$eval('#in-person .visit-cards h3', (l) => l.map((h) => h.textContent.trim())), ['A tap-to-schedule card for each staff member', 'A one-page partner agreement', 'Every visit in your portal']);
-    assert.deepEqual(await s.page.$$eval('#levels .lv-card h3', (l) => l.map((h) => h.textContent.trim())), ['Your team visits', 'Our team visits']);
+    assert.deepEqual(await s.page.$$eval('#never .never-cards h3', (l) => l.map((h) => h.textContent.trim())), ['No competitors', 'No referral rewards', 'No promises we can’t keep']);
     const body = await s.page.evaluate(() => document.body.innerText);
-    assert.doesNotMatch(body, /Level\s*[12]\b|sample|before we leave/i, `${width}px: no numbered labels, no stop-logging promise`);
-    assert.equal((body.match(/treats/gi) || []).length, 1, 'the treats are said once, in their own card');
-    for (const sel of ['#industries .share-types', '#never .never-cards', '#in-person .visit-treats', '#in-person .visit-cards', '#levels .lv-cards', '#dashboard .own-stats']) {
+    assert.doesNotMatch(body, /Level\s*[12]\b|sample|your team visits|our team visits|tap-to-schedule|\btrial\b/i, `${width}px: nothing of the old offer`);
+    assert.ok(pricesOk(body), `${width}px: $600, and $7 and $96 only in the labelled example`);
+    assert.match(await s.page.textContent('#pricing .invoice-eg'), /^Example only: six stands at \$7 each and \$96 in refreshment receipts bring the monthly total to \$738\./);
+    for (const sel of ['#how .how-steps', '#pricing .price-card', '#pricing .invoice-card', '#pricing .sw-only', '#industries .share-types', '#never .never-cards', '#dashboard .section-head']) {
       await s.page.locator(sel).scrollIntoViewIfNeeded();
       await s.page.waitForTimeout(motion === 'reduce' ? 80 : 900);
-      assert.equal(await s.page.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).opacity === '1'; }), true, `${width}px: ${sel} shows`);
+      assert.equal(await s.page.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el.closest('.reveal') || el).opacity === '1'; }), true, `${width}px: ${sel} shows`);
     }
-    await s.page.waitForFunction(() => { const i = document.querySelector('#in-person .visit-treats img'); return i && i.complete && i.naturalWidth > 0; });
+    const area = (sel) => s.page.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return r.width * r.height; });
+    assert.ok(await area('#pricing .sw-only') < await area('#pricing .price-card'), `${width}px: software only is smaller than the managed plan`);
+    assert.equal(await s.page.locator('#pricing .sw-only .btn').count(), 0, 'software only has a text link, not a plan button');
+    await s.page.waitForFunction(() => { const i = document.querySelector('#how img'); return i && i.complete && i.naturalWidth > 0; });
+    if (!LOCKED) assert.equal(await s.page.locator('#dashboard img').count(), 0, 'the gallery stays empty until the verified screenshots are imported');
+    else {
+      assert.equal(await s.page.locator('#dashboard .pgal img').count(), 3, 'the three verified screenshots');
+      for (const i of await s.page.locator('#dashboard .pgal img').all()) { await i.scrollIntoViewIfNeeded(); await s.page.waitForFunction((el) => el.complete && el.naturalWidth > 0, await i.elementHandle()); }
+      assert.match(await s.page.textContent('#dashboard .pgal'), /Owner[\s\S]*Runner/);
+    }
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px: no sideways scroll`);
     assert.deepEqual(s.outside, [], 'no requests to other sites');
     assert.deepEqual(s.jsErrors, []);
     assert.deepEqual(s.missing, []);
     await s.close();
   }
-  const s = await open({ path: '/faq', width: 1280, height: 900 });
-  await Promise.all([s.page.waitForURL('**/#industries'), s.page.click('#site-nav a[href="/#industries"]')]);
-  await s.page.waitForTimeout(300);
-  const top = await s.page.$eval('#industries', (el) => el.getBoundingClientRect().top);
-  assert.ok(top >= -5 && top < 300, `the menu's Industries link lands on who shares your customers (top ${Math.round(top)})`);
-  await s.close();
+  for (const [href, id, what] of [['/#industries', 'industries', 'who shares your customers'], ['/#pricing', 'pricing', 'the price']]) {
+    const s = await open({ path: '/faq', width: 1280, height: 900 });
+    await Promise.all([s.page.waitForURL(`**${href}`), s.page.click(`#site-nav a[href="${href}"]`)]);
+    await s.page.waitForTimeout(300);
+    const top = await s.page.$eval(`#${id}`, (el) => el.getBoundingClientRect().top);
+    assert.ok(top >= -5 && top < 300, `the menu's ${href} link lands on ${what} (top ${Math.round(top)})`);
+    await s.close();
+  }
 });
 
-await scenario('no page says "Level 1" or "Level 2" (November 23, 2026): the plain names, and the How it works buttons prefill in plain words', async () => {
+await scenario('no page says "Level 1" or "Level 2"; How it works shows the two offers, and their buttons prefill in plain words', async () => {
   for (const path of ['/', '/referral-network', '/faq', '/portals', '/field-team', '/industries/med-spas', '/industries/dental']) {
     const s = await open({ path, width: 1280, height: 900 });
     assert.doesNotMatch(await s.page.evaluate(() => document.body.innerText), /\bLevel\s*[12]\b/i, path);
     await s.close();
   }
-  const s = await open({ path: '/referral-network', width: 1280, height: 900 });
-  assert.deepEqual(await s.page.$$eval('#levels .fd-supply-card h3', (l) => l.map((h) => h.textContent.trim())), ['Your team visits', 'Our team visits']);
-  await Promise.all([s.page.waitForURL('**/contact?about=level-2'), s.page.click('#levels a[href="/contact?about=level-2"]')]);
-  await s.page.waitForTimeout(200);
-  assert.equal(await s.page.inputValue('#call-message'), "I'm interested in your team visiting the businesses.");
-  assert.deepEqual(s.jsErrors, []);
-  await s.close();
-});
-
-await scenario('pricing is gone: /pricing and /pricing.html go to the call form, and no page links to it', async () => {
-  for (const path of ['/pricing', '/pricing.html', '/sample-contract']) {
-    const r = await fetch(`${BASE}${path}`, { redirect: 'manual' });
-    assert.equal(r.status, 301, path);
-    assert.equal(new URL(r.headers.get('location'), BASE).pathname, '/contact', path);
-  }
-  for (const path of ['/', '/field-team', '/referral-network', '/faq', '/about', '/contact', '/industries/dental']) {
-    const s = await open({ path, width: 1280, height: 900 });
-    const found = await s.page.evaluate(() => ({ links: [...document.querySelectorAll('a[href*="pricing"]')].map((a) => a.href), text: /\$\d|\bpricing\b|\btrial\b/i.test(document.body.innerText) }));
-    assert.deepEqual(found, { links: [], text: false }, path);
+  for (const [key, message] of [['managed', "I'm interested in the $600 managed plan."], ['software-only', "I'm asking about software only, with my own team visiting."]]) {
+    const s = await open({ path: '/referral-network', width: 1280, height: 900 });
+    assert.equal((await s.page.textContent('#levels .price-card h3')).trim(), 'Our runner does the visits.');
+    assert.equal((await s.page.textContent('#levels .sw-only h3')).trim(), 'Software only');
+    await Promise.all([s.page.waitForURL(`**/contact?about=${key}`), s.page.click(`#levels a[href="/contact?about=${key}"]`)]);
+    await s.page.waitForTimeout(200);
+    assert.equal(await s.page.inputValue('#call-message'), message, key);
+    assert.deepEqual(s.jsErrors, []);
     await s.close();
   }
 });
 
-/* The portal tour (November 14, 2026): the portal's screens behind tabs, like the portal's own side rail. */
-const tourState = (page, sel) => page.$eval(sel, (t) => ({
-  selected: [...t.querySelectorAll('[role="tab"]')].filter((b) => b.getAttribute('aria-selected') === 'true').map((b) => b.id),
-  tabbable: [...t.querySelectorAll('[role="tab"]')].filter((b) => b.tabIndex === 0).map((b) => b.id),
-  shown: [...t.querySelectorAll('.ptour-panel')].filter((f) => f.getBoundingClientRect().height > 0).map((f) => f.id),
-  roles: [...t.querySelectorAll('.ptour-panel')].map((f) => f.getAttribute('role')),
-  img: (() => { const f = [...t.querySelectorAll('.ptour-panel')].find((x) => !x.hidden); const i = f && f.querySelector('img'); return i ? { src: i.currentSrc, w: i.naturalWidth } : null; })()
-}));
+await scenario('pricing is on the home page (December 2, 2026): /pricing and /pricing.html 301 to /#pricing and land on it; no page links /pricing; prices only as the plan allows', async () => {
+  for (const path of ['/pricing', '/pricing.html']) {
+    const r = await fetch(`${BASE}${path}`, { redirect: 'manual' });
+    assert.equal(r.status, 301, path);
+    assert.equal(r.headers.get('location'), '/#pricing', path);
+    const s = await open({ path, width: 1280, height: 900 });
+    await s.page.waitForTimeout(300);
+    assert.equal(await s.page.evaluate(() => location.pathname + location.hash), '/#pricing', `${path} lands on the home page's pricing`);
+    const top = await s.page.$eval('#pricing', (el) => el.getBoundingClientRect().top);
+    assert.ok(top >= -5 && top < 300, `${path}: the pricing section is in view (top ${Math.round(top)})`);
+    assert.deepEqual(s.jsErrors, []);
+    await s.close();
+  }
+  const r = await fetch(`${BASE}/sample-contract`, { redirect: 'manual' });
+  assert.equal(r.status, 301);
+  assert.equal(new URL(r.headers.get('location'), BASE).pathname, '/contact');
+  for (const path of ['/', '/field-team', '/referral-network', '/faq', '/about', '/contact', '/portals', '/industries/dental']) {
+    const s = await open({ path, width: 1280, height: 900 });
+    const found = await s.page.evaluate(() => ({ links: [...document.querySelectorAll('a[href*="pricing"]')].map((a) => a.getAttribute('href')).filter((h) => h !== '/#pricing' && h !== '#pricing'), trial: /\btrial\b/i.test(document.body.innerText) }));
+    assert.deepEqual(found, { links: [], trial: false }, path);
+    assert.ok(pricesOk(await s.page.evaluate(() => document.body.innerText)), `${path}: no price outside the plan`);
+    await s.close();
+  }
+});
 
-await scenario('home: the portal tour switches screens by tap and by arrow keys; phones get the phone screens', async () => {
-  for (const [width, height] of [[390, 844], [1280, 900]]) {
-    const s = await open({ path: '/', width, height });
-    const tour = '#dashboard [data-ptour]';
-    await s.page.locator(tour).scrollIntoViewIfNeeded();
-    let st = await tourState(s.page, tour);
-    assert.deepEqual(st.selected, ['pt-tab-route']);
-    assert.deepEqual(st.shown, ['pt-route']);
-    assert.deepEqual(st.roles, ['tabpanel', 'tabpanel', 'tabpanel', 'tabpanel'], 'the script makes the screens tab panels');
-    await s.page.click('#pt-tab-partners');
-    await s.page.waitForFunction(() => { const i = document.querySelector('#pt-partners img'); return i && i.complete && i.naturalWidth > 0; });
-    st = await tourState(s.page, tour);
-    assert.deepEqual(st.selected, ['pt-tab-partners']);
-    assert.deepEqual(st.tabbable, ['pt-tab-partners'], 'only the chosen tab is in the tab order');
-    assert.deepEqual(st.shown, ['pt-partners']);
-    assert.match(st.img.src, width < 760 ? /portal2-phone-partners-/ : /portal2-partners-/, `${width}px: ${st.img.src}`);
-    await s.page.keyboard.press('ArrowRight');
-    st = await tourState(s.page, tour);
-    assert.deepEqual(st.selected, ['pt-tab-results']);
-    assert.equal(await s.page.evaluate(() => document.activeElement.id), 'pt-tab-results', 'focus follows the arrow key');
-    await s.page.keyboard.press('ArrowRight');
-    assert.deepEqual((await tourState(s.page, tour)).selected, ['pt-tab-route'], 'it wraps around');
-    await s.page.keyboard.press('End');
-    assert.deepEqual((await tourState(s.page, tour)).shown, ['pt-results']);
+await scenario('/portals: the fictional front desk and form screens load; the owner and runner screenshots wait for the verified commit', async () => {
+  for (const width of [390, 1280]) {
+    const s = await open({ path: '/portals', width, height: 900 });
+    const srcs = await s.page.$$eval('main img', (l) => l.map((i) => i.getAttribute('src')));
+    assert.ok(srcs.every((u) => !/portal2-|portal3-(phone-owner-overview|runner-week|phone-runner-route)/.test(u)), `${width}px: no old dashboard screens`);
+    for (const n of ['portal3-desk-inbox', 'portal3-phone-desk-status', 'portal3-phone-form']) assert.ok(srcs.some((u) => u.includes(n)), `${width}px: ${n}`);
+    for (const i of await s.page.locator('main img').all()) {
+      if (!(await i.isVisible())) continue;
+      await i.scrollIntoViewIfNeeded();
+      await s.page.waitForFunction((el) => el.complete && el.naturalWidth > 0, await i.elementHandle());
+    }
+    if (!LOCKED) assert.equal(await s.page.locator('#owner img, #runner img').count(), 0, 'the owner and runner slots stay empty');
+    else assert.ok(await s.page.locator('#owner img[src*="/managed-owner-"]').count() >= 2 && await s.page.locator('#runner img[src*="/managed-runner-"]').count() >= 1, 'the verified screenshots');
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px: no sideways scroll`);
-    assert.deepEqual(s.outside, []);
+    assert.deepEqual(s.outside, [], 'no requests to other sites');
     assert.deepEqual(s.jsErrors, []);
     assert.deepEqual(s.missing, []);
     await s.close();
   }
-});
-
-await scenario('home: without JavaScript every portal screen shows, one under the other, and the tabs are not shown', async () => {
-  const s = await open({ path: '/', width: 1280, height: 900, js: false });
-  const st = await tourState(s.page, '#dashboard [data-ptour]');
-  assert.deepEqual(st.shown, ['pt-route', 'pt-network', 'pt-partners', 'pt-results']);
-  assert.deepEqual(st.roles, [null, null, null, null], 'plain figures: no tab panels without their tabs');
-  assert.equal(await s.page.$eval('#dashboard .ptour-tabs', (t) => getComputedStyle(t).display), 'none');
-  await s.close();
 });
 
 await scenario('phones: the bottom tab bar, and More opens the whole menu above it; Escape closes it and focus comes back', async () => {
@@ -613,7 +613,7 @@ await scenario('phones: the bottom tab bar, and More opens the whole menu above 
   const sheet = await s.page.$eval('#site-nav', (n) => ({ shown: getComputedStyle(n).display !== 'none', bottom: n.getBoundingClientRect().bottom, barTop: document.querySelector('.tabbar').getBoundingClientRect().top, items: [...n.querySelectorAll('a')].filter((a) => a.offsetParent).map((a) => a.textContent.trim()) }));
   assert.ok(sheet.shown, 'the menu shows');
   assert.ok(sheet.bottom <= sheet.barTop, 'above the bar, not under it');
-  assert.deepEqual(sheet.items, ['Home', 'Field Team', 'Industries', 'How it works', 'Portals', 'FAQ', 'About', 'Contact'], 'Portals (November 23, 2026) sits under More on phones');
+  assert.deepEqual(sheet.items, ['Home', 'Field Team', 'Industries', 'How it works', 'Pricing', 'Portals', 'FAQ', 'About', 'Contact'], 'Pricing (December 2, 2026) and Portals sit under More on phones');
   assert.equal(await s.page.$eval('#site-nav a[aria-current="page"]', (a) => a.getAttribute('href')), '/faq');
   await s.page.keyboard.press('Escape');
   assert.equal(await s.page.evaluate(() => document.documentElement.classList.contains('menu-open')), false);
@@ -637,8 +637,9 @@ await scenario('/field-team: in the menu second, after Home, then Industries; th
       const tops = await s.page.$$eval('#site-nav li', (l) => l.filter((li) => li.offsetParent).map((li) => li.getBoundingClientRect().top));
       assert.equal(new Set(tops.map(Math.round)).size, 1, `${width}px: the menu fits on one line`);
     }
-    assert.ok((await s.page.textContent('h1')).trim().length > 0, 'the headline');
-    assert.doesNotMatch(await s.page.evaluate(() => document.body.innerText), /courtesy|Boots on the ground|Growth team/i);
+    assert.equal((await s.page.textContent('h1')).replace(/\s+/g, ' ').trim(), 'Boots on the ground, every month.', 'the headline');
+    assert.doesNotMatch(await s.page.evaluate(() => document.body.innerText), /courtesy|Growth team|data-ptour/i);
+    assert.equal(await s.page.locator('main img[src*="portal"]').count(), 0, 'no portal screens on this page');
     assert.ok(await s.page.$eval('.gt-art img', (i) => i.complete && i.naturalWidth > 0), 'the illustration loads');
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px: no sideways scroll`);
     assert.deepEqual(s.jsErrors, []);

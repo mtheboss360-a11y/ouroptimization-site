@@ -4,14 +4,14 @@
   "name": "Med Spas & Wellness",
   "noun": "med spa",
   "people": "clients",
+  "competitors": "another med spa, aesthetics or injectables practice",
   "healthcare": true,
-  "focused": true,
   "title": "Referral Partners for Med Spas | Local Impressions",
   "description": "We visit the gyms, salons and studios near your med spa in Oak Brook, Hinsdale and Naperville. You see every visit and every sign-up in your portal.",
   "cardBlurb": "We visit the gyms, salons and studios your clients already go to.",
-  "h1": "New clients for your med spa,",
-  "h1Em": "from the businesses next door.",
-  "intro": "We connect your med spa with the gyms, studios, salons and shops that already share your clients, and never with your competitors.",
+  "h1": "Your stand on 20 counters",
+  "h1Em": "near your med spa.",
+  "intro": "We find the gyms, studios, salons and shops near you that already share your clients. Our runner places your custom QR stand at 20 of them.",
   "partnersIntro": "Your clients already spend time at these places, and the staff see them often.",
   "partners": [
     { "name": "Gyms and fitness studios", "why": "Their members already put time and money into how they look and feel.", "icon": "i-gym" },
@@ -21,17 +21,16 @@
     { "name": "Bridal shops", "why": "Brides and their families want to look their best on the big day.", "icon": "i-heart" },
     { "name": "Clothing boutiques", "why": "Shoppers care about how they look and like to shop close to home.", "icon": "i-shop" }
   ],
-  "competitors": "another med spa, aesthetics or injectables practice",
-  "treatsIntro": "For the whole staff on every visit, from the front desk to the stylists.",
+  "treatsIntro": "Our runner brings coffee, donuts or breakfast for everyone on shift, from the front desk to the stylists.",
   "treatExamples": [
-    "Coffee and pastries for a hair salon's morning stylists",
-    "Muffins and coffee for a gym's opening front desk crew",
-    "Cookies and iced coffee for a nail salon's afternoon shift"
+    "Coffee and donuts for a hair salon's morning stylists",
+    "Breakfast for a gym's opening front desk crew",
+    "Coffee for a nail salon's afternoon shift"
   ],
   "portalNote": "Your front desk makes the follow-up calls.",
   "faq": [
-    { "q": "Can't I just walk into the gym next door myself?", "a": "You can. The hard part is finding the right businesses, visiting every month and tracking every sign-up." },
-    { "q": "What about the rules for healthcare practices?", "a": "Partner programs for healthcare practices are reviewed for compliance with applicable state rules before launch. If your lawyer wants to read the partner agreement, we'll send it." }
+    { "q": "Can't I just walk into the gym next door myself?", "a": "You can. The hard part is finding the right businesses, going back every month and tracking every tap and scan." },
+    { "q": "What about the rules for healthcare practices?", "a": "Partner programs for healthcare practices are reviewed for compliance with applicable state rules before launch. Nobody is paid per referral or per patient. If your lawyer wants to read the partner agreement, we'll send it." }
   ],
   "aboutKey": "med-spas",
   "aboutText": "I'm asking about referral partners for my med spa."
