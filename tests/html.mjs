@@ -5,46 +5,35 @@ import { readFileSync, readdirSync } from 'node:fs';
 export const ROOT = new URL('../', import.meta.url);
 export const read = (p) => readFileSync(new URL(p, ROOT), 'utf8');
 
-/* Every page of the site, with its clean URL and its item in the main menu (null: not in the menu).
-   October 23, 2026: Local Impressions. The flyer network folded into the referral routes
-   (/flyer-network 301s to /referral-network). The private dinners page (/patient-network) was retired on November 24, 2026
-   and 301s to the home page.
-   October 24, 2026: the Growth team page joins the menu, second, after Home. Later that day it became Boots on the ground.
-   November 20, 2026: it is the Field Team page (/field-team), and Industries (/#industries) follows it; the eight industry
-   pages under /industries/ are built by tools/build-industries.mjs and are reached from the home page's Industries section.
-   Local visits and social media each have a public service page and a contact form topic. */
+/* Public routes and their page or parent section in the main navigation. */
 export const PAGES = [
   { file: 'index.html', url: '/', nav: 'Home' },
-  { file: 'field-team.html', url: '/field-team', nav: 'Field Team' },
-  { file: 'social-media.html', url: '/social-media', nav: 'Social Media' },
-  { file: 'referral-network.html', url: '/referral-network', nav: 'How it works' },
-  { file: 'portals.html', url: '/portals', nav: 'Portals' },
+  { file: 'field-team.html', url: '/field-team', nav: 'Services' },
+  { file: 'social-media.html', url: '/social-media', nav: 'Services' },
+  { file: 'referral-network.html', url: '/referral-network', nav: 'Services' },
+  { file: 'portals.html', url: '/portals', nav: 'Portal tour' },
   { file: 'faq.html', url: '/faq', nav: 'FAQ' },
   { file: 'about.html', url: '/about', nav: 'About' },
-  { file: 'contact.html', url: '/contact', nav: 'Contact' },
-  { file: 'online-search-network.html', url: '/online-search-network', nav: null },
-  { file: 'review-tags.html', url: '/review-tags', nav: null },
-  { file: 'website-design.html', url: '/website-design', nav: null },
+  { file: 'contact.html', url: '/contact', nav: null },
+  { file: 'online-search-network.html', url: '/online-search-network', nav: 'Services' },
+  { file: 'review-tags.html', url: '/review-tags', nav: 'Services' },
+  { file: 'website-design.html', url: '/website-design', nav: 'Services' },
   { file: 'expo-vendors.html', url: '/expo-vendors', nav: null, brandOnly: true, noindex: true },
   { file: 'privacy.html', url: '/privacy', nav: null },
   { file: 'terms.html', url: '/terms', nav: null },
   { file: 'thanks.html', url: '/thanks', nav: null, noindex: true },
   { file: '404.html', url: null, nav: null, noindex: true },
-  { file: 'industries/med-spas.html', url: '/industries/med-spas', nav: null, industry: true },
-  { file: 'industries/dental.html', url: '/industries/dental', nav: null, industry: true },
-  { file: 'industries/chiropractic-physical-therapy.html', url: '/industries/chiropractic-physical-therapy', nav: null, industry: true },
-  { file: 'industries/gyms-fitness-studios.html', url: '/industries/gyms-fitness-studios', nav: null, industry: true },
-  { file: 'industries/salons-barbershops.html', url: '/industries/salons-barbershops', nav: null, industry: true },
-  { file: 'industries/restaurants-cafes.html', url: '/industries/restaurants-cafes', nav: null, industry: true },
-  { file: 'industries/home-services.html', url: '/industries/home-services', nav: null, industry: true },
-  { file: 'industries/auto-shops.html', url: '/industries/auto-shops', nav: null, industry: true }
+  { file: 'industries/med-spas.html', url: '/industries/med-spas', nav: 'Industries', industry: true },
+  { file: 'industries/dental.html', url: '/industries/dental', nav: 'Industries', industry: true },
+  { file: 'industries/chiropractic-physical-therapy.html', url: '/industries/chiropractic-physical-therapy', nav: 'Industries', industry: true },
+  { file: 'industries/gyms-fitness-studios.html', url: '/industries/gyms-fitness-studios', nav: 'Industries', industry: true },
+  { file: 'industries/salons-barbershops.html', url: '/industries/salons-barbershops', nav: 'Industries', industry: true },
+  { file: 'industries/restaurants-cafes.html', url: '/industries/restaurants-cafes', nav: 'Industries', industry: true },
+  { file: 'industries/home-services.html', url: '/industries/home-services', nav: 'Industries', industry: true },
+  { file: 'industries/auto-shops.html', url: '/industries/auto-shops', nav: 'Industries', industry: true }
 ];
-/* The main menu, in order, then the Client Portal button. */
-/* November 21, 2026: Pricing came off the site (its address 301s to /contact); everything else is as it was.
-   November 23, 2026: Portals (/portals) joins the menu after How it works; on phones it sits under More.
-   December 2, 2026: the $600 managed plan. Pricing is back, as the home page's #pricing section, after How it works
-   (/pricing and /pricing.html 301 to /#pricing). The phone tab bar still shows the first four items, then More. */
-export const NAV = [['Home', '/'], ['Field Team', '/field-team'], ['Social Media', '/social-media'], ['Industries', '/#industries'], ['How it works', '/referral-network'], ['Portals', '/portals'], ['FAQ', '/faq'], ['About', '/about'], ['Contact', '/contact']];
+/* The first four links also appear in the mobile tab bar. */
+export const NAV = [['Home', '/'], ['Services', '/#services'], ['Industries', '/#industries'], ['Portal tour', '/portals'], ['FAQ', '/faq'], ['About', '/about']];
 export const PORTAL = 'https://www.ournetworkportal.com';
 export const ORIGIN = 'https://ouroptimization.com';
 /* Words that must never appear on the site, built from pieces so this file does not contain them.

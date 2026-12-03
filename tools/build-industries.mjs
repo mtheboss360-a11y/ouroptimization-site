@@ -81,7 +81,8 @@ export function loadIndustries() {
 function shell() {
   const index = read('index.html');
   const take = (re, what) => { const m = re.exec(index); if (!m) throw new Error(`index.html: no ${what}`); return m[0]; };
-  const header = take(/<header class="site-header"[\s\S]*?<\/header>/, 'header').replaceAll(' aria-current="page"', '');
+  const header = take(/<header class="site-header"[\s\S]*?<\/header>/, 'header').replaceAll(' aria-current="page"', '')
+    .replaceAll('href="/#industries"', 'href="/#industries" aria-current="true"');
   const footer = take(/<footer class="site-foot">[\s\S]*?<\/footer>/, 'footer');
   const headScript = take(/<script>document\.documentElement[\s\S]*?<\/script>/, 'head script');
   const ld = take(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, 'structured data');

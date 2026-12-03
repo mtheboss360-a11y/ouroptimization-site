@@ -10,7 +10,7 @@ const destinations = (html) => links(html).map((link) => link.href);
 
 test('the local PR headline and the main booking link lead the homepage', () => {
   assert.equal(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(home)[1]), SLOGAN);
-  assert.equal(destinations(mainOf(home))[0], '/contact?about=pr-team');
+  assert.deepEqual(destinations(mainOf(home)).slice(0, 2), ['/contact', '#services']);
   assert.match(offer(home), /in person/i);
   assert.match(offer(home), /nearby businesses/i);
   const hero = /<section class="hero-orb pr-lead"[^>]*>([\s\S]*?)<\/section>/.exec(home)[1];
@@ -23,15 +23,20 @@ test('the local PR headline and the main booking link lead the homepage', () => 
   assert.ok(offer(home).split(/\s+/).length < 270, 'keep the homepage short, including the optional screenshot captions');
 });
 
-test('local visits and social content have distinct next steps', () => {
-  const services = byId(home, 'how');
+test('each service has its own destination and add-ons sit outside the three offers', () => {
+  const services = byId(home, 'services');
   assert.match(text(services), /coffee/i);
   assert.match(text(services), /visit monthly/i);
   assert.match(text(services), /tap or scan/i);
-  assert.ok(destinations(services).includes('/referral-network'));
-  assert.ok(destinations(services).includes('/social-media'));
+  const cards = [...services.matchAll(/<article>([\s\S]*?)<\/article>/g)].map((m) => m[1]);
+  assert.deepEqual(cards.map((card) => [text(/<h3>(.*?)<\/h3>/.exec(card)[1]), destinations(card)]), [
+    ['Local partnerships', ['/field-team']],
+    ['YouTube owner interview', ['/social-media#owner-interview']],
+    ['Monthly short videos', ['/social-media#short-videos']],
+  ]);
+  for (const href of ['/online-search-network', '/review-tags', '/website-design']) assert.ok(destinations(services).includes(href));
   for (const name of ['salon', 'bakery', 'medspa']) {
-    assert.ok(destinations(services).includes('/assets/img/display-' + name + '.png'));
+    assert.ok(destinations(byId(home, 'dashboard')).includes('/assets/img/display-' + name + '.png'));
   }
   assert.ok(destinations(byId(home, 'book')).includes('tel:+13312716851'));
 });
@@ -53,8 +58,9 @@ test('the video package books the correct conversation and connects back to fiel
   const pic = tags(social, 'img').find((img) => /on-location/.test(attr(img, 'src') || ''));
   assert.ok(pic && attr(pic, 'alt') && attr(pic, 'width') && attr(pic, 'height'));
   const hrefs = destinations(mainOf(social));
-  assert.equal(hrefs[0], '/contact?about=owner-interview');
-  assert.ok(hrefs.includes('/contact?about=social-media'));
+  assert.deepEqual(hrefs.slice(0, 2), ['#owner-interview', '#short-videos']);
+  assert.deepEqual(destinations(byId(social, 'owner-interview')), ['/contact?about=owner-interview']);
+  assert.deepEqual(destinations(byId(social, 'short-videos')), ['/contact?about=social-media']);
   assert.ok(hrefs.includes('/field-team'));
   assert.doesNotMatch(mainOf(social), /<iframe|<video|coming soon/i);
 });

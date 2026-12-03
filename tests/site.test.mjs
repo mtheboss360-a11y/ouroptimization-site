@@ -92,9 +92,10 @@ describe('every page: head', () => {
       assert.equal(d.url, ORIGIN + '/');
       assert.ok(existsSync(new URL(d.logo.replace(ORIGIN + '/', ''), ROOT)), 'the logo file exists');
       assert.equal(d.slogan, SLOGAN);
-      assert.deepEqual(d.makesOffer.map((offer) => offer.itemOffered.url), [ORIGIN + '/referral-network', ORIGIN + '/social-media']);
+      assert.deepEqual(d.makesOffer.map((offer) => offer.itemOffered.url), [ORIGIN + '/field-team', ORIGIN + '/social-media#owner-interview', ORIGIN + '/social-media#short-videos']);
       assert.ok(d.makesOffer.every((offer) => offer['@type'] === 'Offer' && offer.itemOffered['@type'] === 'Service'));
-      assert.match(d.makesOffer[1].itemOffered.description, /relaxed YouTube interview with the owner.*15 short videos.*every other day/i);
+      assert.match(d.makesOffer[1].itemOffered.description, /relaxed YouTube interview.*owner/i);
+      assert.match(d.makesOffer[2].itemOffered.description, /15 short videos.*every other day/i);
       assert.doesNotMatch(JSON.stringify(d), /"price(?:Specification|Range|Currency)?":/i);
       assert.doesNotMatch(JSON.stringify(d), /\btrial\b|guarantee|refund|Neighbou?rhood plan|Community plan|Our team visits plan/i, 'nothing of the old offer');
     });
@@ -103,7 +104,7 @@ describe('every page: head', () => {
 });
 
 describe('every page: header and footer', () => {
-  const home = headerOf(page['index.html']).replaceAll(' aria-current="page"', '');
+  const home = headerOf(page['index.html']).replace(/ aria-current="(?:true|page)"/g, '');
   for (const p of PAGES) {
     const src = page[p.file];
     test(`${p.file}: the header`, () => {
@@ -116,10 +117,10 @@ describe('every page: header and footer', () => {
         assert.match(h, /<\/picture><\/a>\s*<a class="btn btn-primary btn-head btn-book" href="\/contact">Book a call<\/a>\s*<\/div>\s*<\/header>/, 'Book a call right after the logo, as on every page');
         return;
       }
-      assert.equal(h.replaceAll(' aria-current="page"', ''), home, 'the same header on every page');
+      assert.equal(h.replace(/ aria-current="(?:true|page)"/g, ''), home, 'the same header on every page');
       const nav = links(/<nav class="site-nav"[\s\S]*?<\/nav>/.exec(h)[0]);
-      assert.deepEqual(nav.map((l) => [l.text, l.href]), [...NAV, ['Client Portal', PORTAL]], 'visitors can find the field team and video service in the main menu');
-      const current = nav.filter((l) => /aria-current="page"/.test(l.tag)).map((l) => l.href);
+      assert.deepEqual(nav.map((l) => [l.text, l.href]), [...NAV, ['Client Portal', PORTAL]], 'the same service directory is reachable from every public page');
+      const current = nav.filter((l) => /aria-current="(?:true|page)"/.test(l.tag)).map((l) => l.href);
       assert.deepEqual(current, p.nav ? [NAV.find((n) => n[0] === p.nav)[1]] : []);
       /* November 23, 2026: Book a call is the header's main action on every page; Client Portal sits beside it */
       assert.match(h, /<a class="btn btn-primary btn-head btn-book" href="\/contact">Book a call<\/a>\s*<a class="btn btn-ghost btn-head btn-portal" href="https:\/\/www\.ournetworkportal\.com"><span class="bh-client">Client&nbsp;<\/span>Portal<\/a>/);
@@ -130,7 +131,7 @@ describe('every page: header and footer', () => {
       assert.ok(h.indexOf('<nav class="site-nav"') < h.indexOf('<nav class="tabbar"'), 'after the main menu');
       assert.deepEqual(links(bar[0]).map((l) => [l.text, l.href]), NAV.slice(0, 4), 'the four mobile shortcuts, then More');
       assert.match(bar[0], /<button class="tab tab-more" type="button" aria-expanded="false" aria-controls="site-nav">/, 'More opens the full menu');
-      const tabNow = links(bar[0]).filter((l) => /aria-current="page"/.test(l.tag)).map((l) => l.href);
+      const tabNow = links(bar[0]).filter((l) => /aria-current="(?:true|page)"/.test(l.tag)).map((l) => l.href);
       const onBar = NAV.slice(0, 4).map((n) => n[1]);
       assert.deepEqual(tabNow, current.filter((c) => onBar.includes(c)), 'the tab for this page is marked, like the menu');
     });
@@ -307,7 +308,7 @@ describe('sitemap and robots', () => {
 });
 
 describe('forms (Netlify detects them from the static HTML)', () => {
-  test('dinner-call on /contact: the three topics, the honeypot and the patient information line', () => {
+  test('dinner-call on /contact: the service topics, the honeypot and the patient information line', () => {
     const src = page['contact.html'];
     const form = /<form\b[^>]*name="dinner-call"[\s\S]*?<\/form>/.exec(src)[0];
     const open = /<form\b[^>]*>/.exec(form)[0];
@@ -318,13 +319,13 @@ describe('forms (Netlify detects them from the static HTML)', () => {
     assert.match(form, /<input type="hidden" name="form-name" value="dinner-call">/);
     assert.match(form, /name="bot-field"/);
     const radios = tags(form, 'input').filter((t) => attr(t, 'name') === 'dinner');
-    assert.deepEqual(radios.map((t) => attr(t, 'value')), ['Local PR team', 'Referral routes', 'Social media videos', 'Online search / review tags / website', 'Not sure yet']);
+    assert.deepEqual(radios.map((t) => attr(t, 'value')), ['Referral routes', 'YouTube owner interview', 'Social media videos', 'Local PR team', 'Online search / review tags / website', 'Not sure yet']);
     assert.match(text(form), /Please don't include any health or patient information\./);
     for (const name of ['name', 'clinic', 'phone', 'email', 'town', 'best_time', 'message']) assert.match(form, new RegExp(`name="${name}"`), name);
   });
   test('the PR, local visits and video topics post under the existing Netlify field', () => {
     const src = page['contact.html'];
-    for (const choice of ['Local PR team', 'Referral routes', 'Social media videos']) {
+    for (const choice of ['Local PR team', 'Referral routes', 'YouTube owner interview', 'Social media videos']) {
       assert.ok(src.includes('name="dinner" value="' + choice + '"'), choice);
     }
   });
