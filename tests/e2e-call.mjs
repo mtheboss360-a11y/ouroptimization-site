@@ -465,7 +465,7 @@ await scenario('the homepage presents all three services and the real portal gal
     const s = await open({ path: '/', width, height: 844, motion });
     const main = s.page.locator('main');
     assert.equal((await main.locator('h1').textContent()).trim(), 'Your local public relations team.');
-    assert.deepEqual(await main.locator('.hero-services a span').allTextContents(), ['Local partnerships', 'Inspirational owner interview', 'Monthly promotional videos']);
+    assert.deepEqual(await main.locator('.hero-services a span').allTextContents(), ['Local referral partnership', 'Inspirational owner interview', 'Monthly promotional videos']);
     assert.doesNotMatch(await main.innerText(), /\$\s*\d/);
     assert.equal(await main.locator('.hero-orb p').count(), 0);
     // The original orb draws its gold hub only after the network opens. A blank canvas cannot pass.
@@ -639,7 +639,7 @@ await scenario('the field team stays reachable in the menu, on phones and via pr
       const tops = await s.page.$$eval('#site-nav li', (l) => l.filter((li) => li.offsetParent).map((li) => li.getBoundingClientRect().top));
       assert.equal(new Set(tops.map(Math.round)).size, 1, `${width}px: the menu fits on one line`);
     }
-    assert.equal((await s.page.textContent('h1')).replace(/\s+/g, ' ').trim(), 'Local partnerships.', 'the headline');
+    assert.equal((await s.page.textContent('h1')).replace(/\s+/g, ' ').trim(), 'Local referral partnership.', 'the headline');
     assert.doesNotMatch(await s.page.evaluate(() => document.body.innerText), /courtesy|Growth team|data-ptour/i);
     assert.equal(await s.page.locator('main img[src*="portal"]').count(), 0, 'no portal screens on this page');
     assert.ok(await s.page.$eval('.gt-art img', (i) => i.complete && i.naturalWidth > 0), 'the illustration loads');

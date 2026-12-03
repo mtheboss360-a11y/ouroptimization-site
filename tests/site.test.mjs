@@ -92,6 +92,7 @@ describe('every page: head', () => {
       assert.equal(d.url, ORIGIN + '/');
       assert.ok(existsSync(new URL(d.logo.replace(ORIGIN + '/', ''), ROOT)), 'the logo file exists');
       assert.equal(d.slogan, SLOGAN);
+      assert.equal(d.makesOffer[0].itemOffered.name, 'Local referral partnership');
       assert.deepEqual(d.makesOffer.map((offer) => offer.itemOffered.url), [ORIGIN + '/field-team', ORIGIN + '/social-media#owner-interview', ORIGIN + '/social-media#short-videos']);
       assert.ok(d.makesOffer.every((offer) => offer['@type'] === 'Offer' && offer.itemOffered['@type'] === 'Service'));
       assert.match(d.makesOffer[1].itemOffered.description, /relaxed YouTube interview.*owner/i);
