@@ -7,13 +7,8 @@
 (function () {
   'use strict';
 
-  /* The "What would you like to talk about?" radios, in the order the form shows them: the referral routes
-     first, then the add-ons, then "Not sure yet". Each value reads the same as its label. Since October 23,
-     2026 there were four; on October 24 "Patient dinner" came off (the dinner had its own page until November 24, 2026,
-     and since then /contact?about=patient-network prefills a plain call request). The older labels (the referral or
-     flyer network, Plus-One Dinner, VIP Night, the online search network) are no longer choices. The field keeps its original name, "dinner", so Netlify
-     keeps one column for it across old and new submissions. */
-  var DINNERS = ['Referral routes', 'Online search / review tags / website', 'Not sure yet'];
+  /* Keep the original Netlify field name and values so earlier inquiries stay usable. */
+  var DINNERS = ['Local PR team', 'Referral routes', 'Social media videos', 'Online search / review tags / website', 'Not sure yet'];
   var ORDER = ['name', 'clinic', 'phone', 'email', 'town', 'best_time', 'dinner', 'message'];
   var MAX = { name: 120, clinic: 150, phone: 30, email: 254, town: 120, best_time: 60, message: 2000 };
 
@@ -29,10 +24,12 @@
      November 20, 2026: the Field Team page and the eight industry pages under /industries/ get a key each, named
      after the last part of the URL (/industries/dental links to /contact?about=dental). Each industry message
      matches the aboutText in tools/industries/<slug>.json.
-     December 2, 2026: the $600 managed plan replaced the two old levels. 'managed' and 'software-only' are the new
+     December 2, 2026: the local visits service replaced the two old levels. 'managed' and 'software-only' are the new
      keys (the home page, How it works and the FAQ link to them). The old keys keep working: 'level-1' (your own team
      visits) now prefills the software-only message and 'level-2' (our team visits) the managed plan message. */
   var ABOUT = {
+    'pr-team': "I'd like to talk about local visits and social media for my business.",
+    'social-media': "I'd like to plan a video shoot for TikTok and YouTube Shorts.",
     'pricing': "I'd like to book a call.",
     'referral-network': "I'm asking about referral routes.",
     'flyer-network': "I'm asking about referral routes.",
@@ -46,8 +43,8 @@
     'google-ads': "I'm asking about Google Ads in my own account.",
     'field-team': "I'm asking about the field team.",
     'level-1': "I'm asking about software only, with my own team visiting.",
-    'level-2': "I'm interested in the $600 managed plan.",
-    'managed': "I'm interested in the $600 managed plan.",
+    'level-2': "I'm interested in the local visits service.",
+    'managed': "I'm interested in the local visits service.",
     'software-only': "I'm asking about software only, with my own team visiting.",
     'portals': "I'd like to see the portals.",
     'med-spas': "I'm asking about referral partners for my med spa.",
@@ -242,6 +239,19 @@
   window.addEventListener('pageshow', function () { sending = false; });
 
   /* ?about= prefill: only into an empty message box, then bring the form into view. */
+  var topicByKey = {
+    'pr-team': 'Local PR team',
+    'social-media': 'Social media videos',
+    'managed': 'Referral routes',
+    'level-2': 'Referral routes',
+    'field-team': 'Referral routes',
+    'referral-network': 'Referral routes',
+    'online-search-network': 'Online search / review tags / website',
+    'review-tags': 'Online search / review tags / website',
+    'website-design': 'Online search / review tags / website'
+  };
+  var topic = topicByKey[aboutFromSearch(window.location.search)];
+  if (topic && !els.dinner.value) els.dinner.value = topic;
   var message = els.message;
   var text = message ? prefillFor(window.location.search, message.value) : '';
   if (text) {

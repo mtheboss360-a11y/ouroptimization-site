@@ -8,30 +8,19 @@
   "healthcare": true,
   "title": "Referral Partners for Chiropractors and PTs | Local Impressions",
   "description": "For chiropractors and physical therapists in Naperville, Downers Grove and Lombard: we visit the gyms, studios and running stores near you and track every sign-up.",
-  "cardBlurb": "We visit the gyms, studios and running stores where active people go.",
-  "h1": "Your stand on 20 counters",
-  "h1Em": "near your practice.",
-  "intro": "We find businesses near your practice where active people spend their time. Our runner places your custom QR stand at 20 of them.",
-  "partnersIntro": "Active people spend their time at these places, and the staff know them well.",
+  "h1": "Get introduced to the businesses",
+  "h1Em": "where active people go.",
+  "intro": "Gyms, studios and running stores near you already see active people. We introduce you, then place your stand with permission.",
   "partners": [
-    { "name": "Gyms and fitness studios", "why": "Members train often and care about how their body moves." },
-    { "name": "Yoga and pilates studios", "why": "Regulars pay close attention to posture, balance and how they feel." },
-    { "name": "Running stores", "why": "Runners come in for new shoes and talk about their training with the staff." },
-    { "name": "Bike shops", "why": "Riders who spend long hours on the bike stop in for tune-ups and gear." },
-    { "name": "Martial arts and dance studios", "why": "Students of every age stay active, and their families know the staff." },
-    { "name": "Golf shops and indoor golf", "why": "Golfers come in all year to practice, play and shop." }
+    { "name": "Gyms and fitness studios", "why": "Members train often and care how they move." },
+    { "name": "Yoga and pilates studios", "why": "Regulars pay attention to posture and balance." },
+    { "name": "Running stores", "why": "Runners talk training with the staff." },
+    { "name": "Bike shops", "why": "Riders spend long hours in the saddle." },
+    { "name": "Martial arts and dance studios", "why": "Students of every age stay active." },
+    { "name": "Golf shops and indoor golf", "why": "Golfers practice and play all year." }
   ],
-  "treatsIntro": "Our runner brings coffee, donuts or breakfast for everyone on shift, from the front desk to the coaches.",
-  "treatExamples": [
-    "Breakfast for a gym's early morning crew",
-    "Coffee and donuts for a running store's weekend staff",
-    "Coffee for a bike shop's mechanics"
-  ],
-  "portalNote": "Each sign-up lands in your portal, and your front desk makes the call, not us.",
   "faq": [
-    { "q": "Do I need to come along on the visits?", "a": "No. Our runner makes every visit, and you see each host in your portal." },
-    { "q": "What about the rules for healthcare practices?", "a": "Partner programs for healthcare practices are reviewed for compliance with applicable state rules before launch. Nobody is paid per referral or per patient. If your lawyer wants to read the partner agreement, we'll send it." },
-    { "q": "Can we keep the relationships we already have?", "a": "Yes. We skip businesses you already work with unless you ask, and those relationships stay yours." }
+    { "q": "What about the rules for healthcare practices?", "a": "Partner programs for healthcare practices are reviewed for compliance with applicable state rules before launch. Nobody is paid per referral or per patient. If your lawyer wants to read the partner agreement, we'll send it." }
   ],
   "aboutKey": "chiropractic-physical-therapy",
   "aboutText": "I'm asking about referral partners for my chiropractic or physical therapy practice."

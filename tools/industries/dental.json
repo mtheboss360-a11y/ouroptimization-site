@@ -8,30 +8,19 @@
   "healthcare": true,
   "title": "Referral Partners for Dental Practices | Local Impressions",
   "description": "We visit the daycares, gyms and leasing offices near your dental practice in Elmhurst, Lombard and Downers Grove. You see every sign-up in your portal.",
-  "cardBlurb": "We visit the daycares, gyms and leasing offices that see local families.",
-  "h1": "Your stand on 20 counters",
-  "h1Em": "near your dental practice.",
-  "intro": "We find businesses near your practice that see the same families you do. Our runner places your custom QR stand at 20 of them.",
-  "partnersIntro": "Families and new neighbors pass through these places, and the staff know them.",
+  "h1": "Get introduced to the businesses",
+  "h1Em": "local families already visit.",
+  "intro": "Daycares, gyms and leasing offices near you already see local families. We introduce you, then place your stand with permission.",
   "partners": [
-    { "name": "Daycares and preschools", "why": "Parents of young kids want a dentist the whole family can see." },
-    { "name": "Gyms and fitness studios", "why": "Members keep a routine and care about how they look and feel." },
-    { "name": "Apartment leasing offices", "why": "New residents need a dentist close to their new home." },
-    { "name": "Kids' swim and dance schools", "why": "Parents wait in the lobby every week, and the staff know every family." },
-    { "name": "Hair salons and barbershops", "why": "Neighbors of every age come in every few weeks and chat with staff." },
-    { "name": "Bridal shops", "why": "Couples getting married are thinking about their smile in every photo." }
+    { "name": "Daycares and preschools", "why": "Parents want a dentist for the whole family." },
+    { "name": "Gyms and fitness studios", "why": "Members care about how they look and feel." },
+    { "name": "Apartment leasing offices", "why": "New residents need a dentist nearby." },
+    { "name": "Kids' swim and dance schools", "why": "Parents wait in the lobby every week." },
+    { "name": "Hair salons and barbershops", "why": "Neighbors of every age, every few weeks." },
+    { "name": "Bridal shops", "why": "Couples think about their smile in every photo." }
   ],
-  "treatsIntro": "Our runner brings coffee, donuts or breakfast for everyone on shift, from the front desk to the teachers.",
-  "treatExamples": [
-    "Coffee and donuts for a daycare's opening staff",
-    "Coffee for a swim school's after-school instructors",
-    "Bagels and coffee for a leasing office's morning team"
-  ],
-  "portalNote": "Each sign-up lands in your portal, and your front desk makes the call, not us.",
   "faq": [
-    { "q": "Will you visit other dental practices near me?", "a": "No. We only visit businesses that don't compete with you." },
-    { "q": "What about the rules for healthcare practices?", "a": "Partner programs for healthcare practices are reviewed for compliance with applicable state rules before launch. Nobody is paid per referral or per patient. If your lawyer wants to read the partner agreement, we'll send it." },
-    { "q": "Can we keep the relationships we already have?", "a": "Yes. We skip businesses you already work with unless you ask, and those relationships stay yours." }
+    { "q": "What about the rules for healthcare practices?", "a": "Partner programs for healthcare practices are reviewed for compliance with applicable state rules before launch. Nobody is paid per referral or per patient. If your lawyer wants to read the partner agreement, we'll send it." }
   ],
   "aboutKey": "dental",
   "aboutText": "I'm asking about referral partners for my dental practice."

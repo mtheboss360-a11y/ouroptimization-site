@@ -53,10 +53,10 @@ describe('/contact: the call form', () => {
 
     const radios = by('dinner');
     // October 23, 2026: the referral routes first, then the add-ons, then "Not sure yet" (the owner's brief).
-    assert.deepEqual(radios.map((t) => attr(t, 'value')), ['Referral routes', 'Online search / review tags / website', 'Not sure yet']);
-    assert.deepEqual([...form.matchAll(/<label><input type="radio" name="dinner" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)].map((m) => [m[1], m[2]]), [['Referral routes', 'The $600 managed plan'], ['Online search / review tags / website', 'Online search / review tags / website'], ['Not sure yet', 'Not sure yet']], 'the first choice reads as the managed plan; its value stays, so submissions and call.js are unchanged');
+    assert.deepEqual(radios.map((t) => attr(t, 'value')), ['Local PR team', 'Referral routes', 'Social media videos', 'Online search / review tags / website', 'Not sure yet']);
+    assert.deepEqual([...form.matchAll(/<label><input type="radio" name="dinner" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)].map((m) => [m[1], m[2]]), [['Local PR team', 'Local visits and social media'], ['Referral routes', 'Local visits'], ['Social media videos', 'TikTok and YouTube videos'], ['Online search / review tags / website', 'Google, review tags or a website'], ['Not sure yet', 'Not sure yet']], 'the form distinguishes the full team, local visits, video production and existing services');
     assert.ok(radios.every((t) => attr(t, 'type') === 'radio' && hasAttr(t, 'required')));
-    assert.deepEqual(radios.map((t) => attr(t, 'value')), call.DINNERS, 'call.js knows the same three choices');
+    assert.deepEqual(radios.map((t) => attr(t, 'value')), call.DINNERS, 'call.js knows the same choices');
     assert.match(form, /<legend>What would you like to talk about\?<\/legend>/);
 
     for (const t of controls) {
@@ -90,11 +90,11 @@ describe('/contact: the call form', () => {
     assert.match(form, /<button class="btn btn-primary" type="submit">Book my 15-minute call<\/button>/);
     assert.match(t, /Prefer to talk now\? Call or text 331-271-6851\./);
     assert.match(t, /We use these details to call you back about your request\./);
-    assert.match(t, /We show you your matched businesses/);
+    assert.match(t, /Where we could introduce your business/);
     assert.match(t, /We work with local businesses in Chicago's western suburbs\./);
     /* December 2, 2026: what the call covers, for the managed plan */
     assert.deepEqual([...byId(html, 'call').matchAll(/<ul class="dn-oncall">([\s\S]*?)<\/ul>/g)].flatMap((m) => [...m[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((x) => text(x[1]))),
-      ['We show you your matched businesses', 'What our runner does on each visit', 'The $600 plan and your month-end invoice', 'The one-page host agreement']);
+      ['Who you want to reach locally', 'Where we could introduce your business', 'What we could film on your first shoot']);
   });
 });
 
@@ -210,7 +210,7 @@ describe('call.js: email (optional)', () => {
 });
 
 describe('call.js: what to talk about (required radio, field name "dinner")', () => {
-  for (const v of ['Referral routes', 'Online search / review tags / website', 'Not sure yet']) {
+  for (const v of ['Local PR team', 'Referral routes', 'Social media videos', 'Online search / review tags / website', 'Not sure yet']) {
     test(`accepts ${v}`, () => assert.equal(errorFor('dinner', { dinner: v }), ''));
   }
   // Older labels are no longer choices: the ones before October 23, 2026 and before the October 22 rename.
@@ -234,6 +234,8 @@ describe('call.js: ?about= prefill', () => {
   // One key for each service page and the pricing page (named after its URL), plus the keys from before the pages were renamed
   // (October 22, 2026), which keep working and prefill the same message as the new key.
   const KEYS = {
+    'pr-team': "I'd like to talk about local visits and social media for my business.",
+    'social-media': "I'd like to plan a video shoot for TikTok and YouTube Shorts.",
     'pricing': "I'd like to book a call.",
     'referral-network': "I'm asking about referral routes.",
     'flyer-network': "I'm asking about referral routes.",
@@ -247,11 +249,11 @@ describe('call.js: ?about= prefill', () => {
     'google-ads': "I'm asking about Google Ads in my own account.",
     // November 20, 2026: the Field Team page and the eight industry pages (the industry keys and messages come from tools/industries/*.json)
     'field-team': "I'm asking about the field team.",
-    // December 2, 2026: the two old levels gave way to the $600 managed plan and software only. The old keys keep working:
+    // December 2, 2026: the two old levels gave way to the local visits service and software only. The old keys keep working:
     // level-1 (your own team visited) prefills software only, level-2 (our team visited) the managed plan.
     'level-1': "I'm asking about software only, with my own team visiting.",
-    'level-2': "I'm interested in the $600 managed plan.",
-    'managed': "I'm interested in the $600 managed plan.",
+    'level-2': "I'm interested in the local visits service.",
+    'managed': "I'm interested in the local visits service.",
     'software-only': "I'm asking about software only, with my own team visiting.",
     'portals': "I'd like to see the portals.",
     'auto-shops': "I'm asking about referral partners for my auto shop.",
@@ -280,7 +282,7 @@ describe('call.js: ?about= prefill', () => {
   });
   test('the two offers prefill in plain words (December 2, 2026): managed and software-only; the old level keys land on them', () => {
     for (const [key, message] of Object.entries(call.ABOUT)) assert.doesNotMatch(message, /\bLevel\s*[12]\b|your team visiting the businesses|trial|Neighbou?rhood|Community plan/i, key);
-    assert.equal(call.prefillFor('?about=managed', ''), "I'm interested in the $600 managed plan.");
+    assert.equal(call.prefillFor('?about=managed', ''), "I'm interested in the local visits service.");
     assert.equal(call.prefillFor('?about=software-only', ''), "I'm asking about software only, with my own team visiting.");
     assert.equal(call.prefillFor('?about=level-2', ''), call.prefillFor('?about=managed', ''), 'our team visited: the managed plan');
     assert.equal(call.prefillFor('?about=level-1', ''), call.prefillFor('?about=software-only', ''), 'your own team visited: software only');

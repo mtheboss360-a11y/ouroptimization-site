@@ -8,30 +8,19 @@
   "healthcare": false,
   "title": "Referral Partners for Gyms and Fitness Studios | Local Impressions",
   "description": "We visit the juice bars, running stores and shops near your gym or studio in Elmhurst, Hinsdale and Oak Brook. You see every sign-up in your portal.",
-  "cardBlurb": "We visit the juice bars, running stores and meal prep shops near you.",
-  "h1": "Your stand on 20 counters",
-  "h1Em": "near your gym or studio.",
-  "intro": "We find businesses near you that see people who want to get fit. Our runner places your custom QR stand at 20 of them.",
-  "partnersIntro": "People who want to get moving stop at these places, and the staff know them.",
+  "h1": "Get introduced to the businesses",
+  "h1Em": "people getting fit already visit.",
+  "intro": "Juice bars, athletic stores and meal prep shops near you already see people getting fit. We introduce you, then place your stand with permission.",
   "partners": [
-    { "name": "Smoothie and juice bars", "why": "Their regulars stop in before or after a workout." },
-    { "name": "Running and athletic stores", "why": "People buying workout gear are starting or keeping up a routine." },
-    { "name": "Meal prep shops", "why": "Their customers are already working on how they eat." },
-    { "name": "Hair salons and barbershops", "why": "Neighbors of every age come in every few weeks and chat with staff." },
-    { "name": "Apartment leasing offices", "why": "New residents want a place to work out close to home." },
-    { "name": "Bridal shops", "why": "Couples and wedding parties often want to get in shape before the big day." }
+    { "name": "Smoothie and juice bars", "why": "Regulars stop in before or after a workout." },
+    { "name": "Running and athletic stores", "why": "Gear buyers are starting or keeping a routine." },
+    { "name": "Meal prep shops", "why": "Customers are already working on how they eat." },
+    { "name": "Hair salons and barbershops", "why": "Neighbors of every age, every few weeks." },
+    { "name": "Apartment leasing offices", "why": "New residents want a gym close to home." },
+    { "name": "Bridal shops", "why": "Wedding parties want to get in shape." }
   ],
-  "treatsIntro": "Our runner brings coffee, donuts or breakfast for everyone on shift, from the counter to the back office.",
-  "treatExamples": [
-    "Coffee and bagels for a smoothie bar's opening crew",
-    "Breakfast for a leasing office's morning team",
-    "Coffee and donuts for a barbershop's Saturday crew"
-  ],
-  "portalNote": "Each sign-up lands in your portal. Your front desk calls to book a tour or a first class.",
   "faq": [
-    { "q": "What if a business on the list feels too close to mine?", "a": "Tell us and we take it off the list. We skip any business you name." },
-    { "q": "Can't I just walk into the juice bar next door myself?", "a": "You can. The hard part is finding the right businesses, going back every month and tracking every tap and scan." },
-    { "q": "Do I need to come along on the visits?", "a": "No. Our runner makes every visit, and you see each host in your portal." }
+    { "q": "What if a business on the list feels too close to mine?", "a": "Tell us and we take it off the list. We skip any business you name." }
   ],
   "aboutKey": "gyms-fitness-studios",
   "aboutText": "I'm asking about referral partners for my gym or fitness studio."

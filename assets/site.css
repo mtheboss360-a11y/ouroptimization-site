@@ -1316,7 +1316,7 @@ h1 em,h2 em,.hero-wave h1 em,.pg-hero h1 em,.ct-head h1 em,.svc-hero h1 em,.dn-s
   .tab span{display:block;max-width:100%;overflow-wrap:normal;text-wrap:balance}
   .tab[aria-current="page"],.tab-more[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent);font-weight:650}
   /* More lights up on a page that has no tab of its own: its menu link is not one of the four tabs */
-  :root:not(.menu-open):has(.site-nav a[aria-current="page"]:not([href="/"]):not([href="/field-team"]):not([href="/referral-network"])) .tab-more{background:var(--accent-soft);color:var(--accent);font-weight:650}
+  :root:not(.menu-open):has(.site-nav a[aria-current="page"]):not(:has(.tabbar a[aria-current="page"])) .tab-more{background:var(--accent-soft);color:var(--accent);font-weight:650}
   .tab:active{background:var(--accent-soft)}
   /* the full menu, as a sheet above the bar */
   .js .site-nav{position:fixed;z-index:59;top:auto;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(max(8px,env(safe-area-inset-bottom)) + 80px);max-height:calc(100dvh - 170px);padding:8px 10px;border:1px solid var(--line);border-radius:22px;background:#fff;box-shadow:0 1px 2px rgba(22,49,31,.06),0 24px 48px -18px rgba(22,49,31,.4)}
@@ -1945,3 +1945,92 @@ html:not(.js) .hiw-orb{display:none}
 @media (max-width:560px){.pr-fan{--fw:132px}}
 .pr-fan:not(:has(.pr-fan-3)) .pr-fan-1{left:calc(50% - var(--fw) * .85)}
 .pr-fan:not(:has(.pr-fan-3)) .pr-fan-2{left:calc(50% - var(--fw) * .15);transform:none}
+
+/* Local PR landing pages */
+.pr-home, .pr-social {
+  --pr-ink: #202520;
+  --pr-muted: #414a42;
+  --pr-paper: #faf9f5;
+  --pr-line: #cecec2;
+  --pr-gold: #7d6028;
+  color: var(--pr-ink);
+  background: var(--pr-paper);
+}
+.pr-home h1, .pr-home h2, .pr-home h3,
+.pr-social h1, .pr-social h2, .pr-social h3 {
+  color: var(--pr-ink);
+  font-family: var(--hero);
+  letter-spacing: -.045em;
+}
+.pr-lead { background: var(--pr-paper); }
+.pr-lead-grid {
+  display: grid;
+  align-items: center;
+  gap: clamp(26px, 5vw, 76px);
+  padding-block: clamp(30px, 5vw, 72px);
+}
+.pr-lead-copy h1 {
+  max-width: 10.8em;
+  font-size: clamp(3rem, 5.9vw, 5.5rem);
+  font-weight: 750;
+  line-height: 1.01;
+  text-wrap: balance;
+}
+.pr-lead-copy h1 em { color: var(--pr-gold); }
+.pr-lead-copy p, .pr-offer article p, .pr-work p, .pr-shoot-details p {
+  color: var(--pr-muted);
+  font-size: clamp(1rem, 1.22vw, 1.15rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.pr-lead-copy p { margin-top: 18px; max-width: 36ch; }
+.pr-lead-copy p + p { margin-top: 8px; }
+.pr-lead-copy .btn { margin-top: 24px; }
+.pr-hero-media { overflow: hidden; border-radius: 16px; background: #ded9cb; }
+.pr-shoot-photo, .pr-shoot-photo img { display: block; width: 100%; }
+.pr-shoot-photo img { aspect-ratio: 3 / 2; object-fit: cover; object-position: 58% center; }
+.pr-offer, .pr-work, .pr-shoot-details { padding-block: clamp(40px, 6.5vw, 84px); }
+.pr-offer, .pr-shoot-details { border-top: 1px solid var(--pr-line); background: #fff; }
+.pr-home h2, .pr-social h2 { font-size: clamp(1.9rem, 3.35vw, 3.1rem); line-height: 1.12; }
+.pr-service-pair, .pr-shoot-grid { display: grid; gap: 28px; }
+.pr-service-pair { margin-top: clamp(22px, 3.8vw, 42px); }
+.pr-service-pair article { border-top: 2px solid var(--pr-gold); padding-top: 18px; }
+.pr-service-pair h3, .pr-ideas h3 { font-size: clamp(1.4rem, 2.1vw, 1.9rem); line-height: 1.2; }
+.pr-service-pair article p { max-width: 43ch; margin-top: 10px; }
+.pr-link, .pr-phone-link { display: inline-block; font-weight: 650; text-underline-offset: .23em; }
+.pr-link { margin-top: 16px; color: var(--pr-gold); }
+.pr-link:hover, .pr-link:focus-visible { color: var(--pr-ink); }
+.pr-stands { margin: 16px 0 0; max-width: 480px; }
+.pr-stands ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; list-style: none; }
+.pr-stands picture, .pr-stands img { display: block; width: 100%; }
+.pr-stands img { aspect-ratio: 3 / 2; object-fit: cover; border-radius: 7px; }
+.pr-industries { border-block: 1px solid var(--pr-line); }
+.pr-industry-row { padding-block: 28px; }
+.pr-home .pr-industries h2 { font-size: 1.35rem; letter-spacing: -.025em; margin-bottom: 14px; }
+.pr-industries .ind-grid { display: flex; flex-wrap: wrap; list-style: none; gap: 6px 20px; }
+.pr-industries .ind-card { display: inline-flex; padding: 7px 0; min-height: 36px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.pr-industries .ind-card-name { font: 550 1rem/1.35 var(--sans); color: var(--pr-muted); text-decoration: underline; text-underline-offset: .2em; }
+.pr-work p, .pr-shoot-details p { margin-top: 12px; max-width: 43ch; }
+.pr-gallery { margin-top: 22px; border-top: 1px solid var(--pr-line); }
+.pr-gallery summary { padding: 14px 0; cursor: pointer; color: var(--pr-ink); font-weight: 620; }
+.pr-gallery .pgal { margin-top: 12px; }
+.pr-gallery .pgal figcaption, .pr-gallery .pgal figcaption strong { color: var(--pr-muted); }
+.pr-gallery .pgal-who { color: var(--pr-gold); background: none; border: 0; padding: 0; }
+.pr-gallery .pgal img { border-color: var(--pr-line); box-shadow: none; }
+.pr-gallery .pgal > li:last-child { grid-column: auto; }
+.pr-gallery .pgal .reveal, .pr-gallery .pgal.reveal { opacity: 1; transform: none; }
+.pr-ideas ul { margin: 14px 0 0; padding-left: 1.25em; color: var(--pr-muted); }
+.pr-ideas li { margin: 8px 0; }
+.pr-close { color: #faf9f5; background: #202a24; padding-block: clamp(45px, 6vw, 80px); }
+.pr-home .pr-close h2, .pr-social .pr-close h2 { color: #fff; }
+.pr-close p { margin-top: 14px; max-width: 47ch; color: #e2e5df; }
+.pr-close .actions { align-items: center; margin-top: 20px; }
+.pr-phone-link { color: #f0dfb6; padding: 9px 4px; }
+@media (min-width: 760px) {
+  .pr-lead-grid { grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); }
+  .pr-shoot-photo img { aspect-ratio: 1.3; }
+  .pr-service-pair, .pr-shoot-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(36px, 7vw, 108px); }
+  .pr-gallery .pgal { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+
+.field-video-link{margin:1.25rem 0 0}
