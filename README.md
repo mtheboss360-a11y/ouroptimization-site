@@ -1,6 +1,6 @@
 # ouroptimization.com
 
-**Local Impressions** is a local public relations team in Chicago's western suburbs. The homepage hero links to local partnerships, inspirational owner interviews and monthly promotional videos. Each leads to its own service details and call enquiry.
+**Local Impressions** is a local public relations team in Chicago's western suburbs. The homepage hero links to the local referral partnership, inspirational owner interviews and monthly promotional videos. Each leads to its own service details and call enquiry.
 
 - Our field team introduces clients to nearby noncompeting businesses in groups of 20. We return to willing hosts to install a tracked countertop stand. The goal is 20 active hosts, each visited monthly.
 - Our video team comes to the business to film a relaxed YouTube interview with its owner. For the monthly short-video package, we visit for one 2 to 3 hour shoot. We film 15 videos for the month in one day, edit them and post one every other day on TikTok and YouTube Shorts. The owner can ask for visits, videos or both.
@@ -54,7 +54,7 @@ The healthcare pages (med-spas, dental, chiropractic-physical-therapy) carry `<!
 
 **Site configuration > Forms > Enable form detection** must be on. Netlify reads the forms from the static HTML at deploy, so redeploy after changing a form's fields. Set an email notification per form under **Site configuration > Notifications > Form submission notifications**.
 
-- **`dinner-call`** on `/contact` posts to `/thanks` and uses honeypot `bot-field`. Keep its existing form and field names for submission history. The topic field (`dinner`) accepts local partnerships, the owner interview, short videos, a mix, add-ons or an undecided owner. A known `?about=` link selects the matching service and fills the message, while a direct visit keeps the choice open.
+- **`dinner-call`** on `/contact` posts to `/thanks` and uses honeypot `bot-field`. Keep its existing form and field names for submission history. The topic field (`dinner`) accepts the local referral partnership, the owner interview, short videos, a mix, add-ons or an undecided owner. A known `?about=` link selects the matching service and fills the message, while a direct visit keeps the choice open.
 - **`expo-vendor`** on `/expo-vendors`: unchanged, byte for byte (a test pins it). The family QR-code forms for the expo live outside this repo; do not move their routes or endpoints.
 
 ## Switches (`assets/site-config.js`)
@@ -63,7 +63,7 @@ The healthcare pages (med-spas, dental, chiropractic-physical-therapy) carry `<!
 
 ## Homepage orb and video-page photography
 
-The homepage uses the original neighborhood half-orb from `assets/home-orb.js`. The on-location camera photo on the homepage and video page illustrates the interview service. Its responsive WebP files and JPEG fallback are hosted on the site. Three countertop examples illustrate local partnerships. The owner network screenshot is visible by default, with the routes and runner screenshots available on request in the same section. Add client video examples only when supplied.
+The homepage uses the original neighborhood half-orb from `assets/home-orb.js`. The on-location camera photo on the homepage and video page illustrates the interview service. Its responsive WebP files and JPEG fallback are hosted on the site. Three countertop examples illustrate the local referral partnership. The owner network screenshot is visible by default, with the routes and runner screenshots available on request in the same section. Add client video examples only when supplied.
 
 ## Portal screenshots
 

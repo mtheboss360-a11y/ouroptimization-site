@@ -21,7 +21,7 @@ test('the homepage hero contains the PR headline, three service bullets and a bo
     href,
   ]);
   assert.deepEqual(rows, [
-    ['Local partnerships', 'In-person introductions', '/field-team'],
+    ['Local referral partnership', 'In-person introductions', '/field-team'],
     ['Inspirational owner interview', 'Your story on YouTube', '/social-media#owner-interview'],
     ['Monthly promotional videos', '15 short videos a month', '/social-media#short-videos'],
   ]);
@@ -48,7 +48,7 @@ test('the Services link opens an illustrated guide to field work and both video 
   assert.ok(destinations(byId(home, 'book')).includes('tel:+13312716851'));
 });
 
-test('the local partnerships page explains the visits, stands and monthly follow-up', () => {
+test('the local referral partnership page explains the visits, stands and monthly follow-up', () => {
   assert.match(text(byId(field, 'treats')), /20 nearby businesses.*coffee/i);
   assert.match(text(byId(field, 'stand')), /tap it or scan its QR code/i);
   assert.match(text(byId(field, 'monthly')), /goal is 20 businesses.*monthly/i);
