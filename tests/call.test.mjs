@@ -53,8 +53,8 @@ describe('/contact: the call form', () => {
 
     const radios = by('dinner');
     // October 23, 2026: the referral routes first, then the add-ons, then "Not sure yet" (the owner's brief).
-    assert.deepEqual(radios.map((t) => attr(t, 'value')), ['Local PR team', 'Referral routes', 'Social media videos', 'Online search / review tags / website', 'Not sure yet']);
-    assert.deepEqual([...form.matchAll(/<label><input type="radio" name="dinner" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)].map((m) => [m[1], m[2]]), [['Local PR team', 'Local visits and social media'], ['Referral routes', 'Local visits'], ['Social media videos', 'YouTube interview or short videos'], ['Online search / review tags / website', 'Google, review tags or a website'], ['Not sure yet', 'Not sure yet']], 'the form distinguishes the full team, local visits, video production and existing services');
+    assert.deepEqual(radios.map((t) => attr(t, 'value')), ['Referral routes', 'YouTube owner interview', 'Social media videos', 'Local PR team', 'Online search / review tags / website', 'Not sure yet']);
+    assert.deepEqual([...form.matchAll(/<label><input type="radio" name="dinner" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)].map((m) => [m[1], m[2]]), [['Referral routes', 'Local partnerships'], ['YouTube owner interview', 'YouTube owner interview'], ['Social media videos', 'Monthly short videos'], ['Local PR team', 'A mix of services'], ['Online search / review tags / website', 'Google Ads, review tags or website design'], ['Not sure yet', 'Not sure yet']], 'the form uses the service names visitors saw on the homepage');
     assert.ok(radios.every((t) => attr(t, 'type') === 'radio' && hasAttr(t, 'required')));
     assert.deepEqual(radios.map((t) => attr(t, 'value')), call.DINNERS, 'call.js knows the same choices');
     assert.match(form, /<legend>What would you like to talk about\?<\/legend>/);
@@ -210,7 +210,7 @@ describe('call.js: email (optional)', () => {
 });
 
 describe('call.js: what to talk about (required radio, field name "dinner")', () => {
-  for (const v of ['Local PR team', 'Referral routes', 'Social media videos', 'Online search / review tags / website', 'Not sure yet']) {
+  for (const v of ['Referral routes', 'YouTube owner interview', 'Social media videos', 'Local PR team', 'Online search / review tags / website', 'Not sure yet']) {
     test(`accepts ${v}`, () => assert.equal(errorFor('dinner', { dinner: v }), ''));
   }
   // Older labels are no longer choices: the ones before October 23, 2026 and before the October 22 rename.
@@ -234,7 +234,7 @@ describe('call.js: ?about= prefill', () => {
   // One key for each service page and the pricing page (named after its URL), plus the keys from before the pages were renamed
   // (October 22, 2026), which keep working and prefill the same message as the new key.
   const KEYS = {
-    'pr-team': "I'd like to talk about local visits and a YouTube interview for my business.",
+    'pr-team': "I'd like to discuss a mix of services for my business.",
     'owner-interview': "I'd like to plan a relaxed YouTube interview at my business.",
     'social-media': "I'd like to talk about the 15-video package for TikTok and YouTube Shorts.",
     'pricing': "I'd like to book a call.",

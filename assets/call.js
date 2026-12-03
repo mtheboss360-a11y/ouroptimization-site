@@ -8,7 +8,7 @@
   'use strict';
 
   /* Keep the original Netlify field name and values so earlier inquiries stay usable. */
-  var DINNERS = ['Local PR team', 'Referral routes', 'Social media videos', 'Online search / review tags / website', 'Not sure yet'];
+  var DINNERS = ['Referral routes', 'YouTube owner interview', 'Social media videos', 'Local PR team', 'Online search / review tags / website', 'Not sure yet'];
   var ORDER = ['name', 'clinic', 'phone', 'email', 'town', 'best_time', 'dinner', 'message'];
   var MAX = { name: 120, clinic: 150, phone: 30, email: 254, town: 120, best_time: 60, message: 2000 };
 
@@ -28,7 +28,7 @@
      keys (the home page, How it works and the FAQ link to them). The old keys keep working: 'level-1' (your own team
      visits) now prefills the software-only message and 'level-2' (our team visits) the managed plan message. */
   var ABOUT = {
-    'pr-team': "I'd like to talk about local visits and a YouTube interview for my business.",
+    'pr-team': "I'd like to discuss a mix of services for my business.",
     'owner-interview': "I'd like to plan a relaxed YouTube interview at my business.",
     'social-media': "I'd like to talk about the 15-video package for TikTok and YouTube Shorts.",
     'pricing': "I'd like to book a call.",
@@ -242,12 +242,21 @@
   /* ?about= prefill: only into an empty message box, then bring the form into view. */
   var topicByKey = {
     'pr-team': 'Local PR team',
-    'owner-interview': 'Social media videos',
+    'owner-interview': 'YouTube owner interview',
     'social-media': 'Social media videos',
     'managed': 'Referral routes',
     'level-2': 'Referral routes',
     'field-team': 'Referral routes',
     'referral-network': 'Referral routes',
+    'software-only': 'Referral routes',
+    'med-spas': 'Referral routes',
+    'dental': 'Referral routes',
+    'chiropractic-physical-therapy': 'Referral routes',
+    'gyms-fitness-studios': 'Referral routes',
+    'salons-barbershops': 'Referral routes',
+    'restaurants-cafes': 'Referral routes',
+    'home-services': 'Referral routes',
+    'auto-shops': 'Referral routes',
     'online-search-network': 'Online search / review tags / website',
     'review-tags': 'Online search / review tags / website',
     'website-design': 'Online search / review tags / website'
@@ -255,9 +264,14 @@
   var topic = topicByKey[aboutFromSearch(window.location.search)];
   if (topic && !els.dinner.value) els.dinner.value = topic;
   var message = els.message;
-  var text = message ? prefillFor(window.location.search, message.value) : '';
+  var text = message && (!topic || els.dinner.value === topic) ? prefillFor(window.location.search, message.value) : '';
   if (text) {
     message.value = text;
+    form.addEventListener('change', function (event) {
+      if (event.target.name === 'dinner' && event.target.value !== topic && message.value === text) {
+        message.value = '';
+      }
+    });
     var section = document.getElementById('call');
     if (section) {
       var go = function () { section.scrollIntoView({ block: 'start' }); };

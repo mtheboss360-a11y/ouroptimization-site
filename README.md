@@ -1,6 +1,6 @@
 # ouroptimization.com
 
-**Local Impressions** is a local public relations team in Chicago's western suburbs. The homepage connects two services and invites the owner to book a 15-minute call.
+**Local Impressions** is a local public relations team in Chicago's western suburbs. The homepage lists local partnerships, YouTube owner interviews and monthly short videos. Each leads to its own service details and call enquiry.
 
 - Our field team introduces clients to nearby noncompeting businesses in groups of 20. We return to willing hosts to install a tracked countertop stand. The goal is 20 active hosts, each visited monthly.
 - Our video team comes to the business to film a relaxed YouTube interview with its owner. For the monthly short-video package, we visit for one 2 to 3 hour shoot. We film 15 videos for the month in one day, edit them and post one every other day on TikTok and YouTube Shorts. The owner can ask for visits, videos or both.
@@ -19,24 +19,25 @@ Netlify site "ouroptimization", linked to this repo, branch `main`. No build com
 | URL | File | In the menu | Notes |
 | --- | --- | --- | --- |
 | `/` | `index.html` | Home | Public relations team, field visits, videos, industry links, portal screenshots and a call request. |
-| `/field-team` | `field-team.html` | Field Team | Introductions, placement with permission and monthly visits. |
-| `/social-media` | `social-media.html` | Social Media | The on-site YouTube owner interview and the monthly 15-video package for TikTok and YouTube Shorts. |
+| `/#services` | (home section) | Services | Three service options and partnership add-ons. |
+| `/field-team` | `field-team.html` | Services | Introductions, placement with permission and monthly visits. |
+| `/social-media` | `social-media.html` | Services | The on-site YouTube owner interview and the monthly 15-video package for TikTok and YouTube Shorts. |
 | `/#industries` | (home section) | Industries | Links to the eight industry pages. |
 | `/industries/<slug>` | `industries/<slug>.html` | no | Generated pages with host examples and industry-specific enquiries. |
-| `/referral-network` | `referral-network.html` | How it works | Host matching, visits, stands and the partner agreement. |
+| `/referral-network` | `referral-network.html` | Services | Host matching, visits, stands and the partner agreement. |
 | `/faq` | `faq.html` | FAQ | Local routes, videos, billing, hosts, data and healthcare questions. |
 | `/about` | `about.html` | About | Mustafa's story and the team. |
-| `/contact` | `contact.html` | Contact | A 15-minute call request for one service or both. |
+| `/contact` | `contact.html` | Book a call | A 15-minute call request for any service or a mix. |
 | `/online-search-network` | `online-search-network.html` | no | Add-on: Google Ads in your own account ("Your ads can be there when they do."). |
 | `/review-tags` | `review-tags.html` | no | Add-on: tap-to-review tags. Keep the URL (printed tags may point at it). |
 | `/website-design` | `website-design.html` | no | Add-on: a website. Keep the URL. |
-| `/portals` | `portals.html` | Portals | The three portals: owner, front desk and runner, and what each login sees. Sign-ups reach your portal, and us; in the portal only you and your front desk see names and numbers, and our team's logins see counts; partners never see who signed up (November 23, 2026). December 2, 2026: the owner portal shows taps, scans and form sign-ups for each host (bookings only when verified); the runner portal is for our runner on the managed plan, or your own staff on software only. The fictional front desk and form screens stay (`portal3-desk-inbox`, `portal3-phone-desk-status`, `portal3-phone-form`); the old owner and runner screens are gone, and the `managed-owner`, `managed-runner` and `managed-runner-fan` slots wait for the verified screenshots. On phones it sits under More. |
+| `/portals` | `portals.html` | Portal tour | The three portals: owner, front desk and runner, and what each login sees. Sign-ups reach your portal, and us; in the portal only you and your front desk see names and numbers, and our team's logins see counts; partners never see who signed up (November 23, 2026). December 2, 2026: the owner portal shows taps, scans and form sign-ups for each host (bookings only when verified); the runner portal is for our runner on the managed plan, or your own staff on software only. The fictional front desk and form screens stay (`portal3-desk-inbox`, `portal3-phone-desk-status`, `portal3-phone-form`); the old owner and runner screens are gone, and the `managed-owner`, `managed-runner` and `managed-runner-fan` slots wait for the verified screenshots. The tour is also a mobile shortcut. |
 | `/expo-vendors` | `expo-vendors.html` | no | Baby & Kids Health Expo table requests (noindex). Its header is the logo plus the Book a call button (November 23, 2026), with no menu and no portal button. Keep the URL and the form (byte for byte). |
 | `/privacy`, `/terms` | `privacy.html`, `terms.html` | footer | Terms last updated November 21, 2026. |
 | `/thanks` | `thanks.html` | no | The call form's confirmation (noindex). |
 | (any unknown URL) | `404.html` | no | Served with status 404. |
 
-The shared header links to Field Team and Social Media, the contact form and the separate client portal. The mobile shortcuts are Home, Field Team, Social Media and Industries, with the other links under More. The expo page keeps its compact header. Each page uses the same two service offers in its structured data.
+The shared Services link opens the homepage directory. Its three primary offers lead to their detail pages, with Google Ads, review tags and website design listed as partnership add-ons. Mobile shortcuts are Home, Services, Industries and Portal tour. Each page uses the same three primary offers in its structured data.
 
 ## Industry pages (`tools/`)
 
@@ -53,7 +54,7 @@ The healthcare pages (med-spas, dental, chiropractic-physical-therapy) carry `<!
 
 **Site configuration > Forms > Enable form detection** must be on. Netlify reads the forms from the static HTML at deploy, so redeploy after changing a form's fields. Set an email notification per form under **Site configuration > Notifications > Form submission notifications**.
 
-- **`dinner-call`** on `/contact` posts to `/thanks` and uses honeypot `bot-field`. Keep its existing form and field names for submission history. The topic field (`dinner`) accepts both services, visits, videos, other services and an undecided owner. A known `?about=` link selects the matching service and fills the message, while a direct visit keeps the choice open.
+- **`dinner-call`** on `/contact` posts to `/thanks` and uses honeypot `bot-field`. Keep its existing form and field names for submission history. The topic field (`dinner`) accepts local partnerships, the owner interview, short videos, a mix, add-ons or an undecided owner. A known `?about=` link selects the matching service and fills the message, while a direct visit keeps the choice open.
 - **`expo-vendor`** on `/expo-vendors`: unchanged, byte for byte (a test pins it). The family QR-code forms for the expo live outside this repo; do not move their routes or endpoints.
 
 ## Switches (`assets/site-config.js`)

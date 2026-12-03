@@ -114,7 +114,7 @@ await scenario('an empty submit is blocked: errors shown, fields marked, focus o
   assert.equal(await focusedId(page), 'call-name');
   const invalid = await invalidIds(page);
   for (const id of REQUIRED_IDS) assert.ok(invalid.includes(id), `${id} is aria-invalid`);
-  assert.ok(invalid.includes('dinner:Local PR team'), 'the dinner radios are aria-invalid');
+  assert.ok(invalid.includes('dinner:Referral routes'), 'the dinner radios are aria-invalid');
   assert.ok(!invalid.includes('call-email') && !invalid.includes('call-message'), 'optional fields are not flagged');
   const errs = await shownErrors(page);
   assert.deepEqual(errs.sort(), ['call-clinic-err', 'call-dinner-err', 'call-name-err', 'call-phone-err', 'call-time-err', 'call-town-err'].sort());
@@ -151,11 +151,11 @@ await scenario('only the topic missing: focus lands on the radio group', async (
   await page.click('#dinner-call button[type="submit"]');
   await page.waitForTimeout(150);
   assert.equal(posts.length, 0);
-  assert.equal(await focusedId(page), 'dinner:Local PR team', 'focus the first topic');
+  assert.equal(await focusedId(page), 'dinner:Referral routes', 'focus the first topic');
   assert.equal(await page.textContent('#call-dinner-err'), 'Choose what you would like to talk about, or Not sure yet.');
   await page.check('input[name="dinner"][value="Referral routes"]');
   assert.deepEqual(await invalidIds(page), [], 'choosing a topic clears the error');
-  assert.deepEqual(await page.$$eval('input[name="dinner"]', (r) => r.map((x) => x.value)), ['Local PR team', 'Referral routes', 'Social media videos', 'Online search / review tags / website', 'Not sure yet']);
+  assert.deepEqual(await page.$$eval('input[name="dinner"]', (r) => r.map((x) => x.value)), ['Referral routes', 'YouTube owner interview', 'Social media videos', 'Local PR team', 'Online search / review tags / website', 'Not sure yet']);
   await close();
 });
 
@@ -228,7 +228,7 @@ await scenario('an old /?about=flyer-drops link is redirected to /contact?about=
 
 await scenario('every service page key prefills on /contact, and the keys from before the rename still work', async () => {
   for (const [key, message] of [
-    ['pr-team', "I'd like to talk about local visits and a YouTube interview for my business."],
+    ['pr-team', "I'd like to discuss a mix of services for my business."],
     ['owner-interview', "I'd like to plan a relaxed YouTube interview at my business."],
     ['social-media', "I'd like to talk about the 15-video package for TikTok and YouTube Shorts."],
     ['referral-network', "I'm asking about referral routes."], ['flyer-network', "I'm asking about referral routes."],
@@ -273,7 +273,7 @@ await scenario('the private dinners page is retired (November 24, 2026): its pat
 
 await scenario('the renamed service pages: each old path, with and without .html, 301s straight to its new page', async () => {
   // October 23, 2026: the flyer network folded into the referral routes, so every flyer path lands on /referral-network ("How it works").
-  const RENAMED = [['/flyer-network', '/referral-network', 'How it works'], ['/flyer-drops', '/referral-network', 'How it works'], ['/google-ads', '/online-search-network', null]];
+  const RENAMED = [['/flyer-network', '/referral-network', 'Services'], ['/flyer-drops', '/referral-network', 'Services'], ['/google-ads', '/online-search-network', 'Services']];
   for (const [old, now, tab] of RENAMED) {
     for (const path of [old, `${old}.html`]) {
       const r = await fetch(`${BASE}${path}`, { redirect: 'manual' });
@@ -284,7 +284,7 @@ await scenario('the renamed service pages: each old path, with and without .html
     }
     const { page, jsErrors, missing, close } = await open({ path: `${old}#how` });
     assert.equal(new URL(page.url()).pathname, now);
-    assert.equal(await page.$$eval('#site-nav a[aria-current="page"]', (a) => (a[0] ? a[0].textContent.trim() : null)), tab);
+    assert.equal(await page.$$eval('#site-nav a[aria-current]', (a) => (a[0] ? a[0].textContent.trim() : null)), tab);
     assert.match(await page.title(), / \| Local Impressions$/);
     assert.deepEqual(jsErrors, []);
     assert.deepEqual(missing, [], 'every stylesheet, script, font and image loads');
@@ -460,12 +460,12 @@ await scenario('healthcare pages: the HIPAA line stays hidden until the owner co
 
 const LOCKED = existsSync(new URL('../tools/portal-shots.lock.json', import.meta.url));
 
-await scenario('the homepage presents both services and the real portal gallery on desktop and phone', async () => {
+await scenario('the homepage presents all three services and the real portal gallery on desktop and phone', async () => {
   for (const [width, motion] of [[320, 'reduce'], [390, 'no-preference'], [768, 'reduce'], [1440, 'no-preference']]) {
     const s = await open({ path: '/', width, height: 844, motion });
     const main = s.page.locator('main');
     assert.equal((await main.locator('h1').textContent()).trim(), 'Your local public relations team.');
-    assert.deepEqual(await main.locator('#how h3').allTextContents(), ['Local partnerships', 'Owner interviews and social media']);
+    assert.deepEqual(await main.locator('#services article h3').allTextContents(), ['Local partnerships', 'YouTube owner interview', 'Monthly short videos']);
     assert.doesNotMatch(await main.innerText(), /\$\s*\d/);
     assert.match(await main.locator('.hero-orb .lede').innerText(), /relaxed YouTube interview/);
     // The original orb draws its gold hub only after the network opens. A blank canvas cannot pass.
@@ -491,9 +491,12 @@ await scenario('the homepage presents both services and the real portal gallery 
       }
     }
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px`);
-    await main.locator('.pr-lead a').click();
-    assert.equal(new URL(s.page.url()).searchParams.get('about'), 'pr-team');
-    assert.equal(await s.page.locator('input[name="dinner"]:checked').inputValue(), 'Local PR team');
+    await main.getByRole('link', { name: 'Explore services' }).click();
+    assert.equal(new URL(s.page.url()).hash, '#services');
+    assert.equal(await s.page.locator('.tabbar [aria-current="location"]').getAttribute('href'), '/#services');
+    await main.locator('.pr-lead .btn-primary').click();
+    assert.equal(new URL(s.page.url()).pathname, '/contact');
+    assert.equal(await s.page.locator('input[name="dinner"]:checked').count(), 0);
     assert.deepEqual([...s.jsErrors, ...s.missing, ...s.outside], []);
     await s.close();
   }
@@ -502,8 +505,9 @@ await scenario('the homepage presents both services and the real portal gallery 
 await scenario('the video offer opens the correct booking form and carries its topic through submission', async () => {
   const s = await open({ width: 390 });
   await s.page.goto(BASE + '/');
-  await s.page.getByRole('link', { name: 'Explore interviews and videos' }).click();
+  await s.page.getByRole('link', { name: 'Explore the interview' }).click();
   assert.equal(new URL(s.page.url()).pathname, '/social-media');
+  assert.equal(new URL(s.page.url()).hash, '#owner-interview');
   const main = s.page.locator('main');
   const copy = await main.innerText();
   assert.match(copy, /relaxed YouTube interview/);
@@ -515,7 +519,7 @@ await scenario('the video offer opens the correct booking form and carries its t
   await main.locator('.pr-hero-media img').evaluate((img) => img.decode());
   assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await main.getByRole('link', { name: 'Plan your interview' }).first().click();
-  assert.equal(await s.page.locator('input[name="dinner"]:checked').inputValue(), 'Social media videos');
+  assert.equal(await s.page.locator('input[name="dinner"]:checked').inputValue(), 'YouTube owner interview');
   assert.equal(new URL(s.page.url()).searchParams.get('about'), 'owner-interview');
   assert.match(await s.page.inputValue('#call-message'), /YouTube interview/);
   for (const [id, value] of Object.entries(VALID).filter(([id]) => id !== '#call-message')) {
@@ -525,8 +529,24 @@ await scenario('the video offer opens the correct booking form and carries its t
   await Promise.all([s.page.waitForURL('**/thanks'), s.page.locator('#dinner-call button[type="submit"]').click()]);
   assert.equal(s.posts.length, 1);
   const booking = new URLSearchParams(s.posts[0].body);
-  assert.equal(booking.get('dinner'), 'Social media videos');
+  assert.equal(booking.get('dinner'), 'YouTube owner interview');
   assert.match(booking.get('message'), /YouTube interview/);
+  assert.deepEqual([...s.jsErrors, ...s.missing], []);
+  await s.close();
+});
+
+await scenario('the monthly package keeps its own booking topic', async () => {
+  const s = await open({ path: '/#services', width: 390 });
+  await s.page.getByRole('link', { name: 'See the 15-video package' }).click();
+  assert.equal(new URL(s.page.url()).hash, '#short-videos');
+  await s.page.getByRole('link', { name: 'Plan your 15-video shoot' }).click();
+  assert.equal(await s.page.locator('input[name="dinner"]:checked').inputValue(), 'Social media videos');
+  assert.match(await s.page.inputValue('#call-message'), /15-video package/);
+  await s.page.getByRole('radio', { name: 'YouTube owner interview' }).check();
+  assert.equal(await s.page.inputValue('#call-message'), '');
+  await s.page.fill('#call-message', 'I have an idea for a video.');
+  await s.page.getByRole('radio', { name: 'A mix of services' }).check();
+  assert.equal(await s.page.inputValue('#call-message'), 'I have an idea for a video.');
   assert.deepEqual([...s.jsErrors, ...s.missing], []);
   await s.close();
 });
@@ -572,14 +592,14 @@ await scenario('phones: the bottom tab bar, and More opens the whole menu above 
   const bar = await s.page.$eval('.tabbar', (b) => ({ pos: getComputedStyle(b).position, bottom: Math.round(window.innerHeight - b.getBoundingClientRect().bottom), tabs: [...b.querySelectorAll('.tab')].map((t) => t.textContent.trim()) }));
   assert.equal(bar.pos, 'fixed');
   assert.ok(bar.bottom >= 0 && bar.bottom <= 20, `sits at the bottom (${bar.bottom}px up)`);
-  assert.deepEqual(bar.tabs, ['Home', 'Field Team', 'Social Media', 'Industries', 'More']);
+  assert.deepEqual(bar.tabs, ['Home', 'Services', 'Industries', 'Portal tour', 'More']);
   assert.equal(await s.page.$eval('.menu-btn', (b) => getComputedStyle(b).display), 'none', 'the header Menu button gives way to the bar');
   await s.page.click('.tab-more');
   assert.equal(await s.page.$eval('.tab-more', (b) => b.getAttribute('aria-expanded')), 'true');
   const sheet = await s.page.$eval('#site-nav', (n) => ({ shown: getComputedStyle(n).display !== 'none', bottom: n.getBoundingClientRect().bottom, barTop: document.querySelector('.tabbar').getBoundingClientRect().top, items: [...n.querySelectorAll('a')].filter((a) => a.offsetParent).map((a) => a.textContent.trim()) }));
   assert.ok(sheet.shown, 'the menu shows');
   assert.ok(sheet.bottom <= sheet.barTop, 'above the bar, not under it');
-  assert.deepEqual(sheet.items, ['Home', 'Field Team', 'Social Media', 'Industries', 'How it works', 'Portals', 'FAQ', 'About', 'Contact']);
+  assert.deepEqual(sheet.items, ['Home', 'Services', 'Industries', 'Portal tour', 'FAQ', 'About']);
   assert.equal(await s.page.$eval('#site-nav a[aria-current="page"]', (a) => a.getAttribute('href')), '/faq');
   await s.page.keyboard.press('Escape');
   assert.equal(await s.page.evaluate(() => document.documentElement.classList.contains('menu-open')), false);
@@ -597,13 +617,13 @@ await scenario('the field team stays reachable in the menu, on phones and via pr
     if (width < 760) await s.page.click('.tab-more');
     else if (width < 1000) await s.page.click('.menu-btn');
     const items = await s.page.$$eval('#site-nav li:not(.nav-cta) a', (l) => l.map((a) => a.textContent.trim()));
-    assert.deepEqual(items.slice(0, 4), ['Home', 'Field Team', 'Social Media', 'Industries']);
-    assert.equal(await s.page.$eval('#site-nav a[aria-current="page"]', (a) => a.getAttribute('href')), '/field-team');
+    assert.deepEqual(items.slice(0, 4), ['Home', 'Services', 'Industries', 'Portal tour']);
+    assert.equal(await s.page.$eval('#site-nav a[aria-current="true"]', (a) => a.getAttribute('href')), '/#services');
     if (width >= 1000) {
       const tops = await s.page.$$eval('#site-nav li', (l) => l.filter((li) => li.offsetParent).map((li) => li.getBoundingClientRect().top));
       assert.equal(new Set(tops.map(Math.round)).size, 1, `${width}px: the menu fits on one line`);
     }
-    assert.equal((await s.page.textContent('h1')).replace(/\s+/g, ' ').trim(), 'Boots on the ground, every month.', 'the headline');
+    assert.equal((await s.page.textContent('h1')).replace(/\s+/g, ' ').trim(), 'Local partnerships.', 'the headline');
     assert.doesNotMatch(await s.page.evaluate(() => document.body.innerText), /courtesy|Growth team|data-ptour/i);
     assert.equal(await s.page.locator('main img[src*="portal"]').count(), 0, 'no portal screens on this page');
     assert.ok(await s.page.$eval('.gt-art img', (i) => i.complete && i.naturalWidth > 0), 'the illustration loads');

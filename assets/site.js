@@ -32,6 +32,23 @@
     return;
   }
 
+  if (document.querySelector('main.pr-home')) {
+    var updateHomeNav = function () {
+      var fragment = window.location.hash;
+      var section = fragment === '#how' ? '#services' : fragment;
+      var current = (section === '#services' || section === '#industries') ? '/' + section : '/';
+      document.querySelectorAll('.site-nav a, .tabbar a').forEach(function (link) {
+        if (link.getAttribute('href') === current) {
+          link.setAttribute('aria-current', current === '/' ? 'page' : 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    };
+    updateHomeNav();
+    window.addEventListener('hashchange', updateHomeNav);
+  }
+
   /* /review-tags#in-use (the stand photo section, removed October 22, 2026) now opens the NFC explainer, #nfc. */
   if (/^\/review-tags(?:\.html)?$/.test(window.location.pathname) && window.location.hash === '#in-use' && !document.getElementById('in-use')) {
     var nfc = document.getElementById('nfc');
