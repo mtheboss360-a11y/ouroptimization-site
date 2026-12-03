@@ -3,7 +3,7 @@
 **Local Impressions** is a local public relations team in Chicago's western suburbs. The homepage connects two services and invites the owner to book a 15-minute call.
 
 - Our field team introduces clients to nearby noncompeting businesses in groups of 20. We return to willing hosts to install a tracked countertop stand. The goal is 20 active hosts, each visited monthly.
-- Our video team visits the client's business for one 2 to 3 hour shoot. We film 15 videos for the month in one day, edit them and post one every other day on TikTok and YouTube Shorts. The owner can ask for visits, videos or both.
+- Our video team comes to the business to film a relaxed YouTube interview with its owner. For the monthly short-video package, we visit for one 2 to 3 hour shoot. We film 15 videos for the month in one day, edit them and post one every other day on TikTok and YouTube Shorts. The owner can ask for visits, videos or both.
 - The managed local-network agreement bills its $600 monthly fee, new stands and actual refreshment receipts at month-end. Public sales pages, search metadata and social previews omit pricing. Discuss each service on the call. The video package has no published price.
 
 November 24, 2026: the business was renamed **Local Impressions** (it was Our Local Network, and before that Our Wellness Network; both stay in the structured data as `alternateName`). The logo keeps the mark; "Local" stays in gold and "Impressions" is set in the same serif (Newsreader). The domain, the email address, the portal address and the legal name, OUR Optimization LLC, are unchanged.
@@ -20,7 +20,7 @@ Netlify site "ouroptimization", linked to this repo, branch `main`. No build com
 | --- | --- | --- | --- |
 | `/` | `index.html` | Home | Public relations team, field visits, videos, industry links, portal screenshots and a call request. |
 | `/field-team` | `field-team.html` | Field Team | Introductions, placement with permission and monthly visits. |
-| `/social-media` | `social-media.html` | Social Media | One on-site shoot, 15 videos and a TikTok and YouTube Shorts publishing schedule. |
+| `/social-media` | `social-media.html` | Social Media | The on-site YouTube owner interview and the monthly 15-video package for TikTok and YouTube Shorts. |
 | `/#industries` | (home section) | Industries | Links to the eight industry pages. |
 | `/industries/<slug>` | `industries/<slug>.html` | no | Generated pages with host examples and industry-specific enquiries. |
 | `/referral-network` | `referral-network.html` | How it works | Host matching, visits, stands and the partner agreement. |
@@ -60,9 +60,9 @@ The healthcare pages (med-spas, dental, chiropractic-physical-therapy) carry `<!
 
 - `hipaaConfirmed` (default `false`) and `hipaaText` (default empty): a HIPAA sentence on the healthcare industry pages and the FAQ. Leave both off until the owner has confirmed it is true for every healthcare client (business associate agreements, a documented risk assessment, safeguards for the sign-ups the portal holds). This file is public, so no unconfirmed claim goes in it.
 
-## Homepage photography
+## Homepage orb and video-page photography
 
-The on-location camera photo illustrates the video service. Its responsive WebP files and JPEG fallback are hosted on the site. The three countertop examples and the verified portal gallery are separate from the illustrative shoot. Add client video examples only when supplied.
+The homepage uses the original neighborhood half-orb from `assets/home-orb.js`. The on-location camera photo on the video page illustrates the interview service. Its responsive WebP files and JPEG fallback are hosted on the site. The three countertop examples and the verified portal gallery are separate from the illustrative shoot. Add client video examples only when supplied.
 
 ## Portal screenshots
 

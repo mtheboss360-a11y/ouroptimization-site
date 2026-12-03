@@ -28,8 +28,9 @@
      keys (the home page, How it works and the FAQ link to them). The old keys keep working: 'level-1' (your own team
      visits) now prefills the software-only message and 'level-2' (our team visits) the managed plan message. */
   var ABOUT = {
-    'pr-team': "I'd like to talk about local visits and social media for my business.",
-    'social-media': "I'd like to plan a video shoot for TikTok and YouTube Shorts.",
+    'pr-team': "I'd like to talk about local visits and a YouTube interview for my business.",
+    'owner-interview': "I'd like to plan a relaxed YouTube interview at my business.",
+    'social-media': "I'd like to talk about the 15-video package for TikTok and YouTube Shorts.",
     'pricing': "I'd like to book a call.",
     'referral-network': "I'm asking about referral routes.",
     'flyer-network': "I'm asking about referral routes.",
@@ -241,6 +242,7 @@
   /* ?about= prefill: only into an empty message box, then bring the form into view. */
   var topicByKey = {
     'pr-team': 'Local PR team',
+    'owner-interview': 'Social media videos',
     'social-media': 'Social media videos',
     'managed': 'Referral routes',
     'level-2': 'Referral routes',

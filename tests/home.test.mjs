@@ -13,7 +13,12 @@ test('the local PR headline and the main booking link lead the homepage', () => 
   assert.equal(destinations(mainOf(home))[0], '/contact?about=pr-team');
   assert.match(offer(home), /in person/i);
   assert.match(offer(home), /nearby businesses/i);
-  assert.match(offer(home), /TikTok.*YouTube Shorts/i);
+  const hero = /<section class="hero-orb pr-lead"[^>]*>([\s\S]*?)<\/section>/.exec(home)[1];
+  assert.match(text(hero), /relaxed YouTube interview.*customers can get to know you, the owner/i);
+  assert.doesNotMatch(text(hero), /TikTok|YouTube Shorts/i);
+  assert.match(hero, /<canvas id="orb" role="img" aria-label="[^"]+half orb[^"]+"/);
+  assert.match(home, /<script src="\/assets\/home-orb\.js" defer><\/script>/);
+  assert.doesNotMatch(hero, /on-location|<img/);
   assert.doesNotMatch(offer(home), /invoice|billed at|field stops|allowance|software only|\$\s?\d/i);
   assert.ok(offer(home).split(/\s+/).length < 270, 'keep the homepage short, including the optional screenshot captions');
 });
@@ -39,16 +44,17 @@ for (const [page, html] of [['home', home], ['social media', social]]) {
     assert.match(t, /one day/i);
     assert.match(t, /one every other day/i);
     assert.match(t, /TikTok.*YouTube Shorts/i);
-    const pic = tags(html, 'img').find((img) => /on-location/.test(attr(img, 'src') || ''));
-    assert.ok(pic && attr(pic, 'alt') && attr(pic, 'width') && attr(pic, 'height'));
     assert.doesNotMatch(t, /guarantee|\$\s?\d/i);
   });
 }
 
 test('the video package books the correct conversation and connects back to field work', () => {
-  assert.match(offer(social), /A month of videos\. One shoot\./);
+  assert.match(offer(social), /come to your business to film a relaxed YouTube interview/i);
+  const pic = tags(social, 'img').find((img) => /on-location/.test(attr(img, 'src') || ''));
+  assert.ok(pic && attr(pic, 'alt') && attr(pic, 'width') && attr(pic, 'height'));
   const hrefs = destinations(mainOf(social));
-  assert.equal(hrefs[0], '/contact?about=social-media');
+  assert.equal(hrefs[0], '/contact?about=owner-interview');
+  assert.ok(hrefs.includes('/contact?about=social-media'));
   assert.ok(hrefs.includes('/field-team'));
   assert.doesNotMatch(mainOf(social), /<iframe|<video|coming soon/i);
 });

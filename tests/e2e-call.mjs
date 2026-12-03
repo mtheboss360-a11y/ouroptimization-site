@@ -228,8 +228,9 @@ await scenario('an old /?about=flyer-drops link is redirected to /contact?about=
 
 await scenario('every service page key prefills on /contact, and the keys from before the rename still work', async () => {
   for (const [key, message] of [
-    ['pr-team', "I'd like to talk about local visits and social media for my business."],
-    ['social-media', "I'd like to plan a video shoot for TikTok and YouTube Shorts."],
+    ['pr-team', "I'd like to talk about local visits and a YouTube interview for my business."],
+    ['owner-interview', "I'd like to plan a relaxed YouTube interview at my business."],
+    ['social-media', "I'd like to talk about the 15-video package for TikTok and YouTube Shorts."],
     ['referral-network', "I'm asking about referral routes."], ['flyer-network', "I'm asking about referral routes."],
     ['patient-network', "I'd like to book a call."], ['online-search-network', "I'm asking about Google Ads in my own account."],
     ['pricing', "I'd like to book a call."], ['sample-contract', "I'm asking about the host agreement."],
@@ -464,9 +465,20 @@ await scenario('the homepage presents both services and the real portal gallery 
     const s = await open({ path: '/', width, height: 844, motion });
     const main = s.page.locator('main');
     assert.equal((await main.locator('h1').textContent()).trim(), 'Your local public relations team.');
-    assert.deepEqual(await main.locator('#how h3').allTextContents(), ['Local partnerships', 'Social media']);
+    assert.deepEqual(await main.locator('#how h3').allTextContents(), ['Local partnerships', 'Owner interviews and social media']);
     assert.doesNotMatch(await main.innerText(), /\$\s*\d/);
-    await main.locator('.pr-hero-media img').evaluate((img) => img.decode());
+    assert.match(await main.locator('.hero-orb .lede').innerText(), /relaxed YouTube interview/);
+    // The original orb draws its gold hub only after the network opens. A blank canvas cannot pass.
+    await s.page.waitForFunction(() => {
+      const canvas = document.getElementById('orb');
+      if (!canvas.width || !canvas.height) return false;
+      const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let gold = 0;
+      for (let i = 0; i < pixels.length; i += 16) {
+        if (pixels[i + 3] > 180 && pixels[i] > pixels[i + 1] && pixels[i + 1] > pixels[i + 2] + 30) gold++;
+      }
+      return gold > 30;
+    }, undefined, { timeout: 10000 });
     assert.equal(await main.locator('#industries .ind-card').count(), industries.length);
     const gallery = main.locator('details.pr-gallery');
     await gallery.locator('summary').click();
@@ -490,27 +502,31 @@ await scenario('the homepage presents both services and the real portal gallery 
 await scenario('the video offer opens the correct booking form and carries its topic through submission', async () => {
   const s = await open({ width: 390 });
   await s.page.goto(BASE + '/');
-  await s.page.getByRole('link', { name: 'See the video package' }).click();
+  await s.page.getByRole('link', { name: 'Explore interviews and videos' }).click();
   assert.equal(new URL(s.page.url()).pathname, '/social-media');
   const main = s.page.locator('main');
   const copy = await main.innerText();
-  assert.match(copy, /15 videos/);
+  assert.match(copy, /relaxed YouTube interview/);
+  assert.match(copy, /15 short videos/);
   assert.match(copy, /2 to 3 hours/);
   assert.match(copy, /every other day/i);
   assert.match(copy, /TikTok and YouTube Shorts/);
   assert.doesNotMatch(copy, /\$\s*\d/);
   await main.locator('.pr-hero-media img').evaluate((img) => img.decode());
   assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  await main.getByRole('link', { name: 'Plan a video shoot' }).first().click();
+  await main.getByRole('link', { name: 'Plan your interview' }).first().click();
   assert.equal(await s.page.locator('input[name="dinner"]:checked').inputValue(), 'Social media videos');
-  assert.match(await s.page.inputValue('#call-message'), /video shoot/);
+  assert.equal(new URL(s.page.url()).searchParams.get('about'), 'owner-interview');
+  assert.match(await s.page.inputValue('#call-message'), /YouTube interview/);
   for (const [id, value] of Object.entries(VALID).filter(([id]) => id !== '#call-message')) {
     await s.page.fill(id, value);
   }
   await s.page.selectOption('#call-time', 'Any time');
   await Promise.all([s.page.waitForURL('**/thanks'), s.page.locator('#dinner-call button[type="submit"]').click()]);
   assert.equal(s.posts.length, 1);
-  assert.equal(new URLSearchParams(s.posts[0].body).get('dinner'), 'Social media videos');
+  const booking = new URLSearchParams(s.posts[0].body);
+  assert.equal(booking.get('dinner'), 'Social media videos');
+  assert.match(booking.get('message'), /YouTube interview/);
   assert.deepEqual([...s.jsErrors, ...s.missing], []);
   await s.close();
 });
