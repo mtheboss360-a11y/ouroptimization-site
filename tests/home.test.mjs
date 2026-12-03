@@ -12,6 +12,7 @@ const destinations = (html) => links(html).map((link) => link.href);
 test('the homepage hero contains the PR headline, three service bullets and a booking button', () => {
   const hero = byId(home, 'home-hero');
   assert.ok(hero && mainOf(home).includes('class="hero-orb pr-lead"'));
+  assert.ok(text(hero).startsWith(SLOGAN), 'the headline is the first visible text');
   assert.equal(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(hero)[1]), SLOGAN);
   const list = /<ul class="hero-services"[^>]*>([\s\S]*?)<\/ul>/.exec(hero)[1];
   const rows = links(list).map(({tag, href}) => [
