@@ -54,7 +54,7 @@ describe('/contact: the call form', () => {
     const radios = by('dinner');
     // October 23, 2026: the referral routes first, then the add-ons, then "Not sure yet" (the owner's brief).
     assert.deepEqual(radios.map((t) => attr(t, 'value')), ['Local PR team', 'Referral routes', 'Social media videos', 'Online search / review tags / website', 'Not sure yet']);
-    assert.deepEqual([...form.matchAll(/<label><input type="radio" name="dinner" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)].map((m) => [m[1], m[2]]), [['Local PR team', 'Local visits and social media'], ['Referral routes', 'Local visits'], ['Social media videos', 'TikTok and YouTube videos'], ['Online search / review tags / website', 'Google, review tags or a website'], ['Not sure yet', 'Not sure yet']], 'the form distinguishes the full team, local visits, video production and existing services');
+    assert.deepEqual([...form.matchAll(/<label><input type="radio" name="dinner" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)].map((m) => [m[1], m[2]]), [['Local PR team', 'Local visits and social media'], ['Referral routes', 'Local visits'], ['Social media videos', 'YouTube interview or short videos'], ['Online search / review tags / website', 'Google, review tags or a website'], ['Not sure yet', 'Not sure yet']], 'the form distinguishes the full team, local visits, video production and existing services');
     assert.ok(radios.every((t) => attr(t, 'type') === 'radio' && hasAttr(t, 'required')));
     assert.deepEqual(radios.map((t) => attr(t, 'value')), call.DINNERS, 'call.js knows the same choices');
     assert.match(form, /<legend>What would you like to talk about\?<\/legend>/);
@@ -94,7 +94,7 @@ describe('/contact: the call form', () => {
     assert.match(t, /We work with local businesses in Chicago's western suburbs\./);
     /* December 2, 2026: what the call covers, for the managed plan */
     assert.deepEqual([...byId(html, 'call').matchAll(/<ul class="dn-oncall">([\s\S]*?)<\/ul>/g)].flatMap((m) => [...m[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((x) => text(x[1]))),
-      ['Who you want to reach locally', 'Where we could introduce your business', 'What we could film on your first shoot']);
+      ['Who you want to reach locally', 'Where we could introduce your business', 'What you want customers to know about you']);
   });
 });
 
@@ -234,8 +234,9 @@ describe('call.js: ?about= prefill', () => {
   // One key for each service page and the pricing page (named after its URL), plus the keys from before the pages were renamed
   // (October 22, 2026), which keep working and prefill the same message as the new key.
   const KEYS = {
-    'pr-team': "I'd like to talk about local visits and social media for my business.",
-    'social-media': "I'd like to plan a video shoot for TikTok and YouTube Shorts.",
+    'pr-team': "I'd like to talk about local visits and a YouTube interview for my business.",
+    'owner-interview': "I'd like to plan a relaxed YouTube interview at my business.",
+    'social-media': "I'd like to talk about the 15-video package for TikTok and YouTube Shorts.",
     'pricing': "I'd like to book a call.",
     'referral-network': "I'm asking about referral routes.",
     'flyer-network': "I'm asking about referral routes.",

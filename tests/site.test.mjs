@@ -94,7 +94,7 @@ describe('every page: head', () => {
       assert.equal(d.slogan, SLOGAN);
       assert.deepEqual(d.makesOffer.map((offer) => offer.itemOffered.url), [ORIGIN + '/referral-network', ORIGIN + '/social-media']);
       assert.ok(d.makesOffer.every((offer) => offer['@type'] === 'Offer' && offer.itemOffered['@type'] === 'Service'));
-      assert.match(d.makesOffer[1].itemOffered.description, /15 short videos.*every other day/);
+      assert.match(d.makesOffer[1].itemOffered.description, /relaxed YouTube interview with the owner.*15 short videos.*every other day/i);
       assert.doesNotMatch(JSON.stringify(d), /"price(?:Specification|Range|Currency)?":/i);
       assert.doesNotMatch(JSON.stringify(d), /\btrial\b|guarantee|refund|Neighbou?rhood plan|Community plan|Our team visits plan/i, 'nothing of the old offer');
     });
