@@ -40,7 +40,9 @@ test('the Services link opens an illustrated guide to field work and both video 
   const [partners, videos] = [...services.matchAll(/<article[^>]*>([\s\S]*?)<\/article>/g)].map((m) => m[1]);
   assert.match(text(partners), /coffee and introductions at 20 nearby businesses.*every month/);
   assert.deepEqual(destinations(partners), ['salon', 'bakery', 'medspa'].map((name) => '/assets/img/display-' + name + '.png').concat('/field-team'));
-  assert.match(videos, /on-location-1120/);
+  const photo = tags(videos, 'img')[0];
+  assert.equal(attr(photo, 'src'), '/assets/img/acme-dentistry-shoot-940.jpg');
+  assert.match(attr(photo, 'alt'), /ACME Dentistry/);
   assert.deepEqual(destinations(videos), ['/social-media#owner-interview', '/social-media#short-videos']);
   assert.match(text(videos), /relaxed YouTube conversation.*15 short videos.*every other day/);
   const addons = /<aside class="pr-addons"[\s\S]*?<\/aside>/.exec(services)[0];
@@ -67,8 +69,11 @@ test('the monthly promotional video page gives the filming and publishing cadenc
 
 test('the video package books the correct conversation and connects back to field work', () => {
   assert.match(text(byId(social, 'owner-interview')), /Inspirational owner interview.*come to your business to film a relaxed YouTube interview/i);
-  const pic = tags(social, 'img').find((img) => /on-location/.test(attr(img, 'src') || ''));
-  assert.ok(pic && attr(pic, 'alt') && attr(pic, 'width') && attr(pic, 'height'));
+  const pic = tags(mainOf(social), 'img')[0];
+  assert.equal(attr(pic, 'src'), '/assets/img/acme-dentistry-shoot-940.jpg');
+  assert.match(attr(pic, 'alt'), /ACME Dentistry/);
+  assert.equal(attr(pic, 'width'), '940');
+  assert.equal(attr(pic, 'height'), '752');
   const hrefs = destinations(mainOf(social));
   assert.deepEqual(hrefs.slice(0, 2), ['#owner-interview', '#short-videos']);
   assert.deepEqual(destinations(byId(social, 'owner-interview')), ['/contact?about=owner-interview']);
