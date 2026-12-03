@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { build, loadIndustries, renderPage, renderCards } from '../tools/build-industries.mjs';
 import { attr, tags, text, byId, mainOf, links, sentences, OLD_OFFER, OLD_SHOTS } from './html.mjs';
 
-test('every industry page and the home page cards are up to date with tools/industries/*.json', () => {
+test('every industry page and the directory entries are up to date with tools/industries/*.json', () => {
   const { stale } = build({ check: true });
   assert.deepEqual(stale, [], 'run: node tools/build-industries.mjs');
 });
@@ -35,12 +35,16 @@ test('the retired fields stay out of the data (old templates, card blurbs, treat
   }
 });
 
-test('the home page cards: each industry\'s name and its link, nothing else', () => {
+test('the directory labels each industry link and describes it with examples from that profile', () => {
   const list = loadIndustries();
-  const cards = renderCards(list);
-  assert.deepEqual(links(cards).map((l) => [l.text, l.href]), list.map((d) => [d.name, `/industries/${d.slug}`]));
-  assert.deepEqual(tags(cards, 'span').map((s) => attr(s, 'class')), list.map(() => 'ind-card-name'));
-  assert.doesNotMatch(cards, /ind-card-text|ind-card-go|<svg|badge/);
+  const entries = links(renderCards(list));
+  assert.equal(entries.length, list.length);
+  for (const [index, entry] of entries.entries()) {
+    const d = list[index];
+    assert.equal(entry.href, '/industries/' + d.slug);
+    assert.equal(text(byId(entry.tag, attr(entry.tag, 'aria-labelledby'))), d.name);
+    assert.equal(text(byId(entry.tag, attr(entry.tag, 'aria-describedby'))), d.partners.slice(0, 2).map((p) => p.name).join(' · '));
+  }
 });
 
 const sectionIds = (main) => [...main.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<section\b[^>]*\sid="([^"]+)"/g)].map((m) => m[1]);
@@ -69,7 +73,7 @@ for (const d of loadIndustries()) {
     });
 
     test('the hero: the breadcrumb, the h1 and intro from the data, and one call to book', () => {
-      assert.deepEqual(links(first(/<nav class="pg-crumbs"[\s\S]*?<\/nav>/, main)[0]).map((l) => l.href), ['/', '/#industries']);
+      assert.deepEqual(links(first(/<nav class="pg-crumbs"[\s\S]*?<\/nav>/, main)[0]).map((l) => l.href), ['/', '/industries']);
       assert.equal(text(first(/<h1 id="pg-h">([\s\S]*?)<\/h1>/, main)[1]), `${d.h1} ${d.h1Em}`);
       assert.ok(t.includes(d.intro), 'the intro');
       const hero = first(/<section class="pg-hero[\s\S]*?<\/section>/, main)[0];

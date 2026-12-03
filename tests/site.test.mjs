@@ -6,7 +6,7 @@
 // verified portal commit (the release gate at the end of this file).
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { read, PAGES, NAV, PORTAL, ORIGIN, FORBIDDEN, SLOGAN, OG_ALT, OLD_OFFER, OLD_SHOTS, FICTIONAL_SHOTS, SLOTS, slot, sentences, NEGATION, text, attr, tags, byId, mainOf, links, repoTextFiles, ROOT } from './html.mjs';
 
@@ -31,7 +31,7 @@ const fileForUrl = (url) => {
   const path = url.split('#')[0].split('?')[0];
   if (path === '/') return 'index.html';
   const clean = path.replace(/^\//, '');
-  for (const c of [clean, clean + '.html', clean.replace(/\/$/, '') + '/index.html']) if (c && existsSync(new URL(c, ROOT))) return c;
+  for (const c of [clean, clean + '.html', clean.replace(/\/$/, '') + '/index.html']) if (c && statSync(new URL(c, ROOT), { throwIfNoEntry: false })?.isFile()) return c;
   return null;
 };
 const LEGAL = new Set(['terms.html', 'privacy.html']);
@@ -93,7 +93,7 @@ describe('every page: head', () => {
       assert.ok(existsSync(new URL(d.logo.replace(ORIGIN + '/', ''), ROOT)), 'the logo file exists');
       assert.equal(d.slogan, SLOGAN);
       assert.equal(d.makesOffer[0].itemOffered.name, 'Local referral partnership');
-      assert.deepEqual(d.makesOffer.map((offer) => offer.itemOffered.url), [ORIGIN + '/field-team', ORIGIN + '/social-media#owner-interview', ORIGIN + '/social-media#short-videos']);
+      assert.deepEqual(d.makesOffer.map((offer) => offer.itemOffered.url), [ORIGIN + '/field-team', ORIGIN + '/owner-interview', ORIGIN + '/monthly-videos']);
       assert.ok(d.makesOffer.every((offer) => offer['@type'] === 'Offer' && offer.itemOffered['@type'] === 'Service'));
       assert.match(d.makesOffer[1].itemOffered.description, /relaxed YouTube interview.*owner/i);
       assert.match(d.makesOffer[2].itemOffered.description, /15 short videos.*every other day/i);
@@ -221,6 +221,13 @@ describe('links, images and redirects', () => {
       const f = fileForUrl(path);
       assert.ok(f, `${u}: the page exists`);
       assert.ok(new RegExp(`\\sid="${id}"`).test(read(f)), `${u}: #${id} is gone from ${f}`);
+    }
+  });
+  test('directory and service URLs each resolve directly to their own document', () => {
+    for (const path of ['/services', '/industries', '/owner-interview', '/monthly-videos']) {
+      assert.equal(fileForUrl(path), path.slice(1) + '.html');
+      assert.ok(!REDIRECTS.some((rule) => rule.from === path), path);
+      assert.ok(REDIRECTS.some((rule) => rule.from === path + '.html' && rule.to === path && rule.status === 301));
     }
   });
   test('every redirect that ends in an #anchor lands on a section that exists', () => {

@@ -32,12 +32,6 @@
   status = 301
   force = true
 
-[[redirects]]
-  from = "/industries"
-  to = "/#industries"
-  status = 301
-  force = true
-
 # --- URL standardization ---
 # Extensionless URLs are canonical; the .html URL of every kept page 301s to its clean URL.
 [[redirects]]
@@ -105,6 +99,30 @@
 [[redirects]]
   from = "/sample-contract.html"
   to = "/contact"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services.html"
+  to = "/services"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries.html"
+  to = "/industries"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/owner-interview.html"
+  to = "/owner-interview"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/monthly-videos.html"
+  to = "/monthly-videos"
   status = 301
   force = true
 
@@ -313,19 +331,6 @@
   status = 301
   force = true
 
-# /services
-[[redirects]]
-  from = "/services"
-  to = "/"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/services.html"
-  to = "/"
-  status = 301
-  force = true
-
 # /community-marketing
 [[redirects]]
   from = "/community-marketing"
@@ -362,13 +367,6 @@
 [[redirects]]
   from = "/digital-marketing.html"
   to = "/online-search-network"
-  status = 301
-  force = true
-
-# /industries
-[[redirects]]
-  from = "/industries.html"
-  to = "/#industries"
   status = 301
   force = true
 
@@ -529,16 +527,16 @@
   force = true
 
 # Older retired URLs, pointed straight at their final target.
-# "Who it's for" became the home page's Industries section in the 2026 repositioning.
+# Older industry directory links.
 [[redirects]]
   from = "/who-its-for"
-  to = "/#industries"
+  to = "/industries"
   status = 301
   force = true
 
 [[redirects]]
   from = "/who-its-for.html"
-  to = "/#industries"
+  to = "/industries"
   status = 301
   force = true
 
