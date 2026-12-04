@@ -1,6 +1,6 @@
 # ouroptimization.com
 
-**Local Impressions** is a local public relations team in Chicago's western suburbs. The homepage hero links to the local referral partnership, inspirational owner interviews and monthly promotional videos. Each leads to its own service details and call enquiry.
+**Local Impressions** is a local public relations team in Chicago's western suburbs. The homepage hero links to local referral partnerships, Meet the Owner interviews and monthly social media videos. Each leads to its own service details and call enquiry.
 
 - Our field team introduces clients to nearby noncompeting businesses in groups of 20. We return to willing hosts to install a tracked countertop stand. The goal is 20 active hosts, each visited monthly.
 - Our video team comes to the business to film a relaxed YouTube interview with its owner. For the monthly short-video package, we visit for one 2 to 3 hour shoot. We film 15 videos for the month in one day, edit them and post one every other day on TikTok and YouTube Shorts. The owner can ask for visits, videos or both.
@@ -65,7 +65,7 @@ The healthcare pages (med-spas, dental, chiropractic-physical-therapy) carry `<!
 
 ## Homepage orb and video-page photography
 
-The homepage uses the original neighborhood half-orb from `assets/home-orb.js`. The homepage and video page feature a behind-the-scenes photo from the ACME Dentistry shoot. Its responsive WebP files and JPEG fallback are hosted on the site. Three countertop examples illustrate the local referral partnership. The owner network screenshot is visible by default, with the routes and runner screenshots available on request in the same section. Add client video examples only when supplied.
+The homepage half orb connects three photo thumbnails to the “Your business” hub. Each thumbnail opens a larger photo, and its caption links to the service page. The interview room illustrates Meet the Owner. The on-site dental shoot illustrates social media videos. The countertop gallery and ACME Dentistry reception shoot also appear below the hero. The owner network screenshot is visible by default, with the routes and runner screenshots available on request in the same section. Add client video examples only when supplied.
 
 ## Portal screenshots
 

@@ -12,25 +12,31 @@ const monthly = read('monthly-videos.html');
 const offer = (html) => text(mainOf(html));
 const destinations = (html) => links(html).map((link) => link.href);
 
-test('the homepage hero contains the PR headline, three service bullets and a booking button', () => {
+test('the homepage connects three visible service photos to one hub, with full-size and detail links', () => {
   const hero = byId(home, 'home-hero');
-  assert.ok(hero && mainOf(home).includes('class="hero-orb pr-lead"'));
-  assert.ok(text(hero).startsWith(SLOGAN), 'the headline is the first visible text');
-  assert.equal(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(hero)[1]), SLOGAN);
-  const list = /<ul class="hero-services"[^>]*>([\s\S]*?)<\/ul>/.exec(hero)[1];
-  const rows = links(list).map(({tag, href}) => [
-    text(byId(tag, attr(tag, 'aria-labelledby'))),
-    text(byId(tag, attr(tag, 'aria-describedby'))),
-    href,
+  assert.equal(text(byId(hero, 'hero-h')), SLOGAN);
+  assert.match(text(hero), /Local referral partnerships created, tracked and maintained for you\./);
+  assert.match(hero, /<span class="orb-hub-label">Your business<\/span>/);
+  assert.match(hero, /<canvas id="orb" aria-hidden="true">/);
+  const lines = tags(hero, 'line').map(tag => ['x1','y1','x2','y2'].map(name => attr(tag, name)));
+  assert.deepEqual(lines, [
+    ['50%', '80%', '16%', '66%'], ['50%', '80%', '50%', '48%'], ['50%', '80%', '84%', '66%']
   ]);
-  assert.deepEqual(rows, [
-    ['Local referral partnership', 'In-person introductions', '/field-team'],
-    ['Inspirational owner interview', 'Your story on YouTube', '/owner-interview'],
-    ['Monthly promotional videos', '15 short videos a month', '/monthly-videos'],
+  const nodes = [...hero.matchAll(/<li class="orb-node [^"]+">([\s\S]*?)<\/li>/g)].map(match => {
+    const [image, service] = links(match[1]);
+    const thumbnail = tags(image.tag, 'img')[0];
+    assert.match(attr(image.tag, 'aria-label'), /^Enlarge /);
+    assert.ok(attr(thumbnail, 'alt'));
+    assert.equal(attr(thumbnail, 'loading'), null, 'visible on entry');
+    return [attr(thumbnail, 'src'), image.href, service.text, service.href];
+  });
+  assert.deepEqual(nodes, [
+    ['/assets/img/referral-stands-thumb.jpg', '/assets/img/referral-stands-1208.jpg', 'Local referral partnerships', '/field-team'],
+    ['/assets/img/owner-interview-room-thumb.jpg', '/assets/img/owner-interview-room-960.jpg', 'Meet the Owner interview', '/owner-interview'],
+    ['/assets/img/social-media-shoot-thumb.jpg', '/assets/img/social-media-shoot-941.jpg', 'Monthly social media videos', '/monthly-videos']
   ]);
-  assert.deepEqual(links(hero).slice(3).map(({text, href}) => [text, href]), [['Book a 15-minute call', '/contact']]);
-  assert.doesNotMatch(hero, /<p\b|<article\b|<img\b/);
-  assert.match(hero, /<canvas id="orb" role="img" aria-label="[^"]+half orb[^"]+"/);
+  assert.ok(links(hero).some(link => link.text === 'Book a 15-minute call' && link.href === '/contact'));
+  assert.match(home, /<dialog class="orb-preview" aria-labelledby="orb-preview-title">/);
   assert.match(home, /<script src="\/assets\/home-orb\.js" defer><\/script>/);
   assert.doesNotMatch(offer(home), /invoice|billed at|field stops|allowance|software only|\$\s?\d/i);
 });
@@ -58,7 +64,7 @@ test('the local referral partnership page explains the visits, stands and monthl
 
 test('the monthly promotional video page gives the filming and publishing cadence', () => {
   const clipDetails = offer(monthly);
-  assert.match(clipDetails, /Monthly promotional videos/);
+  assert.match(clipDetails, /Monthly social media videos/);
   assert.match(clipDetails, /2 to 3 hours/i);
   assert.match(clipDetails, /15 short videos/i);
   assert.match(clipDetails, /one day/i);
@@ -68,18 +74,20 @@ test('the monthly promotional video page gives the filming and publishing cadenc
 });
 
 test('the interview and monthly package have distinct booking topics and share a video directory', () => {
-  assert.match(offer(interview), /Inspirational owner interview.*come to your business to film a relaxed YouTube interview/i);
+  assert.match(offer(interview), /Meet the Owner interview.*come to your business to film a relaxed YouTube interview/i);
   assert.ok(destinations(mainOf(interview)).includes('/contact?about=owner-interview'));
   assert.ok(destinations(mainOf(monthly)).includes('/contact?about=monthly-videos'));
   assert.ok(destinations(mainOf(social)).includes('/owner-interview'));
   assert.ok(destinations(mainOf(social)).includes('/monthly-videos'));
   assert.ok(destinations(mainOf(social)).includes('/field-team'));
-  for (const source of [home, directory, social, interview]) {
-    const pic = tags(mainOf(source), 'img').find((tag) => attr(tag, 'src') === '/assets/img/acme-dentistry-shoot-940.jpg');
-    assert.ok(pic);
-    assert.match(attr(pic, 'alt'), /ACME Dentistry/);
-    assert.equal(attr(pic, 'width'), '940');
-    assert.equal(attr(pic, 'height'), '752');
+  for (const [page, filename] of [
+    [home, 'acme-dentistry-shoot-940.jpg'], [directory, 'acme-dentistry-shoot-940.jpg'],
+    [interview, 'owner-interview-room-960.jpg'], [social, 'social-media-shoot-941.jpg'],
+    [monthly, 'social-media-shoot-941.jpg']
+  ]) {
+    const pic = tags(mainOf(page), 'img').find(tag => attr(tag, 'src') === '/assets/img/' + filename);
+    assert.ok(pic, filename);
+    assert.ok(attr(pic, 'alt'));
   }
 });
 
