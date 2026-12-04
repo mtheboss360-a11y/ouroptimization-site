@@ -42,7 +42,7 @@
     'patient-dinners': "I'd like to book a call.",
     'flyer-drops': "I'm asking about referral routes.",
     'google-ads': "I'm asking about Google Ads in my own account.",
-    'field-team': "I'm interested in the local referral partnership.",
+    'field-team': "I'm interested in local referral partnerships.",
     'level-1': "I'm asking about software only, with my own team visiting.",
     'level-2': "I'm interested in the local visits service.",
     'managed': "I'm interested in the local visits service.",

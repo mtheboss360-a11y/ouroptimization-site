@@ -465,20 +465,34 @@ await scenario('the homepage presents all three services and the real portal gal
     const s = await open({ path: '/', width, height: 844, motion });
     const main = s.page.locator('main');
     assert.equal((await main.locator('h1').textContent()).trim(), 'Your local public relations team.');
-    assert.deepEqual(await main.locator('.hero-services a span').allTextContents(), ['Local referral partnership', 'Inspirational owner interview', 'Monthly promotional videos']);
+    const services = main.locator('.orb-service-link');
+    const names = ['Local referral partnerships', 'Meet the Owner interview', 'Monthly social media videos'];
+    assert.deepEqual(await services.allTextContents(), names);
     assert.doesNotMatch(await main.innerText(), /\$\s*\d/);
-    assert.equal(await main.locator('.hero-orb p').count(), 0);
-    // The original orb draws its gold hub only after the network opens. A blank canvas cannot pass.
-    await s.page.waitForFunction(() => {
-      const canvas = document.getElementById('orb');
-      if (!canvas.width || !canvas.height) return false;
-      const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-      let gold = 0;
-      for (let i = 0; i < pixels.length; i += 16) {
-        if (pixels[i + 3] > 180 && pixels[i] > pixels[i + 1] && pixels[i + 1] > pixels[i + 2] + 30) gold++;
-      }
-      return gold > 30;
-    }, undefined, { timeout: 10000 });
+    const region = await main.locator('.service-orb').boundingBox();
+    const hub = await main.locator('.orb-hub-dot').boundingBox();
+    const hubCenter = { x: hub.x + hub.width / 2, y: hub.y + hub.height / 2 };
+    assert.ok(Math.abs(hubCenter.x - (region.x + region.width * .5)) < 1);
+    assert.ok(Math.abs(hubCenter.y - (region.y + region.height * .8)) < 1);
+    const thumbnails = main.locator('.orb-thumb');
+    const dialog = main.getByRole('dialog');
+    for (let i = 0; i < names.length; i++) {
+      const thumb = thumbnails.nth(i);
+      await thumb.locator('img').evaluate(img => img.decode());
+      const tile = await thumb.boundingBox();
+      assert.ok(tile.x >= region.x && tile.x + tile.width <= region.x + region.width);
+      assert.ok(tile.y >= region.y - 1, 'the photo fits inside the orb');
+      await thumb.click();
+      assert.equal(await dialog.getByRole('heading').innerText(), names[i]);
+      assert.equal(await dialog.getByRole('link').getAttribute('href'), await services.nth(i).evaluate(link => link.href));
+      assert.equal(await dialog.locator('img').evaluate(async img => { await img.decode(); return img.naturalWidth > 600; }), true);
+      const large = await dialog.locator('img').boundingBox();
+      assert.ok(large.height > tile.height * 2);
+      if (i === 1) await s.page.keyboard.press('Escape');
+      else await dialog.getByRole('button', { name: 'Close' }).click();
+      assert.equal(await dialog.isVisible(), false);
+      assert.equal(await thumb.evaluate(link => link === document.activeElement), true);
+    }
     assert.equal(await main.getByRole('link', { name: 'Find your industry' }).getAttribute('href'), '/industries');
     const gallery = main.locator('#dashboard');
     const networkShot = gallery.getByRole('link', { name: 'Open full-size owner Network screen' });
@@ -546,7 +560,7 @@ await scenario('old service and video bookmarks open the right page with their q
 await scenario('the video offer opens the correct booking form and carries its topic through submission', async () => {
   const s = await open({ width: 390 });
   await s.page.goto(BASE + '/');
-  await s.page.getByRole('link', { name: 'Inspirational owner interview', exact: true }).click();
+  await s.page.getByRole('link', { name: 'Meet the Owner interview', exact: true }).click();
   assert.equal(new URL(s.page.url()).pathname, '/owner-interview');
   assert.equal(new URL(s.page.url()).hash, '');
   const main = s.page.locator('main');
@@ -575,7 +589,7 @@ await scenario('the video offer opens the correct booking form and carries its t
 await scenario('the monthly package keeps its own booking topic', async () => {
   const s = await open({ path: '/#services', width: 390 });
   await s.page.waitForURL('**/services');
-  await s.page.locator('main').getByRole('link', { name: 'Monthly promotional videos', exact: true }).click();
+  await s.page.locator('main').getByRole('link', { name: 'Monthly social media videos', exact: true }).click();
   assert.equal(new URL(s.page.url()).pathname, '/monthly-videos');
   const copy = await s.page.locator('main').innerText();
   assert.match(copy, /15 short videos/);
@@ -585,7 +599,7 @@ await scenario('the monthly package keeps its own booking topic', async () => {
   await s.page.getByRole('link', { name: 'Plan your 15-video shoot' }).click();
   assert.equal(await s.page.locator('input[name="dinner"]:checked').inputValue(), 'Social media videos');
   assert.match(await s.page.inputValue('#call-message'), /15-video package/);
-  await s.page.getByRole('radio', { name: 'Inspirational owner interview' }).check();
+  await s.page.getByRole('radio', { name: 'Meet the Owner interview' }).check();
   assert.equal(await s.page.inputValue('#call-message'), '');
   await s.page.fill('#call-message', 'I have an idea for a video.');
   await s.page.getByRole('radio', { name: 'A mix of services' }).check();
@@ -667,7 +681,7 @@ await scenario('the field team stays reachable in the menu, on phones and via pr
       const tops = await s.page.$$eval('#site-nav li', (l) => l.filter((li) => li.offsetParent).map((li) => li.getBoundingClientRect().top));
       assert.equal(new Set(tops.map(Math.round)).size, 1, `${width}px: the menu fits on one line`);
     }
-    assert.equal((await s.page.textContent('h1')).replace(/\s+/g, ' ').trim(), 'Local referral partnership.', 'the headline');
+    assert.equal((await s.page.textContent('h1')).replace(/\s+/g, ' ').trim(), 'Local referral partnerships.', 'the headline');
     assert.doesNotMatch(await s.page.evaluate(() => document.body.innerText), /courtesy|Growth team|data-ptour/i);
     assert.equal(await s.page.locator('main img[src*="portal"]').count(), 0, 'no portal screens on this page');
     assert.ok(await s.page.$eval('.gt-art img', (i) => i.complete && i.naturalWidth > 0), 'the illustration loads');

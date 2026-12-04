@@ -54,7 +54,7 @@ describe('/contact: the call form', () => {
     const radios = by('dinner');
     // October 23, 2026: the referral routes first, then the add-ons, then "Not sure yet" (the owner's brief).
     assert.deepEqual(radios.map((t) => attr(t, 'value')), ['Referral routes', 'YouTube owner interview', 'Social media videos', 'Local PR team', 'Online search / review tags / website', 'Not sure yet']);
-    assert.deepEqual([...form.matchAll(/<label><input type="radio" name="dinner" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)].map((m) => [m[1], m[2]]), [['Referral routes', 'Local referral partnership'], ['YouTube owner interview', 'Inspirational owner interview'], ['Social media videos', 'Monthly promotional videos'], ['Local PR team', 'A mix of services'], ['Online search / review tags / website', 'Google Ads, review tags or website design'], ['Not sure yet', 'Not sure yet']], 'the form uses the service names visitors saw on the homepage');
+    assert.deepEqual([...form.matchAll(/<label><input type="radio" name="dinner" value="([^"]+)"[^>]*>([^<]+)<\/label>/g)].map((m) => [m[1], m[2]]), [['Referral routes', 'Local referral partnerships'], ['YouTube owner interview', 'Meet the Owner interview'], ['Social media videos', 'Monthly social media videos'], ['Local PR team', 'A mix of services'], ['Online search / review tags / website', 'Google Ads, review tags or website design'], ['Not sure yet', 'Not sure yet']], 'the form uses the service names visitors saw on the homepage');
     assert.ok(radios.every((t) => attr(t, 'type') === 'radio' && hasAttr(t, 'required')));
     assert.deepEqual(radios.map((t) => attr(t, 'value')), call.DINNERS, 'call.js knows the same choices');
     assert.match(form, /<legend>What would you like to talk about\?<\/legend>/);
@@ -250,7 +250,7 @@ describe('call.js: ?about= prefill', () => {
     'flyer-drops': "I'm asking about referral routes.",
     'google-ads': "I'm asking about Google Ads in my own account.",
     // November 20, 2026: the Field Team page and the eight industry pages (the industry keys and messages come from tools/industries/*.json)
-    'field-team': "I'm interested in the local referral partnership.",
+    'field-team': "I'm interested in local referral partnerships.",
     // December 2, 2026: the two old levels gave way to the local visits service and software only. The old keys keep working:
     // level-1 (your own team visited) prefills software only, level-2 (our team visited) the managed plan.
     'level-1': "I'm asking about software only, with my own team visiting.",
