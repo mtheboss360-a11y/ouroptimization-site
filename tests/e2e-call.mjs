@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
-const healthcareSoftware = 'HIPAA-compliant portal software for healthcare practices that have their attestation recorded and live intake turned on. This covers the signed-in portal only.';
+const healthcareSoftware = 'HIPAA-compliant portal software for practices with verified live intake.';
 const BASE = (process.env.E2E_BASE_URL || 'http://localhost:8770').replace(/\/+$/, '');
 if (/ouroptimization\.com/i.test(BASE)) {
   console.error(`Refusing to run against ${BASE}: this script only runs against a local server.`);

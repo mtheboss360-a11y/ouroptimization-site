@@ -61,7 +61,7 @@ The healthcare pages (med-spas, dental, chiropractic-physical-therapy) carry `<!
 
 ## Switches (`assets/site-config.js`)
 
-- The owner confirmed the healthcare portal statement for the production portal. The portal shows its HIPAA label only inside the signed-in portal of a practice whose attestation is recorded and whose live intake is on, so `hipaaText` says exactly that and covers the signed-in portal only, never the stand sign, public forms or marketing services. The homepage portal section, portal tour, healthcare industry pages and FAQ use this wording when `hipaaConfirmed` is enabled.
+- The owner confirmed the healthcare portal statement for the production portal. The portal shows its HIPAA label only inside the signed-in portal of a practice whose attestation is recorded and whose live intake is on, so `hipaaText` names that condition ("HIPAA-compliant portal software for practices with verified live intake.") and makes no claim about the stand sign, public forms or marketing services. The homepage portal section, portal tour, healthcare industry pages and FAQ use this wording when `hipaaConfirmed` is enabled.
 
 ## Homepage orb and video-page photography
 
