@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
+const healthcareSoftware = 'HIPAA-compliant portal software for healthcare practices.';
 const BASE = (process.env.E2E_BASE_URL || 'http://localhost:8770').replace(/\/+$/, '');
 if (/ouroptimization\.com/i.test(BASE)) {
   console.error(`Refusing to run against ${BASE}: this script only runs against a local server.`);
@@ -400,7 +401,7 @@ await scenario('each industry page explains its local visits and sends the right
       await image.evaluate((img) => img.decode());
       assert.ok(await s.page.locator(`main a[href="/contact?about=${profile.aboutKey}"]`).count());
       assert.doesNotMatch(await s.page.locator('main').innerText(), /\$\s*\d/);
-      if (profile.healthcare) assert.equal(await s.page.locator('[data-flag="hipaaConfirmed"]').isHidden(), true);
+      if (profile.healthcare) assert.equal(await s.page.locator('[data-flag="hipaaConfirmed"]').innerText(), healthcareSoftware);
       assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, profile.slug);
       assert.deepEqual([...s.jsErrors, ...s.missing, ...s.outside], []);
       await s.close();
@@ -445,17 +446,20 @@ await scenario('Book a call in the header on every page size (November 23, 2026)
   await nojs.close();
 });
 
-await scenario('healthcare pages: the HIPAA line stays hidden until the owner confirms it and turns it on', async () => {
-  let s = await open({ path: '/industries/dental' });
-  assert.equal(await s.page.$eval('[data-flag="hipaaConfirmed"]', (p) => p.hidden), true);
-  assert.doesNotMatch(await s.page.evaluate(() => document.body.innerText), /HIPAA/i, 'off: no HIPAA claim on the page');
-  await s.close();
-  s = await open({ path: '/industries/dental', stub: { '/assets/site-config.js': { type: 'text/javascript', body: "window.OWC_CONFIG = { hipaaConfirmed: true, hipaaText: 'Confirmed sentence.' };" } } });
-  await s.page.waitForTimeout(200);
-  assert.equal(await s.page.$eval('[data-flag="hipaaConfirmed"]', (p) => p.hidden), false);
-  assert.equal(await s.page.$eval('[data-flag="hipaaConfirmed"]', (p) => p.textContent.trim()), 'Confirmed sentence.');
-  assert.deepEqual(s.jsErrors, []);
-  await s.close();
+await scenario('healthcare pages show the confirmed portal software statement and honor the off switch', async () => {
+  const selector = '[data-flag="hipaaConfirmed"]';
+  const enabled = await open({ path: '/industries/dental' });
+  assert.equal(await enabled.page.locator(selector).isVisible(), true);
+  assert.equal(await enabled.page.locator(selector).innerText(), healthcareSoftware);
+  await enabled.close();
+  const disabled = await open({
+    path: '/industries/dental',
+    stub: { '/assets/site-config.js': { type: 'text/javascript', body: 'window.OWC_CONFIG = {hipaaConfirmed: false};' } }
+  });
+  assert.equal(await disabled.page.locator(selector).isHidden(), true);
+  assert.doesNotMatch(await disabled.page.locator('body').innerText(), /HIPAA/i);
+  assert.deepEqual(disabled.jsErrors, []);
+  await disabled.close();
 });
 
 const LOCKED = existsSync(new URL('../tools/portal-shots.lock.json', import.meta.url));
@@ -470,7 +474,8 @@ await scenario('the homepage presents all three services and the real portal gal
     assert.deepEqual(await services.allTextContents(), names);
     assert.doesNotMatch(await main.innerText(), /\$\s*\d/);
     const graph = await main.locator('.orb-network').boundingBox();
-    const hosts = main.locator('.orb-hosts text');
+    const hosts = main.locator('.orb-hosts li');
+    assert.ok(await main.locator('.orb-art img').evaluate(async img => { await img.decode(); return img.naturalWidth >= 360; }));
     assert.deepEqual((await hosts.allTextContents()).sort(), ['Bakeries', 'Boutiques', 'Cafés', 'Clinics', 'Gyms', 'Salons']);
     const endpoints = await main.locator('.orb-branches path').evaluateAll(paths => paths.map(path => {
       const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM());

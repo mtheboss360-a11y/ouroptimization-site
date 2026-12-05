@@ -61,11 +61,11 @@ The healthcare pages (med-spas, dental, chiropractic-physical-therapy) carry `<!
 
 ## Switches (`assets/site-config.js`)
 
-- `hipaaConfirmed` (default `false`) and `hipaaText` (default empty): a HIPAA sentence on the healthcare industry pages and the FAQ. Leave both off until the owner has confirmed it is true for every healthcare client (business associate agreements, a documented risk assessment, safeguards for the sign-ups the portal holds). This file is public, so no unconfirmed claim goes in it.
+- The owner confirmed the healthcare portal statement for all healthcare clients. The homepage portal section, portal tour, healthcare industry pages and FAQ use the same wording from `hipaaText` when `hipaaConfirmed` is enabled.
 
 ## Homepage orb and video-page photography
 
-The homepage half orb connects “Your business” to six example host types. A gold line runs from the business past the orb to all three service photos. Each thumbnail opens a larger photo, and its caption links to the service page. The interview room illustrates Meet the Owner. The on-site dental shoot illustrates social media videos. The countertop gallery and ACME Dentistry reception shoot also appear below the hero. The owner network screenshot is visible by default, with the routes and runner screenshots available on request in the same section. Add client video examples only when supplied.
+The homepage uses a glass neighborhood orb connected to three service photos. Each thumbnail enlarges and its caption links to the service page. The referral stand shown on the site is the Glow Aesthetics Med Spa display at Glendale Heights Family Dental. The owner network screenshot is visible by default, with the routes and runner screenshots available on request in the same section. Add client video examples only when supplied.
 
 ## Portal screenshots
 

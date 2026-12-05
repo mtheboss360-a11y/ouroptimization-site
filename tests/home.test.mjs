@@ -16,20 +16,29 @@ test('the neighborhood connects every example host to the hub and carries its br
   const hero = byId(home, 'home-hero');
   assert.equal(text(byId(hero, 'hero-h')), SLOGAN);
   assert.match(text(hero), /We keep you relevant in your community, in person and on video\./);
-  assert.match(hero, /<text class="orb-hub-label"[^>]*>Your business<\/text>/);
-  const hosts = [...hero.matchAll(/<g><circle([^>]+)\/><text[^>]*>([^<]+)<\/text><\/g>/g)];
-  assert.deepEqual(hosts.map(host => host[2]).sort(), ['Bakeries', 'Boutiques', 'Cafés', 'Clinics', 'Gyms', 'Salons']);
-  const points = hosts.map(host => [attr(host[1], 'cx'), attr(host[1], 'cy')]);
-  const hub = tags(hero, 'circle').find(tag => attr(tag, 'class') === 'orb-hub-dot');
-  const origin = [attr(hub, 'cx'), attr(hub, 'cy')];
-  const spokes = tags(hero, 'line');
-  assert.ok(spokes.every(line => attr(line, 'x1') === origin[0] && attr(line, 'y1') === origin[1]));
-  assert.deepEqual(spokes.map(line => [attr(line, 'x2'), attr(line, 'y2')]), points);
-  const pathOf = name => attr(tags(hero, 'path').find(tag => attr(tag, 'class') === name), 'd');
-  const ring = pathOf('orb-perimeter');
-  assert.match(ring, /Z$/);
-  assert.deepEqual(ring.match(/\d+/g), points.flat(), 'the closed mesh passes through each host once');
-  assert.ok(pathOf('orb-stem').startsWith('M' + origin.join(' ') + 'V'), 'the outbound branch starts at the business itself');
+  assert.match(hero, /<span class="orb-hub-label"[^>]*>Your business<\/span>/);
+  const art = /<picture class="orb-art"[^>]*>([\s\S]*?)<\/picture>/.exec(hero)[1];
+  assert.match(attr(tags(art, 'source')[0], 'srcset'), /neighborhood-orb-360\.webp 360w, .*neighborhood-orb-720\.webp 720w/);
+  assert.equal(attr(tags(art, 'img')[0], 'src'), '/assets/img/neighborhood-orb-480.png');
+  const hostList = /<ul class="orb-hosts"[^>]*>([\s\S]*?)<\/ul>/.exec(hero)[1];
+  const names = [...hostList.matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map(match => match[1]);
+  assert.deepEqual(names.sort(), ['Bakeries', 'Boutiques', 'Cafés', 'Clinics', 'Gyms', 'Salons']);
+  const accessibleName = attr(tags(hero, 'div').find(tag => attr(tag, 'class') === 'orb-network'), 'aria-label');
+  for (const name of names) assert.ok(accessibleName.toLowerCase().includes(name.toLowerCase()));
+  const group = name => new RegExp('<g class="' + name + '">([\\s\\S]*?)<\\/g>').exec(hero)[1];
+  const pins = tags(group('orb-pins'), 'circle').map(pin => [attr(pin, 'cx'), attr(pin, 'cy')]);
+  const hub = tags(hero, 'circle').find(pin => attr(pin, 'class') === 'orb-hub-dot');
+  const origin = 'M' + attr(hub, 'cx') + ' ' + attr(hub, 'cy');
+  const spokes = tags(group('orb-spokes'), 'path').map(tag => attr(tag, 'd'));
+  const leaders = tags(group('orb-leaders'), 'path').map(tag => attr(tag, 'd'));
+  assert.equal(spokes.length, names.length);
+  assert.equal(leaders.length, names.length);
+  for (const [i, pin] of pins.entries()) {
+    assert.ok(spokes[i].startsWith(origin) && spokes[i].endsWith(pin.join(' ')), 'each host branches from the hub');
+    assert.ok(leaders[i].startsWith('M' + pin.join(' ')), 'each label leads back to its own host');
+  }
+  const stem = tags(hero, 'path').find(tag => attr(tag, 'class') === 'orb-stem');
+  assert.ok(attr(stem, 'd').startsWith(origin));
   const branches = /<svg class="orb-branches"[^>]*>([\s\S]*?)<\/svg>/.exec(hero)[1];
   assert.equal(tags(branches, 'path').length, 3);
   assert.match(hero, /<ul class="orb-services" role="list" aria-labelledby="orb-services-title">/);
@@ -43,7 +52,7 @@ test('the neighborhood connects every example host to the hub and carries its br
     return [attr(thumbnail, 'src'), image.href, service.text, service.href];
   });
   assert.deepEqual(nodes, [
-    ['/assets/img/referral-stands-thumb.jpg', '/assets/img/referral-stands-1208.jpg', 'Local referral partnerships', '/field-team'],
+    ['/assets/img/med-spa-referral-thumb.jpg', '/assets/img/med-spa-referral-1312.jpg', 'Local referral partnerships', '/field-team'],
     ['/assets/img/owner-interview-room-thumb.jpg', '/assets/img/owner-interview-room-960.jpg', 'Meet the Owner interview', '/owner-interview'],
     ['/assets/img/social-media-shoot-thumb.jpg', '/assets/img/social-media-shoot-941.jpg', 'Social media videos', '/monthly-videos']
   ]);
@@ -66,6 +75,19 @@ test('the Services page puts three direct choices before the shoot photo and par
   const addons = /<aside class="pr-addons"[\s\S]*?<\/aside>/.exec(main)[0];
   assert.deepEqual(destinations(addons), ['/online-search-network', '/review-tags', '/website-design']);
   assert.ok(destinations(byId(home, 'book')).includes('tel:+13312716851'));
+});
+
+test('the dental front-desk stand is the only sign shown and the shoot photo has no location caption', () => {
+  for (const { file } of PAGES) {
+    assert.doesNotMatch(read(file), /\/assets\/img\/(display-(?:salon|bakery)|referral-stands|review-stand-ai|review-tag[.-]|visit-tap-)/, file);
+  }
+  for (const page of [home, field, read('referral-network.html')]) assert.match(page, /display-medspa-/);
+  for (const page of [home, directory]) {
+    const figure = [...mainOf(page).matchAll(/<figure\b[^>]*>[\s\S]*?<\/figure>/g)].find(match => match[0].includes('acme-dentistry-shoot-940.jpg'));
+    assert.ok(figure);
+    assert.doesNotMatch(figure[0], /<figcaption\b/i);
+    assert.doesNotMatch(offer(page), /on location at acme dentistry/i);
+  }
 });
 
 test('the local referral partnership page explains the visits, stands and monthly follow-up', () => {
