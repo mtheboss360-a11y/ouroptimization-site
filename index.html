@@ -69,8 +69,8 @@
         <li class="nav-cta"><a href="https://www.ournetworkportal.com">Client Portal</a></li>
       </ul>
     </nav>
-    <a class="btn btn-primary btn-head btn-book" href="/contact">Book a call</a>
     <a class="btn btn-ghost btn-head btn-portal" href="https://www.ournetworkportal.com"><span class="bh-client">Client&nbsp;</span>Portal</a>
+    <a class="btn btn-primary btn-head btn-book" href="/contact">Request a call</a>
     <nav class="tabbar" aria-label="Shortcuts">
       <a class="tab" href="/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
       <a class="tab" href="/services"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="6.5" width="17" height="14" rx="2"/><path d="M8.5 6.5v-2h7v2M3.5 12h17M10 12v2h4v-2"/></svg><span>Services</span></a>
@@ -85,105 +85,156 @@
   <section id="home-hero" class="hero-orb pr-lead" aria-labelledby="hero-h">
     <div class="wrap">
       <div class="hero-copy">
-        <h1 id="hero-h"><span>Your local</span> <em>public relations</em> team.</h1>
-        <p>We keep you relevant in your community, in person and on video.</p>
-        <p class="hero-referral">Local referral partnerships created, tracked and maintained for you.</p>
+        <h1 id="hero-h">Boots on the ground for your local business.</h1>
+        <p class="hero-explain">We place your sign in nearby businesses your customers already visit. They tap it to request a call. We come back to check it.</p>
       </div>
-      <figure class="service-orb" aria-label="Your local network and our services">
+      <figure class="service-orb" aria-labelledby="orb-services-title">
         <canvas class="orb-canvas" aria-hidden="true"></canvas>
-        <div class="orb-network" role="img" aria-label="Your business connects to a local network of potential stand hosts including cafés, clinics, boutiques, gyms, salons and bakeries.">
+        <div class="orb-network" role="img" aria-label="Your business at the centre of a local network of cafés, clinics, gyms and salons, with a line to each of our three services.">
           <span class="orb-hub-label" aria-hidden="true">Your business</span>
           <ul class="orb-hosts" aria-hidden="true">
-            <li>Cafés</li><li>Clinics</li><li>Boutiques</li><li>Gyms</li><li>Salons</li><li>Bakeries</li>
+            <li>Cafés</li><li>Clinics</li><li>Gyms</li><li>Salons</li>
           </ul>
         </div>
-        <div class="orb-service-key"><span id="orb-services-title">Our services</span></div>
+        <span class="orb-services-title" id="orb-services-title">Our services</span>
         <ul class="orb-services" role="list" aria-labelledby="orb-services-title">
-          <li class="orb-node">
-            <a class="orb-thumb" href="/assets/img/med-spa-referral-1312.jpg" aria-label="Enlarge the med spa referral stand photo">
+          <li class="orb-node orb-node-stand">
+            <a class="orb-service" href="/field-team">
               <picture>
-                <source type="image/webp" srcset="/assets/img/med-spa-referral-thumb.webp">
-                <img src="/assets/img/med-spa-referral-thumb.jpg" width="360" height="260" alt="A Glow Aesthetics Med Spa referral stand with a QR code on the front desk at Glendale Heights Family Dental." decoding="async">
+                <source type="image/avif" srcset="/assets/img/display-medspa-480.avif 480w, /assets/img/display-medspa-768.avif 768w" sizes="(min-width:1000px) 280px, 46vw">
+                <source type="image/webp" srcset="/assets/img/display-medspa-480.webp 480w, /assets/img/display-medspa-768.webp 768w" sizes="(min-width:1000px) 280px, 46vw">
+                <img src="/assets/img/med-spa-referral-thumb.jpg" width="1312" height="1199" alt="" decoding="async" fetchpriority="high">
               </picture>
+              <span class="orb-service-name">Local referral partnerships</span>
             </a>
-            <a class="orb-service-link" href="/field-team">Local referral partnerships</a>
           </li>
           <li class="orb-node">
-            <a class="orb-thumb" href="/assets/img/owner-interview-room-960.jpg" aria-label="Enlarge the interview room photo">
+            <a class="orb-service" href="/owner-interview">
               <picture>
-                <source type="image/webp" srcset="/assets/img/owner-interview-room-thumb.webp">
-                <img src="/assets/img/owner-interview-room-thumb.jpg" width="360" height="260" alt="Two cream chairs face each other in a room set up for an interview." decoding="async">
+                <source type="image/webp" srcset="/assets/img/owner-interview-room-thumb.webp 360w, /assets/img/owner-interview-room-640.webp 640w" sizes="(min-width:1000px) 160px, 26vw">
+                <img src="/assets/img/owner-interview-room-thumb.jpg" width="640" height="853" alt="" decoding="async">
               </picture>
+              <span class="orb-service-name">Meet the Owner interview</span>
             </a>
-            <a class="orb-service-link" href="/owner-interview">Meet the Owner interview</a>
           </li>
-          <li class="orb-node">
-            <a class="orb-thumb" href="/assets/img/dental-social-shoot-720.jpg" aria-label="Enlarge the social media shoot photo">
+          <li class="orb-node orb-node-shoot">
+            <a class="orb-service" href="/monthly-videos">
               <picture>
-                <source type="image/webp" srcset="/assets/img/dental-social-shoot-thumb.webp">
-                <img src="/assets/img/dental-social-shoot-thumb.jpg" width="360" height="260" alt="A camera operator films as a clinician talks with a patient in a dental chair." decoding="async">
+                <source type="image/webp" srcset="/assets/img/dental-social-shoot-thumb.webp 360w, /assets/img/dental-social-shoot-480.webp 480w, /assets/img/dental-social-shoot-720.webp 720w" sizes="(min-width:1000px) 160px, 26vw">
+                <img src="/assets/img/dental-social-shoot-thumb.jpg" width="720" height="686" alt="" decoding="async">
               </picture>
+              <span class="orb-service-name">Social media videos</span>
             </a>
-            <a class="orb-service-link" href="/monthly-videos">Social media videos</a>
           </li>
         </ul>
       </figure>
-      <div class="actions"><a class="btn btn-primary" href="/contact">Book a 15-minute call</a></div>
+      <div class="actions"><a class="btn btn-primary" href="/contact">Request a 15-minute call</a></div>
     </div>
   </section>
 
-  <dialog class="orb-preview" aria-labelledby="orb-preview-title">
-    <div class="orb-preview-bar">
-      <h2 id="orb-preview-title">Service photo</h2>
-      <button class="orb-close" type="button" autofocus>Close</button>
+  <section class="home-placement" id="placement" aria-labelledby="placement-h">
+    <div class="wrap placement-layout">
+      <figure class="placement-photo">
+        <picture>
+          <source type="image/avif" srcset="/assets/img/display-medspa-480.avif 480w, /assets/img/display-medspa-768.avif 768w" sizes="(min-width:1000px) 560px, (min-width:780px) 48vw, calc(100vw - 40px)">
+          <source type="image/webp" srcset="/assets/img/display-medspa-480.webp 480w, /assets/img/display-medspa-768.webp 768w" sizes="(min-width:1000px) 560px, (min-width:780px) 48vw, calc(100vw - 40px)">
+          <img src="/assets/img/med-spa-referral-1312.jpg" width="1312" height="1199" alt="A Glow Aesthetics Med Spa sign with a tap circle and QR code on the front desk at Glendale Heights Family Dental." loading="lazy" decoding="async">
+        </picture>
+        <figcaption>Glow Aesthetics Med Spa’s sign on the front desk at Glendale Heights Family Dental.</figcaption>
+      </figure>
+      <div class="placement-copy">
+        <h2 id="placement-h">Local referral partnerships created, tracked and maintained for you.</h2>
+        <ol class="placement-steps">
+          <li><strong>We visit.</strong> We pick 20 nearby businesses for you that share your customers and don’t compete with you, and our runner visits every one in person.</li>
+          <li><strong>They host your sign.</strong> When an owner says yes, we set your sign in a visible spot on their counter and test the tap and the QR code. Our goal is 20 hosts for your business. How many say yes varies.</li>
+          <li><strong>We come back.</strong> Every host gets a visit once a month, so your sign stays visible and working.</li>
+        </ol>
+        <a class="pr-link" id="services" href="/field-team">How local referral partnerships work</a>
+      </div>
     </div>
-    <div class="orb-preview-image"></div>
-    <a class="orb-preview-service" href="/services">View service <span aria-hidden="true">→</span></a>
-  </dialog>
+  </section>
 
-  <section class="home-services" aria-labelledby="work-h">
+  <section class="home-filming" id="filming" aria-labelledby="filming-h">
     <div class="wrap">
-      <div class="work-heading" id="how">
-        <h2 id="work-h">Our team at work</h2>
-        <a class="pr-link" id="services" href="/services">Explore all services</a>
+      <div class="filming-head">
+        <h2 id="filming-h">We film you, too.</h2>
+        <p>Stay relevant on video as well as in person. We bring the camera to your business.</p>
       </div>
-      <div class="service-spread">
-        <figure>
-          <a class="service-stand" href="/assets/img/med-spa-referral-1312.jpg" aria-label="Open the full-size med spa referral stand photo">
+      <ul class="film-grid" role="list">
+        <li>
+          <a class="film-card" href="/owner-interview">
             <picture>
-              <source type="image/avif" srcset="/assets/img/display-medspa-480.avif 480w, /assets/img/display-medspa-768.avif 768w" sizes="(min-width:1180px) 550px, (min-width:760px) 46vw, calc(100vw - 40px)">
-              <source type="image/webp" srcset="/assets/img/display-medspa-480.webp 480w, /assets/img/display-medspa-768.webp 768w" sizes="(min-width:1180px) 550px, (min-width:760px) 46vw, calc(100vw - 40px)">
-              <img src="/assets/img/med-spa-referral-1312.jpg" width="1312" height="1199" alt="A Glow Aesthetics Med Spa referral stand with a QR code on the front desk at Glendale Heights Family Dental." loading="lazy" decoding="async">
+              <source type="image/webp" srcset="/assets/img/owner-interview-room-640.webp 640w, /assets/img/owner-interview-room-960.webp 960w" sizes="(min-width:1000px) 540px, (min-width:780px) 46vw, calc(100vw - 40px)">
+              <img src="/assets/img/owner-interview-room-960.jpg" width="960" height="1280" alt="Two cream chairs face each other in a room set up for an interview." loading="lazy" decoding="async">
             </picture>
+            <span class="film-name">Meet the Owner interview</span>
+            <span class="film-what">A relaxed interview filmed at your business and shared on YouTube, so customers can get to know you.</span>
           </a>
-          <figcaption>Glow Aesthetics Med Spa at Glendale Heights Family Dental</figcaption>
-        </figure>
-        <figure>
-          <picture class="service-shoot">
-            <source type="image/webp" srcset="/assets/img/dental-social-shoot-480.webp 480w, /assets/img/dental-social-shoot-720.webp 720w" sizes="(min-width:1180px) 550px, (min-width:760px) 46vw, calc(100vw - 40px)">
-            <img src="/assets/img/dental-social-shoot-720.jpg" width="720" height="686" alt="A camera operator films as a clinician talks with a patient in a dental chair." loading="lazy" decoding="async">
-          </picture>
-        </figure>
-      </div>
+        </li>
+        <li>
+          <a class="film-card" href="/monthly-videos">
+            <picture>
+              <source type="image/webp" srcset="/assets/img/dental-social-shoot-480.webp 480w, /assets/img/dental-social-shoot-720.webp 720w" sizes="(min-width:1000px) 540px, (min-width:780px) 46vw, calc(100vw - 40px)">
+              <img src="/assets/img/dental-social-shoot-720.jpg" width="720" height="686" alt="A camera operator films as a clinician talks with a patient in a dental chair." loading="lazy" decoding="async">
+            </picture>
+            <span class="film-name">Monthly social media videos</span>
+            <span class="film-what">One 2 to 3 hour shoot gives you 15 short videos. We edit them and post one every other day on TikTok and YouTube Shorts.</span>
+          </a>
+        </li>
+      </ul>
     </div>
   </section>
 
-  <section id="dashboard" class="portal-feature" aria-labelledby="portal-h">
-    <div class="wrap portal-layout">
-      <div class="portal-intro">
-        <h2 id="portal-h">Inside your owner portal.</h2>
-        <p>See which businesses we’ve visited, who hosts your stand, and which partners send you callback requests.</p>
+  <section id="dashboard" class="home-path" aria-labelledby="path-h">
+    <div class="wrap">
+      <div class="path-head">
+        <h2 id="path-h">From their counter to your front desk.</h2>
+        <p>Every sign is set up for the business it sits in, so you can see who sent each request.</p>
+      </div>
+      <ol class="path-steps">
+        <li class="path-step">
+          <div class="path-visual path-sign">
+            <picture>
+              <source type="image/webp" srcset="/assets/img/path-sign-456.webp">
+              <img src="/assets/img/path-sign-456.jpg" width="456" height="712" alt="The Glow Aesthetics Med Spa sign, with a Tap here circle and a QR code." loading="lazy" decoding="async">
+            </picture>
+          </div>
+          <h3><span class="path-n">1</span>They tap your sign</h3>
+          <p>A customer at the host business taps the sign with their phone or scans the QR code.</p>
+        </li>
+        <li class="path-step">
+          <div class="path-visual path-form">
+            <picture>
+              <source type="image/webp" srcset="/assets/img/path-form-620.webp">
+              <img src="/assets/img/path-form-620.jpg" width="620" height="750" alt="A callback request form for Wrenfield Family Dental, courtesy of Tallgrass Kids Gym, with the name Rachel Kim filled in." loading="lazy" decoding="async">
+            </picture>
+          </div>
+          <h3><span class="path-n">2</span>They ask for a call</h3>
+          <p>A short form asks for a name and the best way to reach them. It asks no health questions and books nothing.</p>
+        </li>
+        <li class="path-step">
+          <div class="path-visual path-desk" role="img" aria-label="Front desk entry: Rachel Kim, referred by Tallgrass Kids Gym, new, with her phone number and a Mark as called button.">
+            <div class="desk-card" aria-hidden="true">
+              <p class="desk-k">Callbacks <span>1 pending</span></p>
+              <div class="desk-row">
+                <p class="desk-name">Rachel Kim</p>
+                <p class="desk-ref">Referred by Tallgrass Kids Gym</p>
+                <span class="desk-state">New</span>
+              </div>
+              <div class="desk-open">
+                <span class="desk-phone">(630) 555-0176</span>
+                <span class="desk-btn">Mark as called</span>
+              </div>
+            </div>
+          </div>
+          <h3><span class="path-n">3</span>Your front desk calls back</h3>
+          <p>The request shows up with the name of the business that sent it. Your team calls and marks it called.</p>
+        </li>
+      </ol>
+      <p class="path-note">Portal screens shown with a fictional practice, host and customer.</p>
+      <div class="path-foot">
         <p class="hipaa-line" data-flag="hipaaConfirmed" data-flag-text="hipaaText" hidden><span></span></p>
         <a class="pr-link" href="/portals">Take the portal tour</a>
-      </div>
-      <div class="portal-screens">
-        <!-- slot:managed-gallery:start (filled by tools/import-portal-shots.py from the verified portal commit) -->
-        <figure class="pgal-shot"><span class="pgal-who">Owner</span><a class="managed-photo" href="/assets/img/managed-network/owner-network.png" aria-label="Open full-size owner Network screen"><picture><source type="image/avif" srcset="/assets/img/managed-owner-network-800.avif 800w, /assets/img/managed-owner-network-1280.avif 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><source type="image/webp" srcset="/assets/img/managed-owner-network-800.webp 800w, /assets/img/managed-owner-network-1280.webp 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><img src="/assets/img/managed-owner-network-1280.jpg" srcset="/assets/img/managed-owner-network-800.jpg 800w, /assets/img/managed-owner-network-1280.jpg 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)" width="1280" height="800" alt="Owner Network screen showing nine of twenty active hosts and a list of businesses awaiting an introduction." loading="lazy" decoding="async"></picture></a><figcaption><strong>Network.</strong> See who still needs a first visit and how many hosts have a working stand.</figcaption></figure>
-        <details class="portal-more">
-          <summary>See the routes and runner schedule</summary>
-          <div><figure class="pgal-shot"><span class="pgal-who">Owner</span><a class="managed-photo" href="/assets/img/managed-network/owner-routes.png" aria-label="Open full-size owner Routes screen"><picture><source type="image/avif" srcset="/assets/img/managed-owner-routes-800.avif 800w, /assets/img/managed-owner-routes-1280.avif 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><source type="image/webp" srcset="/assets/img/managed-owner-routes-800.webp 800w, /assets/img/managed-owner-routes-1280.webp 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><img src="/assets/img/managed-owner-routes-1280.jpg" srcset="/assets/img/managed-owner-routes-800.jpg 800w, /assets/img/managed-owner-routes-1280.jpg 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)" width="1280" height="800" alt="Owner Routes screen showing four of thirty stops used, the visit types and the next scheduled route." loading="lazy" decoding="async"></picture></a><figcaption><strong>Routes.</strong> See how the monthly stops were used and where the runner goes next.</figcaption></figure><figure class="pgal-shot"><span class="pgal-who">Runner</span><a class="managed-photo" href="/assets/img/managed-network/runner.png" aria-label="Open full-size Route Runner schedule"><picture><source type="image/avif" srcset="/assets/img/managed-runner-800.avif 800w, /assets/img/managed-runner-1280.avif 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><source type="image/webp" srcset="/assets/img/managed-runner-800.webp 800w, /assets/img/managed-runner-1280.webp 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><img src="/assets/img/managed-runner-1280.jpg" srcset="/assets/img/managed-runner-800.jpg 800w, /assets/img/managed-runner-1280.jpg 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)" width="1280" height="800" alt="Route Runner weekly calendar with assigned businesses, route start times and the types of visits scheduled." loading="lazy" decoding="async"></picture></a><figcaption><strong>The runner’s week.</strong> The runner sees assigned businesses, start times and the purpose of each stop.</figcaption></figure></div>
-        </details>
-        <!-- slot:managed-gallery:end -->
       </div>
     </div>
   </section>
@@ -192,11 +243,11 @@
     <div class="wrap">
       <div>
         <h2 id="final-h">Let’s talk about your business.</h2>
-        <p>Tell us who you want to reach. We’ll help you choose where to start.</p>
+        <p>Tell us who you want to reach. We’ll call you back and help you choose where to start.</p>
         <a class="pr-phone-link" id="industries" href="/industries">Find your industry</a>
       </div>
       <div class="actions">
-        <a class="btn btn-light" href="/contact">Book a 15-minute call</a>
+        <a class="btn btn-light" href="/contact">Request a 15-minute call</a>
         <a class="pr-phone-link" href="tel:+13312716851">Call or text 331-271-6851</a>
       </div>
     </div>

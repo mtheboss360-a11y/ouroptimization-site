@@ -1,7 +1,7 @@
-/* Home hero (December 5, 2026, the owner's pick again): the green dotted half orb from commit 1e85179.
-   Your business sits at its gold centre. Lines build outward to the kinds of nearby businesses that could
-   host your stand, the neighbours link up into one network, and the same lines run on to the three service
-   photos. The names come from the page (.orb-hub-label and .orb-hosts), so the canvas only draws them.
+/* Home hero (December 5, 2026 redesign): the green dotted half orb from commit 1e85179, with "Your business"
+   at its centre. Lines build outward to a few kinds of nearby businesses that could host your sign, the
+   neighbours link up into one network, and three branches run straight from your business to the three
+   services below. The names come from the page (.orb-hub-label and .orb-hosts), so the canvas only draws them.
    The orb is small: about a quarter of the figure's width each side of centre, so the branches to the
    outer photos reach past its left and right edges. The whole build, turn included, ends in under five
    seconds and then rests on a still frame; a click or tap on the orb plays it again.
@@ -17,13 +17,17 @@
   const hubLabel = (stage.querySelector('.orb-hub-label')?.textContent || 'Your business').trim();
   // Home spots on the rim of the dome, left to right (degrees from the centre of the base; 270 is straight up).
   // Each name sits just outside the dome, so the dotted silhouette stays clear and the names stay full size.
-  const SPOTS = [{ a: 194, r: .9 }, { a: 222, r: .9 }, { a: 249, r: .92 }, { a: 291, r: .92 }, { a: 318, r: .9 }, { a: 346, r: .9 }];
-  const hosts = [...stage.querySelectorAll('.orb-hosts li')].slice(0, SPOTS.length)
-    .map((li, i) => ({ label: li.textContent.trim(), ...SPOTS[i] }));
-  // Neighbours: each host links to the next around the dome, and the outer ring closes over each side.
-  const LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [0, 2], [3, 5]].filter(([a, b]) => hosts[a] && hosts[b]);
+  // A few hosts read better than many: four spots, none straight up, so your business has the middle to itself.
+  const items = [...stage.querySelectorAll('.orb-hosts li')];
+  const SPOTS = items.length <= 4
+    ? [{ a: 200, r: .9 }, { a: 243, r: .92 }, { a: 297, r: .92 }, { a: 340, r: .9 }]
+    : [{ a: 194, r: .9 }, { a: 222, r: .9 }, { a: 249, r: .92 }, { a: 291, r: .92 }, { a: 318, r: .9 }, { a: 346, r: .9 }];
+  const hosts = items.slice(0, SPOTS.length).map((li, i) => ({ label: li.textContent.trim(), ...SPOTS[i] }));
+  // Neighbours: each host links to the next around the dome.
+  const LINKS = (hosts.length <= 4 ? [[0, 1], [1, 2], [2, 3]] : [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [0, 2], [3, 5]])
+    .filter(([a, b]) => hosts[a] && hosts[b]);
 
-  let W = 0, H = 0, dpr = 1, R = 0, cx = 0, base = 0, split = 0, fs = 13, hubFs = 14, family = 'sans-serif';
+  let W = 0, H = 0, dpr = 1, R = 0, cx = 0, base = 0, fs = 13, hubFs = 14, family = 'sans-serif';
   let hub = { x: 0, y: 0 }, anchors = [], colors = {};
   const readColors = () => {
     const s = getComputedStyle(figure), v = (n, f) => s.getPropertyValue(n).trim() || f;
@@ -42,15 +46,18 @@
     }
   };
 
-  // Labels: white pills with the business type, a dark pill for your business (as in 1e85179).
+  // Labels: white pills with the business type; your business is a dark pill with a gold dot, the hub itself.
+  const DOT = 4.5;
   const pillSize = (text, strong) => {
     ctx.font = `${strong ? 700 : 600} ${strong ? hubFs : fs}px ${family}`;
-    return [Math.ceil(ctx.measureText(text).width) + (fs > 12 ? 22 : W < 290 ? 14 : 17), strong ? hubFs + 15 : fs + 12];
+    const pad = fs > 12 ? 22 : W < 290 ? 14 : 17;
+    return [Math.ceil(ctx.measureText(text).width) + pad + (strong ? DOT * 2 + 7 : 0), strong ? hubFs + 15 : fs + 12];
   };
-  const nodeR = () => (R < 170 ? 5.5 : 6.5), hubR = () => (R < 170 ? 9 : 10.5);
-  // where: 'above' or 'below' the marker (centred on it), or to its 'left' or 'right' (level with it)
+  const nodeR = () => (R < 170 ? 5.5 : 6.5);
+  // where: 'above' or 'below' the marker (centred on it), to its 'left' or 'right' (level with it), or 'center'
   function pillAt(x, y, text, strong, where) {
-    const [w, h] = pillSize(text, strong), gap = (strong ? hubR() : nodeR()) + 5;
+    const [w, h] = pillSize(text, strong), gap = nodeR() + 5;
+    if (where === 'center') return [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
     if (where === 'left' || where === 'right') {
       const left = where === 'left' ? x - gap - w : x + gap;
       return [left, y - h / 2, left + w, y + h / 2];
@@ -63,18 +70,19 @@
   const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
   const area = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
 
-  // Your business sits at the centre of the dome with its name just under the gold dot, so every line leaves
-  // the dot in plain view (the stem to the photos runs down behind the name). Every host gets a spot near its
-  // home on the rim where its marker and its pill clear your business, the other hosts and the edges of the
-  // drawing. Names point away from the centre: above the marker at the top of the dome, beside it lower down.
+  // Your business sits at the centre of the dome as a dark pill; every line leaves from behind it. Every host
+  // gets a spot near its home on the rim where its marker and its pill clear your business, the other hosts
+  // and the edges of the drawing. Names point away from the centre: above the marker near the top of the dome,
+  // beside it lower down.
   function layout() {
     let clear = true;
     const tall = pillSize(hubLabel, true)[1];
-    hub = { x: cx, y: base - Math.max(R * .3, hubR() + 5 + tall + 8) };
-    hub.pill = pillAt(hub.x, hub.y, hubLabel, true, 'below');
-    const taken = [hub.pill, ring(hub.x, hub.y, hubR() + 4)];
+    hub = { x: cx, y: base - Math.max(R * .4, tall / 2 + 10) };
+    hub.pill = pillAt(hub.x, hub.y, hubLabel, true, 'center');
+    const taken = [[hub.pill[0] - 4, hub.pill[1] - 4, hub.pill[2] + 4, hub.pill[3] + 4]];
     const inside = (b) => b[0] >= 2 && b[2] <= W - 2 && b[1] >= 2 && b[3] <= base - 4;
-    for (const i of [1, 4, 0, 5, 2, 3].filter((i) => hosts[i])) {
+    const order = hosts.length <= 4 ? [0, 3, 1, 2] : [1, 4, 0, 5, 2, 3];
+    for (const i of order.filter((i) => hosts[i])) {
       const h = hosts[i];
       let pick = null, fallback = null, worst = Infinity;
       const out = h.a < 270 ? 'left' : 'right';
@@ -114,9 +122,7 @@
     R = Math.max(78, Math.min(s.height - 8, s.width * .27, 150));
     fs = s.width >= 400 ? 13 : 12;
     hubFs = s.width >= 300 ? fs + 1 : s.width >= 290 ? fs : fs - 1;   // a touch smaller on the very narrowest screens
-    const key = figure.querySelector('.orb-service-key');
-    split = key ? key.getBoundingClientRect().bottom - box.top + 2 : base + 14;
-    anchors = [...figure.querySelectorAll('.orb-thumb picture')].map((p) => {
+    anchors = [...figure.querySelectorAll('.orb-service picture')].map((p) => {
       const r = p.getBoundingClientRect();
       return { x: r.left - box.left + r.width / 2, y: r.top - box.top };
     });
@@ -134,31 +140,44 @@
   const clamp = (v) => Math.max(0, Math.min(1, v));
 
   // The build, in seconds: your business, then each host on a steady beat sweeping left to right, then the
-  // neighbour links, then the branches out to the service photos. Then the last ripples fade, the orb's slow
-  // turn eases to a stop and the gold ring settles round your business: from then on nothing moves.
-  const DELAY = .2, LEAD = .4, BEAT = .34, DRAW = .36, POP = .32, LINK = .36, STEP = .05, STEM = .25, BRANCH = .4;
+  // neighbour links, then the three branches straight down to the services. Then the last ripples fade, the
+  // orb's slow turn eases to a stop and a gold ring settles round your business: from then on nothing moves.
+  const DELAY = .2, LEAD = .4, BEAT = .4, DRAW = .38, POP = .32, LINK = .36, STEP = .06, BRANCH = .5;
   const landed = (i) => LEAD + i * BEAT + DRAW;
   const linksFrom = () => landed(Math.max(0, hosts.length - 1));
   const branchFrom = () => linksFrom() + LINKS.length * STEP + LINK * .6;
-  const doneAt = () => Math.max(landed(hosts.length - 1) + POP, branchFrom() + STEM + BRANCH);
+  const doneAt = () => Math.max(landed(hosts.length - 1) + POP, branchFrom() + BRANCH);
   const restAt = () => doneAt() + .75;                        // the last ripple has faded and the ring has settled
   const TURN = .45;                                            // how far the dots turn during one build
   const spin = (t) => TURN * (1 - Math.cos(Math.PI * clamp((t + DELAY) / (restAt() + DELAY)))) / 2;
   let rotFrom = .6;                                            // where the dots start
   const turned = (t) => rotFrom + spin(t);
 
+  const capsule = (x0, y0, x1, y1) => {
+    const h = y1 - y0;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x0, y0, x1 - x0, h, h / 2);
+    else { const r = h / 2; ctx.moveTo(x0 + r, y0); ctx.arcTo(x1, y0, x1, y1, r); ctx.arcTo(x1, y1, x0, y1, r); ctx.arcTo(x0, y1, x0, y0, r); ctx.arcTo(x0, y0, x1, y0, r); ctx.closePath(); }
+  };
   function pill(b, text, strong, alpha) {
     if (alpha <= 0) return;
     const [x0, y0, x1, y1] = b, h = y1 - y0;
     ctx.globalAlpha = alpha;
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x0, y0, x1 - x0, h, h / 2);
-    else { const r = h / 2; ctx.moveTo(x0 + r, y0); ctx.arcTo(x1, y0, x1, y1, r); ctx.arcTo(x1, y1, x0, y1, r); ctx.arcTo(x0, y1, x0, y0, r); ctx.arcTo(x0, y0, x1, y0, r); ctx.closePath(); }
+    capsule(x0, y0, x1, y1);
     ctx.fillStyle = strong ? colors.ink : colors.chip; ctx.fill();
     ctx.lineWidth = 1; ctx.strokeStyle = strong ? colors.ink : colors.rule; ctx.stroke();
+    let tx = (x0 + x1) / 2;
+    if (strong) {
+      // the gold dot that marks your business, at the start of its name
+      const dx = x0 + h / 2 + 1, dy = y0 + h / 2;
+      const lit = ctx.createRadialGradient(dx - DOT * .35, dy - DOT * .4, DOT * .1, dx, dy, DOT);
+      lit.addColorStop(0, '#E9CD8A'); lit.addColorStop(.6, colors.gold); lit.addColorStop(1, '#8F6C2C');
+      ctx.fillStyle = lit; ctx.beginPath(); ctx.arc(dx, dy, DOT, 0, 6.283); ctx.fill();
+      tx += DOT + 3.5;
+    }
     ctx.font = `${strong ? 700 : 600} ${strong ? hubFs : fs}px ${family}`;
     ctx.fillStyle = strong ? '#fff' : colors.ink; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-    ctx.fillText(text, (x0 + x1) / 2, y0 + h / 2 + .5);
+    ctx.fillText(text, tx, y0 + h / 2 + .5);
   }
   const ripple = (t, x, y, start, from, to, alpha, color) => {
     const k = clamp((t - start) / .75); if (k <= 0 || k >= 1) return;
@@ -166,12 +185,6 @@
     ctx.beginPath(); ctx.arc(x, y, from + (to - from) * ease(k), 0, 6.283); ctx.stroke();
   };
   const line = (x0, y0, x1, y1, k) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k); ctx.stroke(); };
-  // a branch: down from the split under your business, then curving out to the top of one photo
-  const branchPoint = (a, k) => {
-    const y0 = split, y3 = a.y, u = 1 - k;
-    return [u * u * u * cx + 3 * u * u * k * cx + 3 * u * k * k * a.x + k * k * k * a.x,
-      u * u * u * y0 + 3 * u * u * k * (y0 + (y3 - y0) * .7) + 3 * u * k * k * (y0 + (y3 - y0) * .3) + k * k * k * y3];
-  };
 
   function draw(t, rot) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -216,20 +229,14 @@
       line(hub.x, hub.y, h.x, h.y, k);
       if (k < 1) { ctx.fillStyle = colors.line; ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(hub.x + (h.x - hub.x) * k, hub.y + (h.y - hub.y) * k, 3.2, 0, 6.283); ctx.fill(); }
     });
-    // the same network carries on below the orb: one stem down from your business, branching to each photo
-    const stem = ease(clamp((t - branchFrom()) / STEM));
-    if (stem > 0 && anchors.length) {
-      ctx.strokeStyle = colors.line; ctx.lineWidth = 1.4; ctx.globalAlpha = .6;
-      line(hub.x, hub.y, cx, split, stem);
-      const k = ease(clamp((t - branchFrom() - STEM) / BRANCH));
-      if (k > 0) {
-        for (const a of anchors) {
-          ctx.globalAlpha = .6; ctx.beginPath(); ctx.moveTo(cx, split);
-          for (let s = 1; s <= 24; s++) { const [x, y] = branchPoint(a, k * s / 24); ctx.lineTo(x, y); }
-          ctx.stroke();
-          if (k < 1) { const [x, y] = branchPoint(a, k); ctx.fillStyle = colors.line; ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 6.283); ctx.fill(); }
-          ripple(t, a.x, a.y, branchFrom() + STEM + BRANCH, 6, 22, .5, colors.gold);
-        }
+    // three branches, each straight from your business to one service
+    const k = ease(clamp((t - branchFrom()) / BRANCH));
+    if (k > 0) {
+      for (const a of anchors) {
+        ctx.strokeStyle = colors.line; ctx.lineWidth = 1.5; ctx.globalAlpha = .7;
+        line(hub.x, hub.y, a.x, a.y, k);
+        if (k < 1) { ctx.fillStyle = colors.line; ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(hub.x + (a.x - hub.x) * k, hub.y + (a.y - hub.y) * k, 3.2, 0, 6.283); ctx.fill(); }
+        ripple(t, a.x, a.y, branchFrom() + BRANCH, 6, 22, .5, colors.gold);
       }
     }
     // the hosts pop in where their line lands, with a small ripple
@@ -243,26 +250,29 @@
       ctx.beginPath(); ctx.arc(h.x, h.y, nodeR() * s, 0, 6.283); ctx.fill(); ctx.stroke();
       ctx.fillStyle = colors.line; ctx.beginPath(); ctx.arc(h.x, h.y, 2.3 * s, 0, 6.283); ctx.fill();
     });
-    // your business: first on the orb, a ripple as it arrives and a soft one as each host connects
-    ripple(t, hub.x, hub.y, 0, 11, 52, .7, colors.gold);
-    hosts.forEach((h, i) => ripple(t, hub.x, hub.y, landed(i), 12, 30, .35, colors.gold));
-    const hr = hubR() * Math.max(.01, back(clamp(t / .55)));
-    const lit = ctx.createRadialGradient(hub.x - hr * .35, hub.y - hr * .4, hr * .1, hub.x, hub.y, hr);
-    lit.addColorStop(0, '#E9CD8A'); lit.addColorStop(.55, colors.gold); lit.addColorStop(1, '#8F6C2C');
-    ctx.globalAlpha = 1; ctx.fillStyle = lit;
-    ctx.beginPath(); ctx.arc(hub.x, hub.y, hr, 0, 6.283); ctx.fill();
-    if (t > done) {
-      ctx.strokeStyle = colors.gold; ctx.lineWidth = 2;
-      ctx.globalAlpha = .45 * ease(clamp((t - done) / .6));
-      ctx.beginPath(); ctx.arc(hub.x, hub.y, hubR() + 7, 0, 6.283); ctx.stroke();
-    }
     // the names, last, so no line ever runs over them
     hosts.forEach((h, i) => {
       const k = ease(clamp((t - landed(i) - .16) / .34));
       if (k > 0) { const dy = (1 - k) * 6; pill([h.pill[0], h.pill[1] + dy, h.pill[2], h.pill[3] + dy], h.label, false, k); }
     });
-    const k = ease(clamp((t - .3) / .4));
-    if (k > 0) { const dy = (1 - k) * 6; pill([hub.pill[0], hub.pill[1] + dy, hub.pill[2], hub.pill[3] + dy], hubLabel, true, k); }
+    // your business: first on the orb, a ripple as it arrives and a soft one as each host connects; once the
+    // build is done a thin gold ring settles round it
+    const [px0, py0, px1, py1] = hub.pill, pr = (py1 - py0) / 2;
+    const glow = (start, grow, alpha) => {
+      const g = clamp((t - start) / .75); if (g <= 0 || g >= 1) return;
+      const d = grow * ease(g); ctx.strokeStyle = colors.gold; ctx.lineWidth = 1.5; ctx.globalAlpha = alpha * (1 - g);
+      capsule(px0 - d, py0 - d, px1 + d, py1 + d); ctx.stroke();
+    };
+    glow(0, 26, .6);
+    hosts.forEach((h, i) => glow(landed(i), 12, .3));
+    const hk = ease(clamp(t / .45));
+    if (hk > 0) { const s = .85 + .15 * back(clamp(t / .55)), w = (px1 - px0) * s / 2, hh = pr * s;
+      pill([hub.x - w, hub.y - hh, hub.x + w, hub.y + hh], hubLabel, true, hk); }
+    if (t > done) {
+      ctx.strokeStyle = colors.gold; ctx.lineWidth = 1.6;
+      ctx.globalAlpha = .55 * ease(clamp((t - done) / .6));
+      capsule(px0 - 4, py0 - 4, px1 + 4, py1 + 4); ctx.stroke();
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -316,46 +326,7 @@
     queue();
   });
   // for checks: where everything was drawn
-  canvas.orbLayout = () => ({ R, fs, cx, base, split, rest: restAt() + DELAY, hub: { x: hub.x, y: hub.y, pill: hub.pill, label: hubLabel },
+  canvas.orbLayout = () => ({ R, fs, cx, base, rest: restAt() + DELAY, hub: { x: hub.x, y: hub.y, pill: hub.pill, label: hubLabel },
     hosts: hosts.map(({ label, x, y, pill }) => ({ label, x, y, pill })), anchors, links: LINKS });
 })();
 
-/* The three service photos open a larger preview. */
-(() => {
-  const dialog = document.querySelector('.orb-preview');
-  if (!dialog || typeof dialog.showModal !== 'function') return;
-
-  const heading = dialog.querySelector('h2');
-  const imageArea = dialog.querySelector('.orb-preview-image');
-  const serviceLink = dialog.querySelector('.orb-preview-service');
-  let opener;
-
-  for (const thumbnail of document.querySelectorAll('.orb-thumb')) {
-    thumbnail.setAttribute('aria-haspopup', 'dialog');
-    thumbnail.addEventListener('click', (event) => {
-      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      opener = thumbnail;
-      const service = thumbnail.closest('.orb-node').querySelector('.orb-service-link');
-      const photo = new Image();
-      photo.alt = thumbnail.querySelector('img').alt;
-      photo.src = thumbnail.href;
-      imageArea.replaceChildren(photo);
-      heading.textContent = service.textContent;
-      serviceLink.href = service.href;
-      dialog.showModal();
-    });
-  }
-
-  dialog.querySelector('.orb-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
-    const bounds = dialog.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right ||
-        event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
-  });
-  serviceLink.addEventListener('click', (event) => {
-    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) dialog.close();
-  });
-  dialog.addEventListener('close', () => opener?.focus({preventScroll: true}));
-})();

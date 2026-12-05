@@ -2310,3 +2310,157 @@ html:has(.orb-preview[open]) { overflow: hidden; }
 :is(#main, main) :is(p, dd, figcaption, td) a:not([class]):hover { color: #202520; }
 :is(#main, main) :is(.bg-ink, .dn-price, .lv-full, .portal-feature) :is(p, dd, figcaption, td) a:not([class]) { color: #eed8a7; }
 :is(#main, main) :is(.bg-ink, .dn-price, .lv-full, .portal-feature) :is(p, dd, figcaption, td) a:not([class]):hover { color: #fff; }
+
+/* =====================================================================================================
+   December 5, 2026 redesign ("Boots on the ground"). Warm white pages, near-black text, deep green actions,
+   antique gold used sparingly. One header row on desktop: the logo, the menu, a quiet Client Portal link and
+   one call action. The home hero: one headline, the referral promise, one short explanation, one action,
+   and the orb with "Your business" at its centre and three straight branches to the services.
+   ===================================================================================================== */
+:root{
+  --ground:#FAF8F3;
+  --paper:#F3F0E7;
+  --stone:#F3F0E7;
+  --slate-wash:#F3F0E7;
+  --cream:#F3F0E7;
+  --line:#E3DFD3;
+  --line-soft:#ECE9DF;
+  --line-2:#D2CDBF;
+  --ink:#1D221E;
+  --ink-2:#3B413C;
+  --ink-3:#575E58;
+  --accent:#1F4D3A;
+  --accent-hover:#173D2E;
+  --accent-soft:#E9EFEA;
+  --gold:#A8833A;
+  --gold-lg:#7D6028;
+  --gold-sm:#7D6028;
+  --gold-line:#DCCB9F;
+  --blush:#F8F3E6;
+  --focus:#1F4D3A;
+}
+body{background:var(--ground)}
+.site-header{background:rgba(250,248,243,.94)}
+@media (max-width:759.98px){ .js .site-header{background:#FAF8F3} }
+
+/* one header row on desktop; the logo is the way home, so the Home item stays for phones and the menu sheet */
+@media (min-width:1000px){
+  html{scroll-padding-top:86px}
+  .site-header{top:0}
+  .header-row{display:flex;align-items:center;gap:0 clamp(10px,1.4vw,22px);min-height:74px}
+  .brand{margin-right:0}
+  .site-nav{flex:1 1 auto;min-width:0;border-top:0}
+  .site-nav ul{flex-wrap:nowrap;justify-content:center;gap:0 clamp(0px,.5vw,8px)}
+  .site-nav .nav-home{display:none}
+  .site-nav a{font-size:.9rem;letter-spacing:0}
+  .btn-head.btn-portal{min-height:44px;padding:0 10px;background:transparent;border-color:transparent;box-shadow:none;color:var(--ink-2);font-weight:600}
+  .btn-head.btn-portal:hover{background:transparent;border-color:transparent;color:var(--accent)}
+  .btn-head.btn-book{min-height:44px;padding:0 20px}
+}
+
+/* ---------- home hero ---------- */
+.pr-home, .pr-social { --pr-ink:#1D221E; --pr-muted:#3B413C; --pr-paper:#FAF8F3; --pr-line:#E3DFD3; --pr-gold:#7D6028; }
+.pr-home .hero-orb h1 { max-width: 13ch; font: 760 clamp(2.35rem, 4.4vw, 3.9rem)/1.04 var(--hero); letter-spacing: -.045em; text-wrap: balance; }
+.hero-orb .hero-copy p { max-width: 44ch; margin: 0; font-size: 1.05rem; line-height: 1.55; color: var(--pr-muted); }
+.hero-orb .hero-copy .hero-referral { max-width: 30ch; margin-top: 1.05rem; color: var(--pr-ink); font: 650 clamp(1.14rem, 1.55vw, 1.32rem)/1.38 var(--sans); }
+.hero-orb .hero-copy .hero-explain { margin-top: .8rem; }
+.orb-services-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The photos carry the hero: the Glow Aesthetics sign on its counter is the largest, so the placement reads at a
+   glance; the orb above them is small and its three branches run straight to each service. Each photo and its
+   name are one link to the service page. */
+.service-orb { width: min(100%, 36rem); }
+.orb-network { height: calc(19cqi + 2.6rem); }
+.orb-services { grid-template-columns: 1.75fr 1fr 1fr; gap: clamp(.55rem, 1.4vw, .9rem); align-items: start; margin-top: clamp(16px, 2vw, 24px); }
+.orb-service { display: flex; flex-direction: column; align-items: center; gap: .45rem; width: 100%; min-width: 0; border-radius: 12px; color: var(--pr-ink); text-align: center; -webkit-tap-highlight-color: transparent; }
+.orb-service picture { position: relative; display: block; width: 100%; border: 2px solid #fff; border-radius: 12px; box-shadow: 0 0 0 1px #cfcabb, 0 6px 14px -8px rgba(29,34,30,.35); transition: box-shadow .15s ease; }
+.orb-service picture::before { content: ""; position: absolute; z-index: 1; top: 0; left: 50%; width: 8px; height: 8px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--orb-gold); box-shadow: 0 0 0 2px #fff; }
+.orb-service img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; }
+.orb-node-stand .orb-service img { aspect-ratio: 1312 / 1199; }
+.orb-node-shoot .orb-service img { object-position: 58% 50%; }
+.orb-service-name { display: block; padding: 0 .1rem .2rem; font: 650 clamp(.84rem, 1.1vw, .98rem)/1.25 var(--sans); text-wrap: balance; transition: color .15s ease; }
+.orb-service:hover .orb-service-name { color: var(--accent); }
+.orb-service:hover picture { box-shadow: 0 0 0 2px var(--accent), 0 6px 14px -8px rgba(29,34,30,.35); }
+.orb-service:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+html:not(.js) .orb-service picture::before { display: none; }
+
+@media (min-width: 780px) {
+  .hero-orb .wrap { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); column-gap: clamp(24px, 4vw, 64px); }
+}
+@media (max-width: 779.98px) {
+  .hero-orb .wrap { grid-template-areas: "copy" "network" "booking"; gap: 1.1rem; }
+  .hero-orb .hero-copy { display: block; grid-area: copy; }
+  .pr-home .hero-orb h1 { max-width: 13ch; }
+  .hero-orb .hero-copy .hero-referral { margin-top: .8rem; }
+  .hero-orb .hero-copy .hero-explain { margin-top: .6rem; font-size: 1rem; }
+}
+@media (max-width: 779.98px) and (max-height: 760px) {
+  .pr-home .hero-orb h1 { font-size: clamp(2rem, 8.4vw, 2.3rem); }
+}
+
+/* ---------- home: the featured placement, the filming work, the path to the front desk ---------- */
+.home-placement, .home-filming, .home-path { padding-block: clamp(56px, 8vw, 104px); }
+.home-placement, .home-path { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pr-home .home-placement h2, .pr-home .home-filming h2, .pr-home .home-path h2 { font: 740 clamp(1.85rem, 3.3vw, 2.75rem)/1.1 var(--hero); letter-spacing: -.035em; text-wrap: balance; }
+.placement-layout { display: grid; gap: clamp(24px, 4vw, 60px); align-items: center; }
+.placement-photo { margin: 0; }
+.placement-photo img { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 1px 2px rgba(29,34,30,.06), 0 18px 40px -26px rgba(29,34,30,.5); }
+.placement-photo figcaption { margin-top: .75rem; font-size: .94rem; line-height: 1.5; color: var(--ink-3); }
+.pr-home .placement-copy h2 { max-width: 19ch; }
+.placement-steps { list-style: none; counter-reset: placement; display: grid; gap: 1.05rem; margin: 1.6rem 0 .4rem; }
+.placement-steps li { position: relative; padding-left: 2.75rem; color: var(--ink-2); line-height: 1.55; }
+.placement-steps li::before { counter-increment: placement; content: counter(placement); position: absolute; left: 0; top: .1rem; width: 1.85rem; height: 1.85rem; border-radius: 50%; background: var(--accent); color: #fff; font: 700 .86rem/1.85rem var(--sans); text-align: center; }
+.placement-steps strong { display: block; margin-bottom: .1rem; color: var(--ink); font-weight: 700; }
+@media (min-width: 780px) { .placement-layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); } }
+
+.filming-head, .path-head { max-width: 42rem; margin-bottom: clamp(24px, 3vw, 40px); }
+.filming-head p, .path-head p { margin-top: .7rem; font-size: 1.08rem; line-height: 1.55; color: var(--ink-2); }
+.film-grid { list-style: none; display: grid; gap: clamp(22px, 2.6vw, 32px); }
+.film-card { display: flex; flex-direction: column; gap: .3rem; border-radius: 16px; color: var(--ink); }
+.film-card picture { display: block; margin-bottom: .75rem; }
+.film-card img { width: 100%; height: auto; aspect-ratio: 720 / 686; object-fit: cover; border-radius: 16px; transition: box-shadow .15s ease; }
+.film-grid li:first-child .film-card img { object-position: 50% 72%; }
+.film-name { font: 700 1.22rem/1.3 var(--hero); letter-spacing: -.015em; transition: color .15s ease; }
+.film-what { max-width: 44ch; color: var(--ink-2); line-height: 1.55; }
+.film-card:hover .film-name { color: var(--accent); }
+.film-card:hover img { box-shadow: 0 0 0 2px var(--accent); }
+.film-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+@media (min-width: 780px) { .film-grid { grid-template-columns: 1fr 1fr; } }
+
+.path-steps { list-style: none; display: grid; gap: clamp(26px, 3vw, 34px); }
+.path-visual { display: flex; justify-content: center; height: 320px; margin-bottom: 1.05rem; padding: 18px 18px 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.path-sign { align-items: flex-end; background: linear-gradient(180deg, #EEF1EF 0, #E4E7E4 100%); }
+.path-sign img { width: auto; height: 300px; }
+.path-form { align-items: flex-start; background: #F4F7F3; }
+.path-form img { width: 100%; max-width: 340px; height: auto; border-radius: 10px 10px 0 0; box-shadow: 0 0 0 1px #E2E8E0; }
+.path-desk { align-items: center; padding: 18px; background: #F4F7F3; }
+.desk-card { width: 100%; max-width: 340px; padding: 16px 16px 14px; border: 1px solid #DDE5DB; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(22,49,31,.05), 0 10px 26px -16px rgba(22,49,31,.3); font-family: var(--sans); }
+.desk-k { display: flex; justify-content: space-between; align-items: baseline; font: 700 .76rem/1.2 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: #5A6B5F; }
+.desk-k span { color: #1F4D3A; letter-spacing: .04em; }
+.desk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; margin-top: 12px; padding: 12px 0; border-top: 1px solid #E4ECE1; border-bottom: 1px solid #E4ECE1; }
+.desk-name { color: #16311F; font-weight: 700; font-size: 1.02rem; }
+.desk-ref { grid-column: 1; color: #36483C; font-size: .95rem; }
+.desk-state { grid-column: 2; grid-row: 1 / 3; align-self: center; padding: 4px 10px; border: 1px solid #E8D7A6; border-radius: 999px; background: #FBF5E4; color: #6E5520; font: 700 .72rem/1.2 var(--sans); letter-spacing: .07em; text-transform: uppercase; }
+.desk-open { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; }
+.desk-phone { color: #1F4D3A; font-weight: 650; font-size: .98rem; }
+.desk-btn { padding: 9px 15px; border-radius: 999px; background: #1F4D3A; color: #fff; font: 650 .86rem/1 var(--sans); }
+.path-step h3 { display: flex; align-items: center; gap: .6rem; font: 700 1.18rem/1.3 var(--hero); letter-spacing: -.015em; }
+.path-n { flex: none; display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--accent); color: #fff; font: 700 .84rem/1 var(--sans); letter-spacing: 0; }
+.path-step p { margin-top: .45rem; color: var(--ink-2); line-height: 1.55; }
+.path-note { margin-top: clamp(20px, 2.4vw, 28px); font-size: .9rem; color: var(--ink-3); }
+.path-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 2rem; margin-top: .6rem; }
+.path-foot .hipaa-line { margin: 0; color: var(--ink); }
+.path-foot .pr-link { margin: 0; }
+@media (min-width: 780px) { .path-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 780px) and (max-width: 999.98px) { .path-visual { height: 280px; } .path-sign img { height: 260px; } }
+
+/* The narrowest phones: a tighter hero so the three services and their names sit above the tab bar. */
+@media (max-width: 359.98px) {
+  .hero-orb .wrap { gap: .8rem; padding-top: .9rem; }
+  .pr-home .hero-orb h1 { font-size: 1.85rem; }
+  .hero-orb .hero-copy .hero-explain { font-size: .97rem; line-height: 1.5; }
+  .orb-network { height: calc(15cqi + 2.55rem); }
+  .orb-services { grid-template-columns: 1.5fr 1fr 1fr; margin-top: 12px; }
+  .orb-node-stand .orb-service img { aspect-ratio: 4 / 3; object-position: 50% 45%; }
+  .orb-service img { aspect-ratio: 4 / 5; }
+  .orb-service-name { font-size: .8rem; }
+}
