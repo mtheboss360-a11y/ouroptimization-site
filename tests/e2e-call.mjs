@@ -478,19 +478,24 @@ async function mapLayout(page) {
     });
     items.push({ id: 'your business pin', g: 'you', b: R(document.querySelector('.hood-you-mark')) }, { id: 'your business label', g: 'you', b: R(document.querySelector('.hood-you-name')) });
     for (const sel of ['.hood-ring', '.hood-link', '.hood-cap']) items.push({ id: sel, g: sel, b: R(document.querySelector(sel)) });
-    document.querySelectorAll('.m-label text, .m-north').forEach((el) => items.push({ id: 'map text ' + el.textContent, g: 'svg' + el.textContent, b: R(el), svg: true }));
+    document.querySelectorAll('.m-label text, .m-north').forEach((el) => items.push({ id: 'map text ' + el.textContent, g: 'svg' + el.textContent, b: R(el) }));
     const outside = items.filter(({ b }) => b.left < mb.left || b.right > mb.right || b.top < mb.top || b.bottom > mb.bottom).map((x) => x.id);
     const overlaps = [];
     for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
       const A = items[i], C = items[j], a = A.b, c = C.b;
-      if (A.g !== C.g && !(A.svg && C.svg) && a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top) overlaps.push(A.id + ' / ' + C.id);
+      if (A.g !== C.g && a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top) overlaps.push(A.id + ' / ' + C.id);
     }
     const names = [...document.querySelectorAll('.hood-host-name')].filter(shown);
     const list = document.querySelector('.hood-list');
     return {
       outside, overlaps, mapWidth: mb.width, names: names.length,
       nameFont: names.length ? Math.min(...names.map((el) => parseFloat(getComputedStyle(el).fontSize))) : 0,
-      numbers: [...document.querySelectorAll('.hood-host-n')].map((el) => el.textContent).join(','),
+      // the numbers as a reader sees them: '-' where a pin shows no readable number (wide maps show a dot instead)
+      numbers: [...document.querySelectorAll('.hood-host-n')].map((el) => {
+        const r = document.createRange(); r.selectNodeContents(el);
+        return parseFloat(getComputedStyle(el).fontSize) >= 9 && r.getBoundingClientRect().width > 0 ? el.textContent : '-';
+      }).join(','),
+      dots: [...document.querySelectorAll('.hood-host-n')].every((el) => { const d = getComputedStyle(el, '::before'); return d.content !== 'none' && parseFloat(d.width) >= 6; }),
       listShown: R(list).height > 20, listFont: parseFloat(getComputedStyle(list).fontSize),
     };
   });
@@ -527,15 +532,17 @@ await scenario('the homepage hero: the headline, the referral line, the stands w
     const layout = await mapLayout(s.page);
     assert.deepEqual(layout.outside, [], `${width}px: cut off by the map's edge`);
     assert.deepEqual(layout.overlaps, [], `${width}px: covering each other`);
-    assert.equal(layout.numbers, ONE_TO_20);
     if (layout.mapWidth >= 520) {
-      // wide maps: all 20 names on the map, the list kept for screen readers only
+      // wide maps: all 20 names on the map with a dot in each pin, the list kept for screen readers only
       assert.equal(layout.names, 20, `${width}px: every host named on the map`);
+      assert.equal(layout.numbers, Array(20).fill('-').join(','));
+      assert.equal(layout.dots, true);
       assert.ok(layout.nameFont >= 12, 'the host names keep a readable size');
       assert.equal(layout.listShown, false);
     } else {
       // phones: numbered pins, and the 20 names in a list under the map
       assert.equal(layout.names, 0);
+      assert.equal(layout.numbers, ONE_TO_20, `${width}px: every pin shows its number`);
       assert.equal(layout.listShown, true, `${width}px: the list of hosts shows under the map`);
       assert.ok(layout.listFont >= 12.8);
       assert.equal(await main.locator('.hood-list li').count(), 20);
@@ -543,6 +550,21 @@ await scenario('the homepage hero: the headline, the referral line, the stands w
     }
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px: no sideways scroll`);
     assert.deepEqual([...s.jsErrors, ...s.missing, ...s.outside], []);
+    await s.close();
+  }
+});
+
+await scenario('with larger browser text the map falls back to numbered pins and the list, and nothing on it breaks', async () => {
+  for (const [width, height, size] of [[520, 800, '125%'], [1024, 768, '150%'], [1280, 800, '200%'], [390, 844, '200%'], [320, 568, '125%']]) {
+    const s = await open({ path: '/', width, height });
+    await s.page.addStyleTag({ content: `html{font-size:${size}}` });
+    await s.page.waitForTimeout(100);
+    const layout = await mapLayout(s.page);
+    assert.equal(layout.names, 0, `${width}px at ${size}: no names on the map`);
+    assert.equal(layout.listShown, true, `${width}px at ${size}: the list carries the names`);
+    assert.equal(layout.numbers, ONE_TO_20);
+    assert.deepEqual(layout.outside, [], `${width}px at ${size}: cut off by the map's edge`);
+    assert.deepEqual(layout.overlaps, [], `${width}px at ${size}: covering each other`);
     await s.close();
   }
 });

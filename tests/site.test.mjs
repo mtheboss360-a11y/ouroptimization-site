@@ -383,9 +383,10 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
       if (p.file !== 'faq.html') assert.doesNotMatch(t, /whether or not (they|anyone) (ever )?(send|refer)/i, 'only the FAQ says the treats do not depend on referrals');
       /* the coffee, donuts or breakfast are hospitality for the host's staff: a sentence that names them never ties them to
          referrals, sign-ups or results, unless it says they are not tied (the FAQ's "whether or not" line, "never tied to").
-         A coffee shop as a kind of host business (the home map, December 5, 2026) is not a treat. */
+         "Coffee shop" as a kind of host business, as a map label (before its pin number) or a list item, is not a treat
+         (the home map, December 5, 2026); any other "coffee shop" sentence is still checked. */
       for (const s of sentences(bodyOf(src))) {
-        if (!/coffee(?! shop)|donut|breakfast|treats?\b|refreshment|pastr|snack/i.test(s) || NEGATION.test(s) || s.endsWith('?')) continue;
+        if (!/coffee(?! shop(?=\s*(?:\d|$)))|donut|breakfast|treats?\b|refreshment|pastr|snack/i.test(s) || NEGATION.test(s) || s.endsWith('?')) continue;
         assert.doesNotMatch(s, /refer|sign-?up|reward|results?\b|per customer|commission|in exchange/i, `${p.file}: "${s}"`);
       }
     });
