@@ -1950,71 +1950,44 @@ html:not(.js) .hiw-orb{display:none}
 .hero-orb .actions { margin-top: 1.45rem; }
 .hero-orb .actions .btn { flex: 0 1 auto; }
 
+/* The green dotted half orb from commit 1e85179, drawn by assets/home-orb.js: your business at its gold centre,
+   the kinds of nearby host businesses around it, and the same lines running on to the three service photos.
+   The canvas covers the whole figure, so the network and its branches are one drawing. */
 .service-orb {
   --network-gold: #a58651;
+  --orb-dot: #123F31;
+  --orb-line: #1F6A52;
+  --orb-gold: #B8903F;
+  --orb-ink: #1C3A2C;
+  --orb-chip: #fff;
+  --orb-rule: #D5E0D5;
+  position: relative;
   width: min(100%, 34rem);
   min-width: 0;
   margin: 0;
   justify-self: center;
 }
-.orb-network {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  aspect-ratio: 520 / 268;
-}
-.orb-network::before {
-  content: "";
+.orb-canvas { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.orb-network, .orb-service-key, .orb-services { position: relative; z-index: 1; }
+.orb-network { width: 100%; aspect-ratio: 520 / 250; -webkit-tap-highlight-color: transparent; }
+@media (max-width: 479.98px) { .orb-network { aspect-ratio: 520 / 282; } }  /* room above a narrow orb for its top names */
+/* The canvas draws the hub and host labels; the list stays as their text for no-JS visitors and for the label. */
+.js .orb-hub-label, .js .orb-hosts {
   position: absolute;
-  inset: 90% 28% -1% 28%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, #19392833 0%, #40554212 36%, transparent 70%);
-}
-.orb-art {
-  display: block;
-  position: absolute;
-  top: 0;
-  left: 25%;
-  width: 50%;
-  aspect-ratio: 1;
-}
-.orb-art img { display: block; width: 100%; height: 100%; }
-.orb-traces { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.orb-traces path, .orb-branches path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.orb-circuit { stroke: #e2c78b; stroke-width: .7; opacity: .40; }
-.orb-spokes { stroke: #ecdba9; stroke-width: .7; opacity: .65; }
-.orb-leaders { stroke: #9a875d; stroke-width: 1; }
-.orb-pins { fill: #fff1be; stroke: #806335; stroke-width: 1; }
-.orb-hub-dot { fill: #fff6d0; stroke: #e4b253; stroke-width: 1; }
-.orb-stem { stroke: #c3a26b; stroke-width: 1; }
-.orb-hub-label {
-  position: absolute;
-  left: 50%;
-  bottom: 49%;
-  transform: translateX(-50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
-  color: #fff8e4;
-  text-shadow: 0 1px 4px #032519, 0 0 9px #032519;
-  font: 600 clamp(.74rem, 1.15vw, .98rem)/1.25 var(--sans);
 }
 .orb-hosts { list-style: none; margin: 0; padding: 0; }
-.orb-hosts li {
-  position: absolute;
-  transform: translateY(-50%);
-  white-space: nowrap;
-  color: #344c3d;
-  font: 560 clamp(.78rem, 1.14vw, .96rem)/1.2 var(--sans);
-}
-.orb-hosts .west { right: calc(78% + 5px); }
-.orb-hosts .east { left: calc(78% + 5px); }
-.orb-hosts .west.middle { right: calc(79% + 5px); }
-.orb-hosts .east.middle { left: calc(79% + 5px); }
-.orb-hosts .upper { top: 17.16%; }
-.orb-hosts .middle { top: 47.01%; }
-.orb-hosts .lower { top: 77.99%; }
-.orb-branches path { stroke: var(--network-gold); stroke-width: 1.35; }
+html:not(.js) .orb-canvas { display: none; }
+html:not(.js) .orb-network { display: grid; justify-items: center; gap: .7rem; aspect-ratio: auto; padding-block: .4rem 1rem; }
+html:not(.js) .orb-hub-label { display: inline-flex; align-items: center; gap: .45rem; padding: .32rem .8rem; border-radius: 999px; background: var(--orb-ink); color: #fff; font: 700 .86rem/1.2 var(--sans); }
+html:not(.js) .orb-hub-label::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--orb-gold); }
+html:not(.js) .orb-hosts { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
+html:not(.js) .orb-hosts li { padding: .28rem .7rem; border: 1px solid var(--orb-rule); border-radius: 999px; background: var(--orb-chip); color: var(--orb-ink); font: 600 .82rem/1.2 var(--sans); }
 .orb-service-key {
-  position: relative;
   display: flex;
   align-items: center;
   height: 1.35rem;
@@ -2022,27 +1995,10 @@ html:not(.js) .hiw-orb{display:none}
   color: #665331;
   font: 650 .85rem/1.2 var(--sans);
 }
-.orb-service-key::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  inset-block: -1px;
-  width: 1.6px;
-  transform: translateX(-50%);
-  background: var(--network-gold);
-}
-.orb-branches { display: block; width: 100%; height: clamp(16px, 2vw, 24px); }
-@media (prefers-reduced-motion: no-preference) {
-  .orb-branches path { animation: connect-services .35s ease-out .12s backwards; }
-  @keyframes connect-services {
-    from { stroke-dasharray: 1; stroke-dashoffset: 1; }
-    to { stroke-dasharray: 1; stroke-dashoffset: 0; }
-  }
-}
 .orb-services {
   display: grid;
   grid-template-columns: repeat(3, minmax(0,1fr));
-  margin: 0;
+  margin: clamp(20px, 2.4vw, 28px) 0 0;
   list-style: none;
 }
 .orb-node {
@@ -2195,7 +2151,7 @@ html:has(.orb-preview[open]) { overflow: hidden; }
 .pr-shoot-photo, .pr-shoot-photo img { display: block; width: 100%; }
 .pr-shoot-photo img { aspect-ratio: 3 / 2; object-fit: cover; object-position: 58% center; }
 .pr-shoot-photo.interview-photo img { object-position: 50% 78%; }
-.pr-shoot-photo.social-shoot-photo img { object-position: 50% 55%; }
+.pr-shoot-photo.social-shoot-photo img { object-position: 50% 60%; }
 .offer-note h2 + p { margin-top: 1rem; }
 .pr-home h2, .pr-social h2 { font-size: clamp(2rem, 3.7vw, 3.35rem); line-height: 1.08; }
 .pr-link, .pr-phone-link { display: inline-block; font-weight: 650; }
@@ -2229,7 +2185,7 @@ html:has(.orb-preview[open]) { overflow: hidden; }
 .service-stand:focus-visible { outline: 3px solid var(--pr-gold); outline-offset: 3px; }
 .service-stand picture, .service-stand img, .service-shoot img { display: block; width: 100%; height: 100%; }
 .service-stand img { object-fit: cover; object-position: 50% 20%; }
-.service-shoot img { object-fit: cover; object-position: 52% 50%; }
+.service-shoot img { object-fit: cover; object-position: 50% 60%; }
 .service-overview { display: grid; gap: clamp(22px, 4vw, 60px); align-items: start; margin-top: clamp(22px, 3vw, 40px); }
 .service-options { list-style: none; }
 .service-options li { border-top: 1px solid var(--pr-line); }

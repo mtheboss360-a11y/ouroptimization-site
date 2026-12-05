@@ -1,6 +1,7 @@
 // Public sales pages. The site offers a conversation, and the portal owns the operating plan.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { read, text, attr, tags, byId, mainOf, links, PAGES, SLOGAN } from './html.mjs';
 
 const home = read('index.html');
@@ -12,35 +13,31 @@ const monthly = read('monthly-videos.html');
 const offer = (html) => text(mainOf(html));
 const destinations = (html) => links(html).map((link) => link.href);
 
-test('the neighborhood connects every example host to the hub and carries its branch to three services', () => {
+const orbScript = read('assets/home-orb.js');
+
+test('the hero is the dotted half orb: your business at the centre, six kinds of host, and three service photos', () => {
   const hero = byId(home, 'home-hero');
   assert.equal(text(byId(hero, 'hero-h')), SLOGAN);
-  assert.match(text(hero), /We keep you relevant in your community, in person and on video\./);
-  assert.match(hero, /<span class="orb-hub-label"[^>]*>Your business<\/span>/);
-  const art = /<picture class="orb-art"[^>]*>([\s\S]*?)<\/picture>/.exec(hero)[1];
-  assert.match(attr(tags(art, 'source')[0], 'srcset'), /neighborhood-orb-360\.webp 360w, .*neighborhood-orb-720\.webp 720w/);
-  assert.equal(attr(tags(art, 'img')[0], 'src'), '/assets/img/neighborhood-orb-480.png');
-  const hostList = /<ul class="orb-hosts"[^>]*>([\s\S]*?)<\/ul>/.exec(hero)[1];
-  const names = [...hostList.matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map(match => match[1]);
-  assert.deepEqual(names.sort(), ['Bakeries', 'Boutiques', 'Cafés', 'Clinics', 'Gyms', 'Salons']);
-  const accessibleName = attr(tags(hero, 'div').find(tag => attr(tag, 'class') === 'orb-network'), 'aria-label');
-  for (const name of names) assert.ok(accessibleName.toLowerCase().includes(name.toLowerCase()));
-  const group = name => new RegExp('<g class="' + name + '">([\\s\\S]*?)<\\/g>').exec(hero)[1];
-  const pins = tags(group('orb-pins'), 'circle').map(pin => [attr(pin, 'cx'), attr(pin, 'cy')]);
-  const hub = tags(hero, 'circle').find(pin => attr(pin, 'class') === 'orb-hub-dot');
-  const origin = 'M' + attr(hub, 'cx') + ' ' + attr(hub, 'cy');
-  const spokes = tags(group('orb-spokes'), 'path').map(tag => attr(tag, 'd'));
-  const leaders = tags(group('orb-leaders'), 'path').map(tag => attr(tag, 'd'));
-  assert.equal(spokes.length, names.length);
-  assert.equal(leaders.length, names.length);
-  for (const [i, pin] of pins.entries()) {
-    assert.ok(spokes[i].startsWith(origin) && spokes[i].endsWith(pin.join(' ')), 'each host branches from the hub');
-    assert.ok(leaders[i].startsWith('M' + pin.join(' ')), 'each label leads back to its own host');
-  }
-  const stem = tags(hero, 'path').find(tag => attr(tag, 'class') === 'orb-stem');
-  assert.ok(attr(stem, 'd').startsWith(origin));
-  const branches = /<svg class="orb-branches"[^>]*>([\s\S]*?)<\/svg>/.exec(hero)[1];
-  assert.equal(tags(branches, 'path').length, 3);
+  assert.equal(text(/<div class="hero-copy">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(hero)[1]), 'We keep you relevant in your community, in person and on video.', 'the hero copy stays short');
+  const figure = /<figure class="service-orb"[\s\S]*?<\/figure>/.exec(hero)[0];
+  const canvas = tags(figure, 'canvas')[0];
+  assert.equal(attr(canvas, 'class'), 'orb-canvas');
+  assert.equal(attr(canvas, 'aria-hidden'), 'true', 'the canvas only draws what the labelled network says');
+  const network = tags(figure, 'div').find((tag) => attr(tag, 'class') === 'orb-network');
+  assert.equal(attr(network, 'role'), 'img');
+  assert.match(figure, /<span class="orb-hub-label">Your business<\/span>/);
+  const hostList = /<ul class="orb-hosts"[^>]*>([\s\S]*?)<\/ul>/.exec(figure)[1];
+  const names = [...hostList.matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((match) => match[1]);
+  assert.deepEqual(names, ['Cafés', 'Clinics', 'Boutiques', 'Gyms', 'Salons', 'Bakeries'], 'left to right around the orb');
+  for (const name of names) assert.ok(attr(network, 'aria-label').toLowerCase().includes(name.toLowerCase()));
+  // the glass sphere and the outline dome are gone; the drawing is the archival dot orb (commit 1e85179)
+  assert.doesNotMatch(home, /neighborhood-orb|orb-art|orb-traces|orb-branches|orb-circuit/);
+  assert.match(orbScript, /Fibonacci sphere/);
+  assert.match(orbScript, /i \* 2\.399963229728653/);
+  assert.match(orbScript, /tilt = -0\.32/);
+  assert.match(orbScript, /prefers-reduced-motion: reduce/);
+  assert.match(orbScript, /querySelectorAll\('\.orb-hosts li'\)/);
+  assert.match(orbScript, /querySelectorAll\('\.orb-thumb picture'\)/, 'the branches end at the photos');
   assert.match(hero, /<ul class="orb-services" role="list" aria-labelledby="orb-services-title">/);
   assert.equal(text(byId(hero, 'orb-services-title')), 'Our services');
   const nodes = [...hero.matchAll(/<li class="orb-node">([\s\S]*?)<\/li>/g)].map(match => {
@@ -54,12 +51,27 @@ test('the neighborhood connects every example host to the hub and carries its br
   assert.deepEqual(nodes, [
     ['/assets/img/med-spa-referral-thumb.jpg', '/assets/img/med-spa-referral-1312.jpg', 'Local referral partnerships', '/field-team'],
     ['/assets/img/owner-interview-room-thumb.jpg', '/assets/img/owner-interview-room-960.jpg', 'Meet the Owner interview', '/owner-interview'],
-    ['/assets/img/social-media-shoot-thumb.jpg', '/assets/img/social-media-shoot-941.jpg', 'Social media videos', '/monthly-videos']
+    ['/assets/img/dental-social-shoot-thumb.jpg', '/assets/img/dental-social-shoot-720.jpg', 'Social media videos', '/monthly-videos']
   ]);
   assert.ok(links(hero).some(link => link.text === 'Book a 15-minute call' && link.href === '/contact'));
   assert.match(home, /<dialog class="orb-preview" aria-labelledby="orb-preview-title">/);
   assert.match(home, /<script src="\/assets\/home-orb\.js" defer><\/script>/);
   assert.doesNotMatch(offer(home), /invoice|billed at|field stops|allowance|software only|\$\s?\d/i);
+  assert.doesNotMatch(offer(home), /western suburbs|chicago|illinois|dupage/i, 'no regional callout on the page');
+});
+
+test('the supplied dental shoot (720 x 686) is the social media photo, the preview and the Home and Services shoot', () => {
+  const png = readFileSync(new URL('../assets/img/dental-social-shoot-source.png', import.meta.url));
+  assert.equal(png.readUInt32BE(16), 720);
+  assert.equal(png.readUInt32BE(20), 686);
+  const enlarged = readFileSync(new URL('../assets/img/dental-social-shoot-720.jpg', import.meta.url));
+  const sof = enlarged.indexOf(Buffer.from([0xff, 0xc2])) > 0 ? enlarged.indexOf(Buffer.from([0xff, 0xc2])) : enlarged.indexOf(Buffer.from([0xff, 0xc0]));
+  assert.deepEqual([enlarged.readUInt16BE(sof + 7), enlarged.readUInt16BE(sof + 5)], [720, 686], 'the click-to-enlarge photo keeps its original proportions');
+  for (const page of [home, directory, social, monthly]) {
+    const pic = tags(mainOf(page), 'img').find((tag) => attr(tag, 'src') === '/assets/img/dental-social-shoot-720.jpg' || attr(tag, 'src') === '/assets/img/dental-social-shoot-thumb.jpg');
+    assert.ok(pic);
+    assert.doesNotMatch(mainOf(page), /social-media-shoot-|acme-dentistry-shoot-/, 'the earlier shoot photos are replaced');
+  }
 });
 
 test('the Services page puts three direct choices before the shoot photo and partnership add-ons', () => {
@@ -83,7 +95,7 @@ test('the dental front-desk stand is the only sign shown and the shoot photo has
   }
   for (const page of [home, field, read('referral-network.html')]) assert.match(page, /display-medspa-/);
   for (const page of [home, directory]) {
-    const figure = [...mainOf(page).matchAll(/<figure\b[^>]*>[\s\S]*?<\/figure>/g)].find(match => match[0].includes('acme-dentistry-shoot-940.jpg'));
+    const figure = [...mainOf(page).matchAll(/<figure\b[^>]*>[\s\S]*?<\/figure>/g)].find(match => match[0].includes('dental-social-shoot-720.jpg'));
     assert.ok(figure);
     assert.doesNotMatch(figure[0], /<figcaption\b/i);
     assert.doesNotMatch(offer(page), /on location at acme dentistry/i);
@@ -115,9 +127,9 @@ test('the interview and monthly package have distinct booking topics and share a
   assert.ok(destinations(mainOf(social)).includes('/monthly-videos'));
   assert.ok(destinations(mainOf(social)).includes('/field-team'));
   for (const [page, filename] of [
-    [home, 'acme-dentistry-shoot-940.jpg'], [directory, 'acme-dentistry-shoot-940.jpg'],
-    [interview, 'owner-interview-room-960.jpg'], [social, 'social-media-shoot-941.jpg'],
-    [monthly, 'social-media-shoot-941.jpg']
+    [home, 'dental-social-shoot-720.jpg'], [directory, 'dental-social-shoot-720.jpg'],
+    [interview, 'owner-interview-room-960.jpg'], [social, 'dental-social-shoot-720.jpg'],
+    [monthly, 'dental-social-shoot-720.jpg']
   ]) {
     const pic = tags(mainOf(page), 'img').find(tag => attr(tag, 'src') === '/assets/img/' + filename);
     assert.ok(pic, filename);

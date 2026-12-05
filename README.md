@@ -65,7 +65,9 @@ The healthcare pages (med-spas, dental, chiropractic-physical-therapy) carry `<!
 
 ## Homepage orb and video-page photography
 
-The homepage uses a glass neighborhood orb connected to three service photos. Each thumbnail enlarges and its caption links to the service page. The referral stand shown on the site is the Glow Aesthetics Med Spa display at Glendale Heights Family Dental. The owner network screenshot is visible by default, with the routes and runner screenshots available on request in the same section. Add client video examples only when supplied.
+The homepage hero is the green dotted half orb from commit `1e85179`, drawn on a canvas by `assets/home-orb.js`. Your business is the gold dot at its centre. Lines build out to the kinds of nearby business that could host a stand, the neighbours link into one network, and the same lines carry on to three service photos. The names come from `.orb-hub-label` and `.orb-hosts` in `index.html`, which also show as a plain list without JavaScript. With reduced motion the finished network appears at once and stays still. Once built, it stays built for the visit; a tap on a phone replays it. The glass sphere and the outline dome were both turned down; do not bring them back.
+
+Each service thumbnail enlarges and its caption links to the service page. The referral stand shown on the site is the Glow Aesthetics Med Spa display at Glendale Heights Family Dental. The social media photo is the owner's dental shoot, `assets/img/dental-social-shoot-source.png` (720 × 686): the photographer centred and the clinician on the right is intentional. It is the Social media videos preview, the Home and Services shoot photo, and the Social Media and Monthly Videos photo. Its click-to-enlarge file, `dental-social-shoot-720.jpg`, keeps the original proportions; the 480 and 720 versions and the 360 × 260 preview tile are made from the source. No location caption goes with it. The owner network screenshot is visible by default, with the routes and runner screenshots available on request in the same section. Add client video examples only when supplied.
 
 ## Portal screenshots
 
