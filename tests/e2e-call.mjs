@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
-const healthcareSoftware = 'HIPAA-compliant portal software for healthcare practices.';
+const healthcareSoftware = 'HIPAA-compliant portal software for practices with verified live intake.';
 const BASE = (process.env.E2E_BASE_URL || 'http://localhost:8770').replace(/\/+$/, '');
 if (/ouroptimization\.com/i.test(BASE)) {
   console.error(`Refusing to run against ${BASE}: this script only runs against a local server.`);
@@ -465,23 +465,82 @@ await scenario('healthcare pages show the confirmed portal software statement an
 const LOCKED = existsSync(new URL('../tools/portal-shots.lock.json', import.meta.url));
 
 await scenario('the homepage presents all three services and the real portal gallery on desktop and phone', async () => {
-  for (const [width, motion] of [[320, 'reduce'], [390, 'no-preference'], [768, 'reduce'], [1440, 'no-preference']]) {
-    const s = await open({ path: '/', width, height: 844, motion });
+  // phone sizes include real browser heights once the address and tool bars are counted
+  for (const [width, height, motion] of [[320, 640, 'reduce'], [360, 740, 'reduce'], [375, 635, 'reduce'], [390, 844, 'no-preference'], [414, 715, 'no-preference'], [430, 740, 'reduce'], [540, 720, 'reduce'], [768, 1024, 'reduce'], [1024, 768, 'reduce'], [1280, 800, 'no-preference'], [1440, 900, 'no-preference']]) {
+    const s = await open({ path: '/', width, height, motion });
     const main = s.page.locator('main');
     assert.equal((await main.locator('h1').textContent()).trim(), 'Your local public relations team.');
+    // the community line and the referral partnership line, both in the hero on first load
+    assert.equal(await main.locator('.hero-copy p').first().innerText(), 'We keep you relevant in your community, in person and on video.');
+    const referral = main.locator('.hero-referral');
+    assert.equal(await referral.innerText(), 'Local referral partnerships created, tracked and maintained for you.');
     const services = main.locator('.orb-service-link');
     const names = ['Local referral partnerships', 'Meet the Owner interview', 'Social media videos'];
     assert.deepEqual(await services.allTextContents(), names);
     assert.doesNotMatch(await main.innerText(), /\$\s*\d/);
+    // The dotted half orb: finished at once with reduced motion, otherwise it builds on its own, then rests on a
+    // still frame within five seconds (WCAG 2.2.2); a click on the orb plays the build again.
+    const figure = main.locator('.service-orb');
+    const snapshot = () => main.locator('.orb-canvas').evaluate((canvas) => canvas.toDataURL());
+    if (motion === 'reduce') {
+      assert.equal(await figure.getAttribute('data-network'), 'built', 'reduced motion: the completed network at once');
+      const still = await snapshot();
+      await s.page.waitForTimeout(400);
+      assert.equal(await snapshot(), still, 'reduced motion: nothing moves');
+    } else {
+      await s.page.waitForFunction(() => document.querySelector('.service-orb').dataset.network);
+      assert.equal(await figure.getAttribute('data-network'), 'building', 'the network builds in front of the visitor');
+      await s.page.waitForFunction(() => document.querySelector('.service-orb').dataset.network === 'built', null, { timeout: 9000 });
+      assert.ok(await main.locator('.orb-canvas').evaluate((canvas) => canvas.orbLayout().rest) < 5, 'all motion ends within five seconds');
+      await s.page.waitForTimeout(1000);
+      const still = await snapshot();
+      await s.page.waitForTimeout(400);
+      assert.equal(await snapshot(), still, 'after the build nothing moves');
+      if (width >= 1000) {
+        await main.locator('.orb-network').click();
+        assert.equal(await figure.getAttribute('data-network'), 'building', 'a click on the orb plays the build again');
+        await s.page.waitForFunction(() => document.querySelector('.service-orb').dataset.network === 'built', null, { timeout: 9000 });
+        await s.page.waitForTimeout(1000);
+      }
+    }
     const graph = await main.locator('.orb-network').boundingBox();
-    const hosts = main.locator('.orb-hosts li');
-    assert.ok(await main.locator('.orb-art img').evaluate(async img => { await img.decode(); return img.naturalWidth >= 360; }));
-    assert.deepEqual((await hosts.allTextContents()).sort(), ['Bakeries', 'Boutiques', 'Cafés', 'Clinics', 'Gyms', 'Salons']);
-    const endpoints = await main.locator('.orb-branches path').evaluateAll(paths => paths.map(path => {
-      const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM());
-      return {x: end.x, y: end.y};
-    }));
-    assert.equal(endpoints.length, names.length);
+    const drawn = await main.locator('.orb-canvas').evaluate((canvas) => {
+      const L = canvas.orbLayout(), box = canvas.getBoundingClientRect(), k = canvas.width / box.width, ctx = canvas.getContext('2d');
+      const ink = (x, y, r) => {
+        const d = ctx.getImageData(Math.round((x - r) * k), Math.round((y - r) * k), Math.max(1, Math.round(2 * r * k)), Math.max(1, Math.round(2 * r * k))).data;
+        let a = 0; for (let i = 3; i < d.length; i += 4) a = Math.max(a, d[i]); return a;
+      };
+      const pills = [L.hub.pill, ...L.hosts.map((h) => h.pill)];
+      const marks = [[L.hub.x, L.hub.y, 11], ...L.hosts.map((h) => [h.x, h.y, 7])].map(([x, y, r]) => [x - r, y - r, x + r, y + r]);
+      const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+      return {
+        hub: L.hub.label, hosts: L.hosts.map((h) => h.label),
+        clear: pills.every((a, i) => pills.every((b, j) => i === j || !hit(a, b)) && marks.every((m) => !hit(a, m))),
+        inside: pills.every((b) => b[0] >= 0 && b[2] <= box.width && b[1] >= 0 && b[3] <= L.base),
+        inked: [ink(L.hub.x, L.hub.y, 3), ...L.hosts.map((h) => ink(h.x, h.y, 3))],
+        branches: L.anchors.map((a) => ({ x: a.x + box.left, y: a.y + box.top, ink: ink(a.x, a.y - 3, 3) })),
+        hubBelowCopy: L.hub.y + box.top, R: L.R, fs: L.fs, cx: L.cx, outer: [L.anchors[0], L.anchors[L.anchors.length - 1]].map((a) => Math.abs(a.x - L.cx))
+      };
+    });
+    assert.equal(drawn.hub, 'Your business');
+    assert.deepEqual(drawn.hosts, ['Cafés', 'Clinics', 'Boutiques', 'Gyms', 'Salons', 'Bakeries'], 'the canvas names the hosts from the page');
+    assert.ok(drawn.clear, 'no name covers another name or a dot');
+    assert.ok(drawn.inside, 'every name sits inside the orb area');
+    assert.ok(drawn.inked.every((a) => a === 255), 'your business and every host are drawn');
+    assert.equal(drawn.branches.length, names.length);
+    // on entry, all three services are in view (above the phone tab bar)
+    const tabbar = await s.page.locator('.tabbar').boundingBox();
+    const fold = tabbar && tabbar.y > 0 && tabbar.y < height ? tabbar.y : height;
+    for (const link of await services.all()) assert.ok((await link.boundingBox()).y + (await link.boundingBox()).height <= fold, `${width}x${height}: services visible on entry`);
+    const line = await referral.boundingBox();
+    assert.ok(line.y >= 0 && line.y + line.height <= fold, `${width}x${height}: the referral partnership line is visible on entry`);
+    assert.ok(drawn.R <= 150, 'a small orb, even on a wide screen');
+    assert.ok(drawn.outer.every((d) => d > drawn.R + 8), 'the branches to the outer photos reach past both edges of the orb');
+    assert.ok(drawn.fs >= 12, 'the host names keep a readable size');
+    // keyboard and screen reader order: the copy, the network and its photos, then the booking button
+    assert.equal(await main.locator('.hero-orb .wrap').evaluate((wrap) => [...wrap.children].map((el) => el.className).join(' > ')), 'hero-copy > service-orb > actions');
+    assert.ok(drawn.branches.every((b) => b.ink > 0), 'the network carries on to every photo');
+    assert.ok(drawn.hubBelowCopy > graph.y && drawn.hubBelowCopy < graph.y + graph.height, 'your business is inside the orb');
     const thumbnails = main.locator('.orb-thumb');
     const dialog = main.getByRole('dialog');
     for (let i = 0; i < names.length; i++) {
@@ -489,13 +548,19 @@ await scenario('the homepage presents all three services and the real portal gal
       await thumb.locator('img').evaluate(img => img.decode());
       const tile = await thumb.boundingBox();
       assert.ok(tile.y >= graph.y + graph.height, 'services are outside the host network');
-      assert.ok(Math.abs(endpoints[i].x - (tile.x + tile.width / 2)) < 1.5);
-      assert.ok(Math.abs(endpoints[i].y - tile.y) < 1.5, 'each branch meets its photo');
+      assert.ok(tile.width >= 44 && tile.height >= 44, 'each photo is an easy target to enlarge');
+      assert.ok(await thumb.locator('picture').evaluate((p) => parseFloat(getComputedStyle(p, '::after').width) >= 24), 'each photo shows an enlarge badge');
+      const photo = await thumb.locator('picture').boundingBox();
+      assert.ok(Math.abs(drawn.branches[i].x - (photo.x + photo.width / 2)) < 1.5);
+      assert.ok(Math.abs(drawn.branches[i].y - photo.y) < 1.5, 'each branch meets its photo');
       assert.equal(await services.nth(i).evaluate(link => getComputedStyle(link).textDecorationLine), 'none');
-      await thumb.click();
+      // the first photo opens from the keyboard, the others with a click or tap
+      if (i === 0) { await thumb.focus(); await s.page.keyboard.press('Enter'); } else await thumb.click();
       assert.equal(await dialog.getByRole('heading').innerText(), names[i]);
+      if (motion === 'reduce') assert.equal(await dialog.evaluate((d) => d.getAnimations({ subtree: true }).length), 0, 'reduced motion: the preview opens without animating');
       assert.equal(await dialog.getByRole('link').getAttribute('href'), await services.nth(i).evaluate(link => link.href));
       assert.equal(await dialog.locator('img').evaluate(async img => { await img.decode(); return img.naturalWidth > 600; }), true);
+      if (i === 2) assert.deepEqual(await dialog.locator('img').evaluate((img) => [img.naturalWidth, img.naturalHeight]), [720, 686], 'the shoot opens in its full framing');
       const large = await dialog.locator('img').boundingBox();
       assert.ok(large.height > tile.height * 2);
       if (i === 1) await s.page.keyboard.press('Escape');
@@ -540,10 +605,82 @@ await scenario('the homepage presents all three services and the real portal gal
   }
 });
 
+await scenario('on the narrowest phones the orb keeps its size and every name clear (280px to 309px)', async () => {
+  // A smaller orb would only crowd names that keep their size, so the orb never drops below 78px.
+  for (const [width, height] of [[280, 653], [290, 640], [300, 640], [309, 700]]) {
+    const s = await open({ path: '/', width, height, motion: 'reduce' });
+    const r = await s.page.locator('.orb-canvas').evaluate((canvas) => {
+      const L = canvas.orbLayout(), W = canvas.getBoundingClientRect().width;
+      const pills = [L.hub.pill, ...L.hosts.map((h) => h.pill)];
+      const marks = L.hosts.map((h) => [h.x - 7, h.y - 7, h.x + 7, h.y + 7]);
+      const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+      return { R: L.R, fs: L.fs, clear: pills.every((a, i) => pills.every((b, j) => i === j || !hit(a, b)) && marks.every((m) => !hit(a, m))),
+        inside: pills.every((b) => b[0] >= 0 && b[2] <= W && b[1] >= 0 && b[3] <= L.base),
+        past: [L.anchors[0], L.anchors[2]].every((a) => Math.abs(a.x - L.cx) > L.R + 8) };
+    });
+    assert.ok(r.R >= 78 && r.fs >= 12, `${width}px: the orb and its names keep their size`);
+    assert.ok(r.clear && r.inside, `${width}px: no name covers another name or a marker, and none is cut off`);
+    assert.ok(r.past, `${width}px: the outer photo branches still reach past the orb`);
+    assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px: no sideways scroll`);
+    await s.close();
+  }
+});
+
+await scenario('no text is underlined; links in sentences stand out by colour and weight; keyboard focus is always visible', async () => {
+  const PAGES_TO_CHECK = ['/', '/services', '/field-team', '/referral-network', '/faq', '/about', '/contact', '/portals', '/thanks', '/industries/dental', '/privacy'];
+  for (const [width, height] of [[1280, 800], [390, 844]]) {
+    for (const path of PAGES_TO_CHECK) {
+      const s = await open({ path, width, height });
+      const found = await s.page.evaluate(() => {
+        const underlined = [...document.querySelectorAll('body *')].filter((el) => /underline/.test(getComputedStyle(el).textDecorationLine)).map((el) => el.outerHTML.slice(0, 80));
+        const plain = [...document.querySelectorAll('main a[href]')].filter((a) => {
+          const p = a.parentElement, own = [...p.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 2);
+          if (!own || !/inline/.test(getComputedStyle(a).display) || !/^(P|DD|FIGCAPTION|TD)$/.test(p.tagName)) return false;
+          const c = getComputedStyle(a), pc = getComputedStyle(p);
+          return c.color === pc.color || parseInt(c.fontWeight) < 600;
+        }).map((a) => a.textContent.trim());
+        return { underlined, plain };
+      });
+      assert.deepEqual(found.underlined, [], `${path} at ${width}px: underlined text`);
+      assert.deepEqual(found.plain, [], `${path} at ${width}px: links in sentences that look like plain text`);
+      await s.close();
+    }
+  }
+  for (const [width, height] of [[1280, 800], [390, 844]]) {
+    const s = await open({ path: '/', width, height });
+    const unseen = [];
+    for (let i = 0; i < 30; i++) {
+      await s.page.keyboard.press('Tab');
+      const state = await s.page.evaluate(() => {
+        const el = document.activeElement; if (!el || el === document.body) return null;
+        const c = getComputedStyle(el), within = el.closest('.pg-step-next');
+        const ring = (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0) || c.boxShadow !== 'none' || (within && getComputedStyle(within).outlineStyle !== 'none');
+        return { ring, name: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40) };
+      });
+      if (state && !state.ring) unseen.push(state.name);
+    }
+    assert.deepEqual(unseen, [], `${width}px: every focused control shows a focus ring`);
+    await s.close();
+  }
+});
+
+await scenario('without JavaScript the homepage lists the hosts and the photos open full size', async () => {
+  const s = await open({ path: '/', width: 390, height: 844, js: false });
+  const main = s.page.locator('main');
+  assert.equal(await main.locator('.orb-canvas').isVisible(), false);
+  assert.equal(await main.locator('.orb-hub-label').innerText(), 'Your business');
+  assert.deepEqual(await main.locator('.orb-hosts li').allInnerTexts(), ['Cafés', 'Clinics', 'Boutiques', 'Gyms', 'Salons', 'Bakeries']);
+  assert.deepEqual(await main.locator('.orb-thumb').evaluateAll((links) => links.map((link) => new URL(link.href).pathname)),
+    ['/assets/img/med-spa-referral-1312.jpg', '/assets/img/owner-interview-room-960.jpg', '/assets/img/dental-social-shoot-720.jpg']);
+  assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  assert.deepEqual([...s.missing, ...s.outside], []);
+  await s.close();
+});
+
 await scenario('fresh navigation starts at the top and Back restores the previous reading position', async () => {
   for (const width of [390, 1280]) {
     const s = await open({ path: '/', width });
-    await s.page.locator('#services').scrollIntoViewIfNeeded();
+    await s.page.locator('#services').evaluate((link) => link.scrollIntoView({ block: 'start' }));
     const before = await s.page.evaluate(() => scrollY);
     assert.ok(before > 100);
     await s.page.locator('#services').click();

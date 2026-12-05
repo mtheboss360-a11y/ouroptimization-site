@@ -49,7 +49,7 @@ export const FORBIDDEN = [
 
 /* December 2, 2026: the $600 managed plan (the owner's offer, December 2, 2026). */
 export const SLOGAN = 'Your local public relations team.';
-export const OG_ALT = 'Camera and coffee on a neighborhood business counter during a video shoot.';
+export const OG_ALT = 'A Glow Aesthetics Med Spa referral stand with a QR code on the front desk at Glendale Heights Family Dental.';
 /* The old offer, retired on December 2, 2026: these appear on no served page except the attorney's terms. */
 export const OLD_OFFER = /\btrial\b|first-month|Neighbou?rhood plan|Community plan|\b(5|five) businesses per route|\bper route\b|up to (5|five) businesses for a route|\b(your|our) team visits\b|Your team or ours|tap-to-schedule|30-day|within 30 days|fee comes back|refund|money back|priced on a call|included in your plan|at no charge|founding/i;
 /* The old dashboard screenshots: never on any page again. The /portals front desk and form screens (portal3-desk-inbox,

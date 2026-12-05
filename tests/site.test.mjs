@@ -63,7 +63,7 @@ describe('every page: head', () => {
       assert.equal(meta(src, 'property', 'og:site_name'), 'Local Impressions');
       assert.equal(meta(src, 'property', 'og:title'), meta(src, 'name', 'twitter:title'));
       assert.ok(meta(src, 'property', 'og:description'));
-      assert.equal(meta(src, 'property', 'og:image'), `${ORIGIN}/assets/img/og-local-pr.jpg`);
+      assert.equal(meta(src, 'property', 'og:image'), `${ORIGIN}/assets/img/og-referral-stand.jpg`);
       assert.equal(meta(src, 'property', 'og:image:width'), '1200');
       assert.equal(meta(src, 'property', 'og:image:height'), '630');
       assert.ok(meta(src, 'property', 'og:image:alt'));
@@ -101,7 +101,7 @@ describe('every page: head', () => {
       assert.doesNotMatch(JSON.stringify(d), /\btrial\b|guarantee|refund|Neighbou?rhood plan|Community plan|Our team visits plan/i, 'nothing of the old offer');
     });
   }
-  test('the PR share image exists', () => assert.ok(existsSync(new URL('assets/img/og-local-pr.jpg', ROOT))));
+  test('the PR share image exists', () => assert.ok(existsSync(new URL('assets/img/og-referral-stand.jpg', ROOT))));
 });
 
 describe('every page: header and footer', () => {
@@ -441,7 +441,7 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
     }
     const config = read('assets/site-config.js');
     assert.match(config, /hipaaConfirmed: true/);
-    assert.match(config, /hipaaText: 'HIPAA-compliant portal software for healthcare practices\.'/);
+    assert.match(config, /hipaaText: 'HIPAA-compliant portal software for practices with verified live intake\.'/);
   });
   test('the healthcare industry pages and the FAQ carry the attorney-review note and the state-rules line; the FAQ keeps its treats line', () => {
     for (const f of HEALTHCARE) {
