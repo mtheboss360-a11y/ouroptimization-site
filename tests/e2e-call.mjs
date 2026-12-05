@@ -409,11 +409,11 @@ await scenario('each industry page explains its local visits and sends the right
   }
 });
 
-await scenario('Book a call in the header on every page size (November 23, 2026); Client Portal stays reachable', async () => {
+await scenario('Request a call in the header on every page size (November 23, 2026; worded Request a call on December 5, 2026); Client Portal stays reachable', async () => {
   for (const width of [320, 390, 768, 1280, 1440]) {
     const s = await open({ path: '/faq', width, height: 844 });
-    const book = await s.page.$eval('.site-header .btn-book', (a) => { const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), shown: getComputedStyle(a).display !== 'none' && r.width > 0, inView: r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth }; });
-    assert.deepEqual(book, { href: '/contact', shown: true, inView: true }, `${width}px`);
+    const book = await s.page.$eval('.site-header .btn-book', (a) => { const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), text: a.textContent.trim(), shown: getComputedStyle(a).display !== 'none' && r.width > 0, inView: r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth }; });
+    assert.deepEqual(book, { href: '/contact', text: 'Request a call', shown: true, inView: true }, `${width}px`);
     const portal = await s.page.$eval('.site-header .btn-portal', (a) => getComputedStyle(a).display !== 'none');
     if (width >= 380) assert.equal(portal, true, `${width}px: Client Portal in the header`);
     else assert.equal(await s.page.$eval('.site-nav .nav-cta a', (a) => a.getAttribute('href')), 'https://www.ournetworkportal.com', `${width}px: Client Portal under More`);
@@ -421,15 +421,15 @@ await scenario('Book a call in the header on every page size (November 23, 2026)
     if (width >= 1000) {
       await s.page.evaluate(() => window.scrollTo({ top: 1500, behavior: 'instant' }));
       await s.page.waitForTimeout(150);
-      assert.equal(await s.page.$eval('.site-header .btn-book', (a) => { const r = a.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), true, `${width}px: Book a call stays on screen after scrolling`);
+      assert.equal(await s.page.$eval('.site-header .btn-book', (a) => { const r = a.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), true, `${width}px: Request a call stays on screen after scrolling`);
     }
     await s.close();
   }
-  /* the expo page (November 23, 2026): its logo-only header gains the same Book a call button, and nothing else */
+  /* the expo page (November 23, 2026): its logo-only header gains the same call button, and nothing else */
   for (const width of [320, 390, 800, 1280]) {
     const s = await open({ path: '/expo-vendors', width, height: 844 });
     const book = await s.page.$eval('.site-header .btn-book', (a) => { const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), text: a.textContent.trim(), shown: getComputedStyle(a).display !== 'none' && r.width > 0, inView: r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.left >= 0 }; });
-    assert.deepEqual(book, { href: '/contact', text: 'Book a call', shown: true, inView: true }, `/expo-vendors at ${width}px`);
+    assert.deepEqual(book, { href: '/contact', text: 'Request a call', shown: true, inView: true }, `/expo-vendors at ${width}px`);
     assert.equal(await s.page.locator('.site-header nav, .site-header .menu-btn, .site-header .btn-portal, .tabbar').count(), 0, `/expo-vendors at ${width}px: no menu and no portal button`);
     const brand = await s.page.$eval('.site-header .brand', (a) => a.getBoundingClientRect());
     const btn = await s.page.$eval('.site-header .btn-book', (a) => a.getBoundingClientRect());
@@ -442,7 +442,7 @@ await scenario('Book a call in the header on every page size (November 23, 2026)
     await s.close();
   }
   const nojs = await open({ path: '/faq', width: 390, height: 844, js: false });
-  assert.equal(await nojs.page.$eval('.site-header .btn-book', (a) => getComputedStyle(a).display !== 'none' && a.getBoundingClientRect().top >= 0), true, 'without JavaScript: Book a call in the header on a phone');
+  assert.equal(await nojs.page.$eval('.site-header .btn-book', (a) => getComputedStyle(a).display !== 'none' && a.getBoundingClientRect().top >= 0), true, 'without JavaScript: Request a call in the header on a phone');
   await nojs.close();
 });
 
@@ -464,163 +464,80 @@ await scenario('healthcare pages show the confirmed portal software statement an
 
 const LOCKED = existsSync(new URL('../tools/portal-shots.lock.json', import.meta.url));
 
-await scenario('the homepage presents all three services and the real portal gallery on desktop and phone', async () => {
+// The hero map (December 5, 2026): every pin, label and line inside the map, and nothing covering anything else.
+async function mapLayout(page) {
+  return page.evaluate(() => {
+    const R = (el) => el.getBoundingClientRect();
+    const mb = R(document.querySelector('.hood-map'));
+    const items = [];
+    document.querySelectorAll('.hood-pin').forEach((el) => items.push({ id: el.dataset.host + ' pin', g: el.dataset.host, b: R(el.querySelector('.hood-pin-mark')) }, { id: el.dataset.host + ' label', g: el.dataset.host, b: R(el.querySelector('.hood-pin-name')) }));
+    items.push({ id: 'your business pin', g: 'you', b: R(document.querySelector('.hood-you-mark')) }, { id: 'your business label', g: 'you', b: R(document.querySelector('.hood-you-name')) });
+    document.querySelectorAll('.hood-mini svg').forEach((el, i) => items.push({ id: 'small pin ' + i, g: 'mini' + i, b: R(el) }));
+    for (const sel of ['.hood-ring', '.hood-link', '.hood-cap']) items.push({ id: sel, g: sel, b: R(document.querySelector(sel)) });
+    document.querySelectorAll('.m-label text, .m-north').forEach((el) => items.push({ id: 'map text ' + el.textContent, g: 'svg' + el.textContent, b: R(el) }));
+    const outside = items.filter(({ b }) => b.left < mb.left || b.right > mb.right || b.top < mb.top || b.bottom > mb.bottom).map((x) => x.id);
+    const overlaps = [];
+    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+      const A = items[i], C = items[j], a = A.b, c = C.b;
+      if (A.g !== C.g && a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top) overlaps.push(A.id + ' / ' + C.id);
+    }
+    return { outside, overlaps, pinFont: parseFloat(getComputedStyle(document.querySelector('.hood-pin-name')).fontSize) };
+  });
+}
+
+await scenario('the homepage hero: the headline, the referral line and an example area map with 20 hosts within 10 miles', async () => {
   // phone sizes include real browser heights once the address and tool bars are counted
-  for (const [width, height, motion] of [[320, 640, 'reduce'], [360, 740, 'reduce'], [375, 635, 'reduce'], [390, 844, 'no-preference'], [414, 715, 'no-preference'], [430, 740, 'reduce'], [540, 720, 'reduce'], [768, 1024, 'reduce'], [1024, 768, 'reduce'], [1280, 800, 'no-preference'], [1440, 900, 'no-preference']]) {
-    const s = await open({ path: '/', width, height, motion });
+  for (const [width, height] of [[320, 640], [360, 740], [375, 635], [390, 844], [414, 715], [540, 720], [768, 1024], [1024, 768], [1280, 800], [1440, 900]]) {
+    const s = await open({ path: '/', width, height });
     const main = s.page.locator('main');
     assert.equal((await main.locator('h1').textContent()).trim(), 'Your local public relations team.');
-    // the community line and the referral partnership line, both in the hero on first load
-    assert.equal(await main.locator('.hero-copy p').first().innerText(), 'We keep you relevant in your community, in person and on video.');
-    const referral = main.locator('.hero-referral');
-    assert.equal(await referral.innerText(), 'Local referral partnerships created, tracked and maintained for you.');
-    const services = main.locator('.orb-service-link');
-    const names = ['Local referral partnerships', 'Meet the Owner interview', 'Social media videos'];
-    assert.deepEqual(await services.allTextContents(), names);
-    assert.doesNotMatch(await main.innerText(), /\$\s*\d/);
-    // The dotted half orb: finished at once with reduced motion, otherwise it builds on its own, then rests on a
-    // still frame within five seconds (WCAG 2.2.2); a click on the orb plays the build again.
-    const figure = main.locator('.service-orb');
-    const snapshot = () => main.locator('.orb-canvas').evaluate((canvas) => canvas.toDataURL());
-    if (motion === 'reduce') {
-      assert.equal(await figure.getAttribute('data-network'), 'built', 'reduced motion: the completed network at once');
-      const still = await snapshot();
-      await s.page.waitForTimeout(400);
-      assert.equal(await snapshot(), still, 'reduced motion: nothing moves');
-    } else {
-      await s.page.waitForFunction(() => document.querySelector('.service-orb').dataset.network);
-      assert.equal(await figure.getAttribute('data-network'), 'building', 'the network builds in front of the visitor');
-      await s.page.waitForFunction(() => document.querySelector('.service-orb').dataset.network === 'built', null, { timeout: 9000 });
-      assert.ok(await main.locator('.orb-canvas').evaluate((canvas) => canvas.orbLayout().rest) < 5, 'all motion ends within five seconds');
-      await s.page.waitForTimeout(1000);
-      const still = await snapshot();
-      await s.page.waitForTimeout(400);
-      assert.equal(await snapshot(), still, 'after the build nothing moves');
-      if (width >= 1000) {
-        await main.locator('.orb-network').click();
-        assert.equal(await figure.getAttribute('data-network'), 'building', 'a click on the orb plays the build again');
-        await s.page.waitForFunction(() => document.querySelector('.service-orb').dataset.network === 'built', null, { timeout: 9000 });
-        await s.page.waitForTimeout(1000);
-      }
-    }
-    const graph = await main.locator('.orb-network').boundingBox();
-    const drawn = await main.locator('.orb-canvas').evaluate((canvas) => {
-      const L = canvas.orbLayout(), box = canvas.getBoundingClientRect(), k = canvas.width / box.width, ctx = canvas.getContext('2d');
-      const ink = (x, y, r) => {
-        const d = ctx.getImageData(Math.round((x - r) * k), Math.round((y - r) * k), Math.max(1, Math.round(2 * r * k)), Math.max(1, Math.round(2 * r * k))).data;
-        let a = 0; for (let i = 3; i < d.length; i += 4) a = Math.max(a, d[i]); return a;
-      };
-      const pills = [L.hub.pill, ...L.hosts.map((h) => h.pill)];
-      const marks = [[L.hub.x, L.hub.y, 11], ...L.hosts.map((h) => [h.x, h.y, 7])].map(([x, y, r]) => [x - r, y - r, x + r, y + r]);
-      const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-      return {
-        hub: L.hub.label, hosts: L.hosts.map((h) => h.label),
-        clear: pills.every((a, i) => pills.every((b, j) => i === j || !hit(a, b)) && marks.every((m) => !hit(a, m))),
-        inside: pills.every((b) => b[0] >= 0 && b[2] <= box.width && b[1] >= 0 && b[3] <= L.base),
-        inked: [ink(L.hub.x, L.hub.y, 3), ...L.hosts.map((h) => ink(h.x, h.y, 3))],
-        branches: L.anchors.map((a) => ({ x: a.x + box.left, y: a.y + box.top, ink: ink(a.x, a.y - 3, 3) })),
-        hubBelowCopy: L.hub.y + box.top, R: L.R, fs: L.fs, cx: L.cx, outer: [L.anchors[0], L.anchors[L.anchors.length - 1]].map((a) => Math.abs(a.x - L.cx))
-      };
-    });
-    assert.equal(drawn.hub, 'Your business');
-    assert.deepEqual(drawn.hosts, ['Cafés', 'Clinics', 'Boutiques', 'Gyms', 'Salons', 'Bakeries'], 'the canvas names the hosts from the page');
-    assert.ok(drawn.clear, 'no name covers another name or a dot');
-    assert.ok(drawn.inside, 'every name sits inside the orb area');
-    assert.ok(drawn.inked.every((a) => a === 255), 'your business and every host are drawn');
-    assert.equal(drawn.branches.length, names.length);
-    // on entry, all three services are in view (above the phone tab bar)
+    assert.deepEqual(await main.locator('.hero-copy p').allInnerTexts(), ['Local referral partnerships created, tracked and maintained for you.'], 'only the referral line under the headline');
+    assert.doesNotMatch(await main.innerText(), /relevant in your community|Example host|\$\s*\d/);
     const tabbar = await s.page.locator('.tabbar').boundingBox();
     const fold = tabbar && tabbar.y > 0 && tabbar.y < height ? tabbar.y : height;
-    for (const link of await services.all()) assert.ok((await link.boundingBox()).y + (await link.boundingBox()).height <= fold, `${width}x${height}: services visible on entry`);
-    const line = await referral.boundingBox();
+    const line = await main.locator('.hero-referral').boundingBox();
     assert.ok(line.y >= 0 && line.y + line.height <= fold, `${width}x${height}: the referral partnership line is visible on entry`);
-    assert.ok(drawn.R <= 150, 'a small orb, even on a wide screen');
-    assert.ok(drawn.outer.every((d) => d > drawn.R + 8), 'the branches to the outer photos reach past both edges of the orb');
-    assert.ok(drawn.fs >= 12, 'the host names keep a readable size');
-    // keyboard and screen reader order: the copy, the network and its photos, then the booking button
-    assert.equal(await main.locator('.hero-orb .wrap').evaluate((wrap) => [...wrap.children].map((el) => el.className).join(' > ')), 'hero-copy > service-orb > actions');
-    assert.ok(drawn.branches.every((b) => b.ink > 0), 'the network carries on to every photo');
-    assert.ok(drawn.hubBelowCopy > graph.y && drawn.hubBelowCopy < graph.y + graph.height, 'your business is inside the orb');
-    const thumbnails = main.locator('.orb-thumb');
-    const dialog = main.getByRole('dialog');
-    for (let i = 0; i < names.length; i++) {
-      const thumb = thumbnails.nth(i);
-      await thumb.locator('img').evaluate(img => img.decode());
-      const tile = await thumb.boundingBox();
-      assert.ok(tile.y >= graph.y + graph.height, 'services are outside the host network');
-      assert.ok(tile.width >= 44 && tile.height >= 44, 'each photo is an easy target to enlarge');
-      assert.ok(await thumb.locator('picture').evaluate((p) => parseFloat(getComputedStyle(p, '::after').width) >= 24), 'each photo shows an enlarge badge');
-      const photo = await thumb.locator('picture').boundingBox();
-      assert.ok(Math.abs(drawn.branches[i].x - (photo.x + photo.width / 2)) < 1.5);
-      assert.ok(Math.abs(drawn.branches[i].y - photo.y) < 1.5, 'each branch meets its photo');
-      assert.equal(await services.nth(i).evaluate(link => getComputedStyle(link).textDecorationLine), 'none');
-      // the first photo opens from the keyboard, the others with a click or tap
-      if (i === 0) { await thumb.focus(); await s.page.keyboard.press('Enter'); } else await thumb.click();
-      assert.equal(await dialog.getByRole('heading').innerText(), names[i]);
-      if (motion === 'reduce') assert.equal(await dialog.evaluate((d) => d.getAnimations({ subtree: true }).length), 0, 'reduced motion: the preview opens without animating');
-      assert.equal(await dialog.getByRole('link').getAttribute('href'), await services.nth(i).evaluate(link => link.href));
-      assert.equal(await dialog.locator('img').evaluate(async img => { await img.decode(); return img.naturalWidth > 600; }), true);
-      if (i === 2) assert.deepEqual(await dialog.locator('img').evaluate((img) => [img.naturalWidth, img.naturalHeight]), [720, 686], 'the shoot opens in its full framing');
-      const large = await dialog.locator('img').boundingBox();
-      assert.ok(large.height > tile.height * 2);
-      if (i === 1) await s.page.keyboard.press('Escape');
-      else await dialog.getByRole('button', { name: 'Close' }).click();
-      assert.equal(await dialog.isVisible(), false);
-      assert.equal(await thumb.evaluate(link => link === document.activeElement), true);
-    }
-    assert.equal(await main.getByRole('link', { name: 'Find your industry' }).getAttribute('href'), '/industries');
-    const gallery = main.locator('#dashboard');
-    const networkShot = gallery.getByRole('link', { name: 'Open full-size owner Network screen' });
-    assert.equal(await networkShot.isVisible(), true);
-    const routeShot = gallery.getByRole('link', { name: 'Open full-size owner Routes screen' });
-    assert.equal(await routeShot.isVisible(), false);
-    await gallery.locator('summary').click();
-    assert.equal(await routeShot.isVisible(), true);
-    if (LOCKED) {
-      const images = await gallery.locator('a.managed-photo img').all();
-      assert.equal(images.length, 3);
-      for (const image of images) {
-        await image.scrollIntoViewIfNeeded();
-        await image.evaluate((img) => img.decode());
-      }
-    }
-    assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px`);
-    if (width >= 760 && width < 1000) await s.page.getByRole('button', { name: 'Menu' }).click();
-    await s.page.getByRole('link', { name: 'Services', exact: true }).click();
-    assert.equal(new URL(s.page.url()).pathname, '/services');
-    assert.equal(new URL(s.page.url()).hash, '');
-    assert.equal(await s.page.evaluate(() => scrollY), 0);
-    await s.page.reload();
-    assert.equal(await s.page.locator('.tabbar [aria-current="page"]').getAttribute('href'), '/services');
-    assert.equal(await main.locator('h1').innerText(), 'Our services');
-    for (const photo of await main.locator('.service-photo img').all()) {
-      await photo.scrollIntoViewIfNeeded();
-      await photo.evaluate((img) => img.decode());
-    }
-    await s.page.locator('.site-header .btn-book').click();
-    assert.equal(new URL(s.page.url()).pathname, '/contact');
-    assert.equal(await s.page.locator('input[name="dinner"]:checked').count(), 0);
+    // the key says what the map shows, right above it
+    assert.deepEqual(await main.locator('.hood-key li').allInnerTexts(), ['Your business', '20 host businesses within 10 miles']);
+    assert.ok((await main.locator('.hood-key').boundingBox()).y < (await main.locator('.hood-map').boundingBox()).y);
+    assert.equal(await main.locator('.hood-ring').innerText(), '10 MILES', 'the ring is labeled (text-transform: uppercase)');
+    assert.equal(await main.locator('.hood-pin').count() + await main.locator('.hood-mini').count(), 20, '20 host pins');
+    assert.equal(await main.locator('.hood-link').innerText(), 'Referral partners');
+    // every pin, label and line stays whole and clear, on every screen
+    const layout = await mapLayout(s.page);
+    assert.deepEqual(layout.outside, [], `${width}px: cut off by the map's edge`);
+    assert.deepEqual(layout.overlaps, [], `${width}px: covering each other`);
+    assert.ok(layout.pinFont >= 13, 'the host names keep a readable size');
+    // exactly one host is selected: the regular dentist, whose card shows, with the dentist line at full strength
+    const pressed = () => main.locator('.hood-pin[aria-pressed="true"]').evaluateAll((pins) => pins.map((pin) => pin.dataset.host));
+    const shown = () => main.locator('.hood-card-item:not([hidden])').evaluateAll((cards) => cards.map((card) => card.dataset.host));
+    const stroke = () => main.locator('.m-link').evaluate((path) => getComputedStyle(path).stroke);
+    assert.deepEqual(await pressed(), ['dentist']);
+    assert.deepEqual(await shown(), ['dentist']);
+    assert.equal(await main.locator('.hood-card-item:not([hidden]) .hood-card-k').innerText(), '8 MILES AWAY');
+    assert.equal(await stroke(), 'rgb(138, 106, 44)');
+    // a tap or click chooses another host; the arrow keys move along
+    await main.getByRole('button', { name: 'Coffee shop' }).click();
+    assert.deepEqual(await pressed(), ['coffee']);
+    assert.deepEqual(await shown(), ['coffee']);
+    assert.notEqual(await stroke(), 'rgb(138, 106, 44)', 'the dentist line steps back while another host is chosen');
+    await s.page.keyboard.press('ArrowRight');
+    assert.deepEqual(await pressed(), ['pilates']);
+    assert.equal(await s.page.evaluate(() => document.activeElement.dataset.host), 'pilates');
+    await main.getByRole('button', { name: 'Specialty dentist' }).click();
+    assert.match(await main.locator('.hood-card-item:not([hidden]) .hood-card-link').innerText(), /^Referral partner of the regular dentist: /);
+    assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px: no sideways scroll`);
     assert.deepEqual([...s.jsErrors, ...s.missing, ...s.outside], []);
     await s.close();
   }
 });
 
-await scenario('on the narrowest phones the orb keeps its size and every name clear (280px to 309px)', async () => {
-  // A smaller orb would only crowd names that keep their size, so the orb never drops below 78px.
+await scenario('on the narrowest phones the map keeps every pin and name whole and clear (280px to 309px)', async () => {
   for (const [width, height] of [[280, 653], [290, 640], [300, 640], [309, 700]]) {
-    const s = await open({ path: '/', width, height, motion: 'reduce' });
-    const r = await s.page.locator('.orb-canvas').evaluate((canvas) => {
-      const L = canvas.orbLayout(), W = canvas.getBoundingClientRect().width;
-      const pills = [L.hub.pill, ...L.hosts.map((h) => h.pill)];
-      const marks = L.hosts.map((h) => [h.x - 7, h.y - 7, h.x + 7, h.y + 7]);
-      const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-      return { R: L.R, fs: L.fs, clear: pills.every((a, i) => pills.every((b, j) => i === j || !hit(a, b)) && marks.every((m) => !hit(a, m))),
-        inside: pills.every((b) => b[0] >= 0 && b[2] <= W && b[1] >= 0 && b[3] <= L.base),
-        past: [L.anchors[0], L.anchors[2]].every((a) => Math.abs(a.x - L.cx) > L.R + 8) };
-    });
-    assert.ok(r.R >= 78 && r.fs >= 12, `${width}px: the orb and its names keep their size`);
-    assert.ok(r.clear && r.inside, `${width}px: no name covers another name or a marker, and none is cut off`);
-    assert.ok(r.past, `${width}px: the outer photo branches still reach past the orb`);
+    const s = await open({ path: '/', width, height });
+    const layout = await mapLayout(s.page);
+    assert.deepEqual(layout.outside, [], `${width}px: cut off by the map's edge`);
+    assert.deepEqual(layout.overlaps.filter((pair) => !/small pin/.test(pair)), [], `${width}px: a name or pin covers another`);
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px: no sideways scroll`);
     await s.close();
   }
@@ -664,14 +581,13 @@ await scenario('no text is underlined; links in sentences stand out by colour an
   }
 });
 
-await scenario('without JavaScript the homepage lists the hosts and the photos open full size', async () => {
+await scenario('without JavaScript the homepage map still shows the hosts and the regular dentist card', async () => {
   const s = await open({ path: '/', width: 390, height: 844, js: false });
   const main = s.page.locator('main');
-  assert.equal(await main.locator('.orb-canvas').isVisible(), false);
-  assert.equal(await main.locator('.orb-hub-label').innerText(), 'Your business');
-  assert.deepEqual(await main.locator('.orb-hosts li').allInnerTexts(), ['Cafés', 'Clinics', 'Boutiques', 'Gyms', 'Salons', 'Bakeries']);
-  assert.deepEqual(await main.locator('.orb-thumb').evaluateAll((links) => links.map((link) => new URL(link.href).pathname)),
-    ['/assets/img/med-spa-referral-1312.jpg', '/assets/img/owner-interview-room-960.jpg', '/assets/img/dental-social-shoot-720.jpg']);
+  assert.equal(await main.locator('.hood-pin').count(), 5);
+  assert.equal(await main.locator('.hood-mini').count(), 15);
+  assert.deepEqual(await main.locator('.hood-card-item:not([hidden]) .hood-card-name').allInnerTexts(), ['Regular dentist']);
+  assert.equal(await main.locator('.hood-link').isVisible(), true);
   assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual([...s.missing, ...s.outside], []);
   await s.close();
@@ -683,13 +599,14 @@ await scenario('fresh navigation starts at the top and Back restores the previou
     await s.page.locator('#services').evaluate((link) => link.scrollIntoView({ block: 'start' }));
     const before = await s.page.evaluate(() => scrollY);
     assert.ok(before > 100);
+    const next = await s.page.locator('#services').getAttribute('href');
     await s.page.locator('#services').click();
-    await s.page.waitForURL('**/services');
+    await s.page.waitForURL('**' + next);
     assert.equal(await s.page.evaluate(() => scrollY), 0);
     await s.page.goBack();
     await s.page.waitForFunction((y) => Math.abs(scrollY - y) < 5, before);
     await s.page.goForward();
-    assert.equal(new URL(s.page.url()).pathname, '/services');
+    assert.equal(new URL(s.page.url()).pathname, next);
     assert.equal(await s.page.evaluate(() => scrollY), 0);
     await s.close();
   }
@@ -707,7 +624,7 @@ await scenario('old service and video bookmarks open the right page with their q
 await scenario('the video offer opens the correct booking form and carries its topic through submission', async () => {
   const s = await open({ width: 390 });
   await s.page.goto(BASE + '/');
-  await s.page.getByRole('link', { name: 'Meet the Owner interview', exact: true }).click();
+  await s.page.locator('.hero-film').getByRole('link', { name: 'Meet the Owner interviews', exact: true }).click();
   assert.equal(new URL(s.page.url()).pathname, '/owner-interview');
   assert.equal(new URL(s.page.url()).hash, '');
   const main = s.page.locator('main');
@@ -772,16 +689,25 @@ await scenario('historic pricing links reach contact and old directory bookmarks
 });
 
 await scenario('the portal tour displays the front desk, form and verified owner and runner screens', async () => {
-  for (const width of [390, 1280]) {
+  for (const width of [390, 820, 1280]) {
     const s = await open({ path: '/portals', width, height: 900 });
     const srcs = await s.page.$$eval('main img', (l) => l.map((i) => i.getAttribute('src')));
-    assert.ok(srcs.every((u) => !/portal2-|portal3-(phone-owner-overview|runner-week|phone-runner-route)/.test(u)), `${width}px: no old dashboard screens`);
-    for (const n of ['portal3-desk-inbox', 'portal3-phone-desk-status', 'portal3-phone-form']) assert.ok(srcs.some((u) => u.includes(n)), `${width}px: ${n}`);
+    assert.ok(srcs.every((u) => !/portal2-|portal3-/.test(u)), `${width}px: no old dashboard or legacy front desk screens`);
+    /* December 5, 2026: the current Front Desk (Callbacks and Walk-ins) and the customer's callback form, fictional */
+    for (const n of ['fd-form-phone', 'fd-callbacks-phone', 'fd-callbacks-desktop', 'fd-walkins-phone']) assert.ok(srcs.some((u) => u.includes(n)), `${width}px: ${n}`);
     for (const i of await s.page.locator('main img').all()) {
       if (!(await i.isVisible())) continue;
       await i.scrollIntoViewIfNeeded();
       await s.page.waitForFunction((el) => el.complete && el.naturalWidth > 0, await i.elementHandle());
     }
+    /* the front desk section shows both lists at every size: below 760px the Callbacks frame turns into a phone and loads
+       the phone capture, beside the Walk-ins phone, and below 560px the two phones stack so each screen stays readable
+       (at least 200px wide); wider, the browser frame shows the desktop capture */
+    const desk = await s.page.$$eval('#front-desk img', (l) => l.map((i) => { const r = i.getBoundingClientRect(); return { cur: i.currentSrc, w: Math.round(r.width), h: Math.round(r.height) }; }));
+    assert.equal(desk.length, 2, `${width}px: Callbacks and Walk-ins`);
+    assert.ok(desk.every((d) => d.w >= (width < 560 ? 200 : 120) && d.h > 0), `${width}px: both shown, wide enough to read, ${JSON.stringify(desk)}`);
+    assert.match(desk[0].cur, width < 760 ? /fd-callbacks-phone-/ : /fd-callbacks-desktop-/, `${width}px: the Callbacks capture for this size`);
+    assert.match(desk[1].cur, /fd-walkins-phone-/, `${width}px: Walk-ins`);
     if (!LOCKED) assert.equal(await s.page.locator('#owner img, #runner img').count(), 0, 'the owner and runner slots stay empty');
     else assert.ok(await s.page.locator('#owner img[src*="/managed-owner-"]').count() >= 2 && await s.page.locator('#runner img[src*="/managed-runner-"]').count() >= 1, 'the verified screenshots');
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px: no sideways scroll`);

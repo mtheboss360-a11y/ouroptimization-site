@@ -11,9 +11,10 @@ What it does:
 1. Reads each file with `git show <commit>:<path>` (it fetches origin first if the commit is not present).
 2. Writes responsive copies to assets/img/managed-<name>-<width>.{avif,webp,jpg}: 800, 1280 and 1920 wide for a
    wide screen, 390 and 780 wide for a phone screen, never wider than the source.
-3. Fills the slots between <!-- slot:managed-...:start --> and <!-- slot:managed-...:end --> in index.html (the home
-   page gallery) and portals.html (the owner and runner sections, and the runner phone in the hero when the runner
-   screen is a phone screen), using the alt text and captions in tools/portal-shots.json. It refuses to run while
+3. Fills the slots between <!-- slot:managed-...:start --> and <!-- slot:managed-...:end --> in portals.html (the
+   owner and runner sections, and the runner phone in the hero when the runner screen is a phone screen). Since the
+   December 2026 redesign the home page shows the sign, the callback form and the front desk instead, and links to
+   /portals for these screens, using the alt text and captions in tools/portal-shots.json. It refuses to run while
    any alt text there is empty: write each one after looking at the image.
 4. Records the commit, paths, sizes and sha256 of each source in tools/portal-shots.lock.json.
 Run the tests afterwards (tests/site.test.mjs checks the gallery against the lock file).
@@ -119,23 +120,6 @@ def main():
                 f'<a class="managed-photo" href="/{original}" aria-label="Open full-size {esc(m["label"])}">{picture(n, made[n], esc(m["alt"]), sizes)}</a>'
                 f'<figcaption><strong>{m["title"]}</strong> {m["caption"]}</figcaption></figure>')
 
-    home = (ROOT / 'index.html').read_text()
-    # Show the network immediately, with the two supporting screenshots in a native disclosure.
-    home_sizes = '(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)'
-    home_figures = {
-        name: figure(name, "pgal-shot pgal-phone" if portrait(name) else "pgal-shot", home_sizes)
-        for name in NAMES
-    }
-    gallery = (
-        f'\n        {home_figures["owner-network"]}\n'
-        '        <details class="portal-more">\n'
-        '          <summary>See the routes and runner schedule</summary>\n'
-        f'          <div>{home_figures["owner-routes"]}{home_figures["runner"]}</div>\n'
-        '        </details>'
-    )
-    home = fill(home, 'managed-gallery', gallery)
-    (ROOT / 'index.html').write_text(home)
-
     portals = (ROOT / 'portals.html').read_text()
     portals = fill(portals, 'managed-owner', ''.join(f'\n      {figure(n, "pr-shot" + (" pr-shot-phone" if portrait(n) else ""), "(min-width:1000px) 560px, calc(100vw - 40px)")}' for n in ('owner-network', 'owner-routes')))
     portals = fill(portals, 'managed-runner', f'\n      {figure("runner", "pr-shot" + (" pr-shot-phone" if portrait("runner") else ""), "(min-width:1000px) 560px, calc(100vw - 40px)")}')
@@ -145,7 +129,7 @@ def main():
 
     (ROOT / 'tools' / 'portal-shots.lock.json').write_text(json.dumps(lock, indent=2) + '\n')
     print(json.dumps({n: [lock['images'][n]['width'], lock['images'][n]['height'], lock['images'][n]['path']] for n in NAMES}, indent=2))
-    print('Filled the home page gallery and the /portals slots. Now run the tests.')
+    print('Filled the /portals slots. Now run the tests.')
 
 
 if __name__ == '__main__':

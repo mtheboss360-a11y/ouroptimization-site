@@ -52,12 +52,16 @@ export const SLOGAN = 'Your local public relations team.';
 export const OG_ALT = 'A Glow Aesthetics Med Spa referral stand with a QR code on the front desk at Glendale Heights Family Dental.';
 /* The old offer, retired on December 2, 2026: these appear on no served page except the attorney's terms. */
 export const OLD_OFFER = /\btrial\b|first-month|Neighbou?rhood plan|Community plan|\b(5|five) businesses per route|\bper route\b|up to (5|five) businesses for a route|\b(your|our) team visits\b|Your team or ours|tap-to-schedule|30-day|within 30 days|fee comes back|refund|money back|priced on a call|included in your plan|at no charge|founding/i;
-/* The old dashboard screenshots: never on any page again. The /portals front desk and form screens (portal3-desk-inbox,
-   portal3-phone-desk-status, portal3-phone-form) are fictional and stay. */
-export const OLD_SHOTS = /\/assets\/img\/(portal2-|portal3-phone-owner-overview|portal3-runner-week|portal3-phone-runner-route|portal-(leads|months|neighborhoods|overview|phone|timeline)\b)/;
-export const FICTIONAL_SHOTS = ['portal3-desk-inbox', 'portal3-phone-desk-status', 'portal3-phone-form'];
-/* The portal screenshot slots, filled only by tools/import-portal-shots.py from the verified portal commit. */
-export const SLOTS = { 'index.html': ['managed-gallery'], 'portals.html': ['managed-owner', 'managed-runner', 'managed-runner-fan'] };
+/* The old dashboard screenshots: never on any page again. December 5, 2026: that includes every portal3 screen. The
+   last ones (portal3-desk-inbox, portal3-phone-desk-status, portal3-phone-form) showed a front desk the portal no longer
+   has (status buttons and notes), and gave way to captures of the current Front Desk. */
+export const OLD_SHOTS = /\/assets\/img\/(portal2-|portal3-|portal-(leads|months|neighborhoods|overview|phone|timeline)\b)/;
+/* The current Front Desk (only two tabs, Callbacks and Walk-ins) and the public callback form a customer opens from a
+   stand, captured with a fictional practice, hosts and customers (December 5, 2026). /portals shows all four. */
+export const FICTIONAL_SHOTS = ['fd-form-phone', 'fd-callbacks-phone', 'fd-callbacks-desktop', 'fd-walkins-phone'];
+/* The portal screenshot slots, filled only by tools/import-portal-shots.py from the verified portal commit. They live on
+   /portals; since the December 2026 redesign Home shows the sign, the callback form and the front desk, and links there. */
+export const SLOTS = { 'portals.html': ['managed-owner', 'managed-runner', 'managed-runner-fan'] };
 export function slot(src, name) {
   const m = new RegExp(`<!-- slot:${name}:start[^>]*-->([\\s\\S]*?)<!-- slot:${name}:end -->`).exec(src);
   return m ? m[1] : null;
