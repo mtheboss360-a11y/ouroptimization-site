@@ -65,7 +65,7 @@ The healthcare pages (med-spas, dental, chiropractic-physical-therapy) carry `<!
 
 ## Homepage orb and video-page photography
 
-The homepage half orb connects three photo thumbnails to the “Your business” hub. Each thumbnail opens a larger photo, and its caption links to the service page. The interview room illustrates Meet the Owner. The on-site dental shoot illustrates social media videos. The countertop gallery and ACME Dentistry reception shoot also appear below the hero. The owner network screenshot is visible by default, with the routes and runner screenshots available on request in the same section. Add client video examples only when supplied.
+The homepage half orb connects “Your business” to six example host types. A gold line runs from the business past the orb to all three service photos. Each thumbnail opens a larger photo, and its caption links to the service page. The interview room illustrates Meet the Owner. The on-site dental shoot illustrates social media videos. The countertop gallery and ACME Dentistry reception shoot also appear below the hero. The owner network screenshot is visible by default, with the routes and runner screenshots available on request in the same section. Add client video examples only when supplied.
 
 ## Portal screenshots
 
