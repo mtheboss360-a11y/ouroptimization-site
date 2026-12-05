@@ -468,76 +468,92 @@ const LOCKED = existsSync(new URL('../tools/portal-shots.lock.json', import.meta
 async function mapLayout(page) {
   return page.evaluate(() => {
     const R = (el) => el.getBoundingClientRect();
+    const shown = (el) => getComputedStyle(el).display !== 'none' && R(el).width > 0;
     const mb = R(document.querySelector('.hood-map'));
     const items = [];
-    document.querySelectorAll('.hood-pin').forEach((el) => items.push({ id: el.dataset.host + ' pin', g: el.dataset.host, b: R(el.querySelector('.hood-pin-mark')) }, { id: el.dataset.host + ' label', g: el.dataset.host, b: R(el.querySelector('.hood-pin-name')) }));
+    document.querySelectorAll('.hood-host').forEach((el) => {
+      items.push({ id: el.dataset.host + ' pin', g: el.dataset.host, b: R(el.querySelector('.hood-host-mark')) });
+      const name = el.querySelector('.hood-host-name');
+      if (shown(name)) items.push({ id: el.dataset.host + ' label', g: el.dataset.host, b: R(name) });
+    });
     items.push({ id: 'your business pin', g: 'you', b: R(document.querySelector('.hood-you-mark')) }, { id: 'your business label', g: 'you', b: R(document.querySelector('.hood-you-name')) });
-    document.querySelectorAll('.hood-mini svg').forEach((el, i) => items.push({ id: 'small pin ' + i, g: 'mini' + i, b: R(el) }));
     for (const sel of ['.hood-ring', '.hood-link', '.hood-cap']) items.push({ id: sel, g: sel, b: R(document.querySelector(sel)) });
-    document.querySelectorAll('.m-label text, .m-north').forEach((el) => items.push({ id: 'map text ' + el.textContent, g: 'svg' + el.textContent, b: R(el) }));
+    document.querySelectorAll('.m-label text, .m-north').forEach((el) => items.push({ id: 'map text ' + el.textContent, g: 'svg' + el.textContent, b: R(el), svg: true }));
     const outside = items.filter(({ b }) => b.left < mb.left || b.right > mb.right || b.top < mb.top || b.bottom > mb.bottom).map((x) => x.id);
     const overlaps = [];
     for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
       const A = items[i], C = items[j], a = A.b, c = C.b;
-      if (A.g !== C.g && a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top) overlaps.push(A.id + ' / ' + C.id);
+      if (A.g !== C.g && !(A.svg && C.svg) && a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top) overlaps.push(A.id + ' / ' + C.id);
     }
-    return { outside, overlaps, pinFont: parseFloat(getComputedStyle(document.querySelector('.hood-pin-name')).fontSize) };
+    const names = [...document.querySelectorAll('.hood-host-name')].filter(shown);
+    const list = document.querySelector('.hood-list');
+    return {
+      outside, overlaps, mapWidth: mb.width, names: names.length,
+      nameFont: names.length ? Math.min(...names.map((el) => parseFloat(getComputedStyle(el).fontSize))) : 0,
+      numbers: [...document.querySelectorAll('.hood-host-n')].map((el) => el.textContent).join(','),
+      listShown: R(list).height > 20, listFont: parseFloat(getComputedStyle(list).fontSize),
+    };
   });
 }
+const ONE_TO_20 = Array.from({ length: 20 }, (_, i) => i + 1).join(',');
 
-await scenario('the homepage hero: the headline, the referral line and an example area map with 20 hosts within 10 miles', async () => {
+await scenario('the homepage hero: the headline, the referral line, the stands we design and an example area map with 20 named hosts within 10 miles', async () => {
   // phone sizes include real browser heights once the address and tool bars are counted
   for (const [width, height] of [[320, 640], [360, 740], [375, 635], [390, 844], [414, 715], [540, 720], [768, 1024], [1024, 768], [1280, 800], [1440, 900]]) {
     const s = await open({ path: '/', width, height });
     const main = s.page.locator('main');
     assert.equal((await main.locator('h1').textContent()).trim(), 'Your local public relations team.');
     assert.deepEqual(await main.locator('.hero-copy p').allInnerTexts(), ['Local referral partnerships created, tracked and maintained for you.'], 'only the referral line under the headline');
-    assert.doesNotMatch(await main.innerText(), /relevant in your community|Example host|\$\s*\d/);
+    assert.doesNotMatch(await main.innerText(), /relevant in your community|Example host|miles away|\$\s*\d/);
     const tabbar = await s.page.locator('.tabbar').boundingBox();
     const fold = tabbar && tabbar.y > 0 && tabbar.y < height ? tabbar.y : height;
     const line = await main.locator('.hero-referral').boundingBox();
     assert.ok(line.y >= 0 && line.y + line.height <= fold, `${width}x${height}: the referral partnership line is visible on entry`);
+    // the stands we design: a real photo, loaded, right under the call button
+    const stand = main.locator('.hero-stand');
+    assert.equal(await stand.locator('strong').innerText(), 'We design your stands.');
+    assert.ok(await stand.locator('img').evaluate((img) => img.decode().then(() => img.naturalWidth > 0 && /\/assets\/img\/stand-pair-\d+\.(avif|webp|jpg)$/.test(img.currentSrc), () => false)), `${width}px: the stand photo loads`);
+    const [button, standBox] = [await main.locator('#home-hero .actions .btn').boundingBox(), await stand.locator('img').boundingBox()];
+    assert.ok(standBox.y > button.y && standBox.width >= 118, `${width}px: the stand photo sits under the call button at a readable size`);
     // the key says what the map shows, right above it
     assert.deepEqual(await main.locator('.hood-key li').allInnerTexts(), ['Your business', '20 host businesses within 10 miles']);
     assert.ok((await main.locator('.hood-key').boundingBox()).y < (await main.locator('.hood-map').boundingBox()).y);
     assert.equal(await main.locator('.hood-ring').innerText(), '10 MILES', 'the ring is labeled (text-transform: uppercase)');
-    assert.equal(await main.locator('.hood-pin').count() + await main.locator('.hood-mini').count(), 20, '20 host pins');
+    assert.equal(await main.locator('.hood-host').count(), 20, '20 host pins');
     assert.equal(await main.locator('.hood-link').innerText(), 'Referral partners');
-    // every pin, label and line stays whole and clear, on every screen
+    assert.equal(await main.locator('.m-link').evaluate((path) => getComputedStyle(path).stroke), 'rgb(138, 106, 44)', 'the dentist line at full strength');
+    assert.equal(await main.locator('#home-hero button').count(), 0, 'nothing to choose: every host shows at once');
+    // every pin, name and line stays whole and clear, on every screen
     const layout = await mapLayout(s.page);
     assert.deepEqual(layout.outside, [], `${width}px: cut off by the map's edge`);
     assert.deepEqual(layout.overlaps, [], `${width}px: covering each other`);
-    assert.ok(layout.pinFont >= 13, 'the host names keep a readable size');
-    // exactly one host is selected: the regular dentist, whose card shows, with the dentist line at full strength
-    const pressed = () => main.locator('.hood-pin[aria-pressed="true"]').evaluateAll((pins) => pins.map((pin) => pin.dataset.host));
-    const shown = () => main.locator('.hood-card-item:not([hidden])').evaluateAll((cards) => cards.map((card) => card.dataset.host));
-    const stroke = () => main.locator('.m-link').evaluate((path) => getComputedStyle(path).stroke);
-    assert.deepEqual(await pressed(), ['dentist']);
-    assert.deepEqual(await shown(), ['dentist']);
-    assert.equal(await main.locator('.hood-card-item:not([hidden]) .hood-card-k').innerText(), '8 MILES AWAY');
-    assert.equal(await stroke(), 'rgb(138, 106, 44)');
-    // a tap or click chooses another host; the arrow keys move along
-    await main.getByRole('button', { name: 'Coffee shop' }).click();
-    assert.deepEqual(await pressed(), ['coffee']);
-    assert.deepEqual(await shown(), ['coffee']);
-    assert.notEqual(await stroke(), 'rgb(138, 106, 44)', 'the dentist line steps back while another host is chosen');
-    await s.page.keyboard.press('ArrowRight');
-    assert.deepEqual(await pressed(), ['pilates']);
-    assert.equal(await s.page.evaluate(() => document.activeElement.dataset.host), 'pilates');
-    await main.getByRole('button', { name: 'Specialty dentist' }).click();
-    assert.match(await main.locator('.hood-card-item:not([hidden]) .hood-card-link').innerText(), /^Referral partner of the regular dentist: /);
+    assert.equal(layout.numbers, ONE_TO_20);
+    if (layout.mapWidth >= 520) {
+      // wide maps: all 20 names on the map, the list kept for screen readers only
+      assert.equal(layout.names, 20, `${width}px: every host named on the map`);
+      assert.ok(layout.nameFont >= 12, 'the host names keep a readable size');
+      assert.equal(layout.listShown, false);
+    } else {
+      // phones: numbered pins, and the 20 names in a list under the map
+      assert.equal(layout.names, 0);
+      assert.equal(layout.listShown, true, `${width}px: the list of hosts shows under the map`);
+      assert.ok(layout.listFont >= 12.8);
+      assert.equal(await main.locator('.hood-list li').count(), 20);
+      assert.ok((await main.locator('.hood-list').boundingBox()).y > (await main.locator('.hood-map').boundingBox()).y);
+    }
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px: no sideways scroll`);
     assert.deepEqual([...s.jsErrors, ...s.missing, ...s.outside], []);
     await s.close();
   }
 });
 
-await scenario('on the narrowest phones the map keeps every pin and name whole and clear (280px to 309px)', async () => {
+await scenario('on the narrowest phones the map keeps every pin whole and clear (280px to 309px)', async () => {
   for (const [width, height] of [[280, 653], [290, 640], [300, 640], [309, 700]]) {
     const s = await open({ path: '/', width, height });
     const layout = await mapLayout(s.page);
     assert.deepEqual(layout.outside, [], `${width}px: cut off by the map's edge`);
-    assert.deepEqual(layout.overlaps.filter((pair) => !/small pin/.test(pair)), [], `${width}px: a name or pin covers another`);
+    assert.deepEqual(layout.overlaps, [], `${width}px: a pin or label covers another`);
+    assert.equal(layout.listShown, true);
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px: no sideways scroll`);
     await s.close();
   }
@@ -581,13 +597,14 @@ await scenario('no text is underlined; links in sentences stand out by colour an
   }
 });
 
-await scenario('without JavaScript the homepage map still shows the hosts and the regular dentist card', async () => {
+await scenario('the homepage map needs no JavaScript: all 20 hosts, the list and the dentist line', async () => {
   const s = await open({ path: '/', width: 390, height: 844, js: false });
   const main = s.page.locator('main');
-  assert.equal(await main.locator('.hood-pin').count(), 5);
-  assert.equal(await main.locator('.hood-mini').count(), 15);
-  assert.deepEqual(await main.locator('.hood-card-item:not([hidden]) .hood-card-name').allInnerTexts(), ['Regular dentist']);
+  assert.equal(await main.locator('.hood-host').count(), 20);
+  assert.equal(await main.locator('.hood-list li').count(), 20);
+  assert.equal(await main.locator('.hood-list').isVisible(), true);
   assert.equal(await main.locator('.hood-link').isVisible(), true);
+  assert.equal(await main.locator('.hero-stand img').isVisible(), true);
   assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual([...s.missing, ...s.outside], []);
   await s.close();

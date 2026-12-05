@@ -13,10 +13,12 @@ const monthly = read('monthly-videos.html');
 const offer = (html) => text(mainOf(html));
 const destinations = (html) => links(html).map((link) => link.href);
 
-const mapScript = read('assets/home-map.js');
-const HOSTS = ['Coffee shop', 'Pilates studio', 'Med spa', 'Specialty dentist', 'Regular dentist'];
+// The 20 kinds of host business on the example map (December 5, 2026): businesses a dental, med spa or clinic
+// owner's patients already visit. No salon.
+const HOSTS = ['Regular dentist', 'Specialty dentist', 'Med spa', 'Pediatric clinic', 'Family doctor', 'Fertility clinic', 'OB-GYN', 'Pharmacy', 'Urgent care', 'Chiropractor',
+  'Physical therapy', 'Eye doctor', 'Dermatology', 'Sleep clinic', 'ENT clinic', 'Daycare', 'Senior living', 'Gym', 'Pilates studio', 'Coffee shop'];
 
-test('the hero keeps the live headline and sets it beside an example area map: 20 hosts within 10 miles (December 5, 2026)', () => {
+test('the hero keeps the live headline and sets it beside an example area map: 20 named hosts within 10 miles (December 5, 2026)', () => {
   const hero = byId(home, 'home-hero');
   assert.equal(text(byId(hero, 'hero-h')), SLOGAN);
   assert.match(hero, /<h1 id="hero-h"><span>Your local<\/span> <em>public relations<\/em> team\.<\/h1>/, 'the gold "public relations" line, as on the live site');
@@ -29,7 +31,7 @@ test('the hero keeps the live headline and sets it beside an example area map: 2
   // The artwork is a map of an example area, not a diagram: roads with names, towns, a forest preserve, a 10-mile ring.
   const figure = /<figure class="hood-map">[\s\S]*?<\/figure>/.exec(hero)[0];
   const svg = /<svg class="hood-art"[^>]*>/.exec(figure)[0];
-  assert.equal(attr(svg, 'aria-hidden'), 'true', 'the drawing is decoration; the key, the caption and the buttons carry the meaning');
+  assert.equal(attr(svg, 'aria-hidden'), 'true', 'the drawing is decoration; the key, the caption and the list carry the meaning');
   const labels = [...figure.matchAll(/<g class="m-label">([\s\S]*?)<\/g>/g)].flatMap((m) => [...m[1].matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map((t) => t[1]));
   assert.ok(labels.filter((name) => /\b(St|Rd)$/.test(name)).length >= 3, 'subtle road labels');
   assert.ok(labels.includes('Forest preserve') && labels.includes('Tollway'));
@@ -37,7 +39,7 @@ test('the hero keeps the live headline and sets it beside an example area map: 2
   assert.match(figure, /<circle class="m-ring" cx="500" cy="450" r="400"/, 'the ring: 400 map units is 10 miles at 40 to the mile');
   assert.match(figure, /<span class="hood-ring"[^>]*>10 miles<\/span>/);
   assert.doesNotMatch(hero, /story-lines|story-gold|story-branch|orb-canvas|service-orb/, 'no line diagram over the map');
-  assert.match(text(/<figcaption class="hood-cap">[\s\S]*?<\/figcaption>/.exec(figure)[0]), /^Example area: your business in the middle, with 20 host businesses within 10 miles of it\./);
+  assert.match(text(/<figcaption class="hood-cap">[\s\S]*?<\/figcaption>/.exec(figure)[0]), /^Example area: your business in the middle and 20 host businesses within 10 miles of it, listed under the map\./);
 
   // The key says it in words, right above the map.
   const key = /<ul class="hood-key"[\s\S]*?<\/ul>/.exec(hero)[0];
@@ -49,57 +51,54 @@ test('the hero keeps the live headline and sets it beside an example area map: 2
   assert.ok(Math.abs(you[1] - 50) <= 0.5 && Math.abs(you[2] - 50) <= 0.5, 'in the middle of the ring');
   assert.match(figure, /<span class="hood-you-name">Your business<\/span>/);
 
-  // 20 hosts in all: five labeled toggle buttons and fifteen small pins, every one inside the ring.
-  const pins = tags(figure, 'button');
-  const minis = [...figure.matchAll(/<span class="hood-mini" style="left:([\d.]+)%;top:([\d.]+)%">/g)];
-  assert.equal(pins.length + minis.length, 20, '20 host businesses on the map');
-  assert.match(/<div class="hood-minis"[^>]*>/.exec(figure)[0], /aria-hidden="true"/);
+  // 20 hosts, each a kind of business, each pin carrying its name and its number in the list; every one inside the ring.
+  const hosts = [...figure.matchAll(/<span class="hood-host" data-host="([a-z]+)" data-side="(left|right)" style="left:([\d.]+)%;top:([\d.]+)%"><span class="hood-host-mark"><svg [^>]*><path [^>]*\/><\/svg><span class="hood-host-n">(\d+)<\/span><\/span><span class="hood-host-name">([^<]+)<\/span><\/span>/g)];
+  assert.equal(hosts.length, 20, '20 host businesses on the map');
+  assert.match(/<div class="hood-hosts"[^>]*>/.exec(figure)[0], /aria-hidden="true"/, 'the pins repeat the list, so screen readers hear the list once');
+  assert.equal(new Set(hosts.map((m) => m[1])).size, 20);
   const inRing = (left, top) => Math.hypot((left - 50) * 10, (top - 50) * 9) < 400;
-  for (const pin of pins) { const [, l, t] = /left:([\d.]+)%;top:([\d.]+)%/.exec(attr(pin, 'style')); assert.ok(inRing(+l, +t), attr(pin, 'data-host') + ' is within 10 miles'); }
-  for (const [, l, t] of minis) assert.ok(inRing(+l, +t), `the small pin at ${l}%, ${t}% is within 10 miles`);
-  assert.deepEqual([...figure.matchAll(/<span class="hood-pin-name">([^<]+)<\/span>/g)].map((m) => m[1]), HOSTS);
-  assert.match(/<div class="hood-pins"[^>]*>/.exec(figure)[0], /role="group" aria-label="Host businesses"/);
-  for (const pin of pins) {
-    assert.equal(attr(pin, 'type'), 'button');
-    assert.equal(attr(pin, 'aria-controls'), 'hood-card');
-    assert.match(attr(pin, 'aria-pressed'), /^(true|false)$/);
-  }
-  assert.equal(pins.filter((pin) => attr(pin, 'aria-pressed') === 'true').length, 1, 'exactly one host is selected');
-  assert.equal(attr(pins.find((pin) => attr(pin, 'aria-pressed') === 'true'), 'data-host'), 'dentist');
+  const names = hosts.map(([, key, , l, t, n, name]) => {
+    assert.ok(inRing(+l, +t), key + ' is within 10 miles');
+    return [n, name];
+  });
+  assert.deepEqual(names.map(([n]) => +n), Array.from({ length: 20 }, (_, i) => i + 1), 'numbered 1 to 20 in order');
+  assert.deepEqual([...names.map(([, name]) => name)].sort(), [...HOSTS].sort(), 'the 20 kinds of business');
+  const tops = hosts.map((m) => +m[4]);
+  assert.deepEqual(tops, [...tops].sort((a, b) => a - b), 'numbered from the top of the map down, so a number is easy to find');
+  for (const want of ['Med spa', 'Pediatric clinic', 'Family doctor', 'Fertility clinic']) assert.ok(HOSTS.includes(want));
   assert.doesNotMatch(hero, /salon/i);
-  assert.doesNotMatch(hero, /Example host/, 'the cards give the distance only');
-  const keys = pins.map((pin) => attr(pin, 'data-host'));
-  assert.equal(new Set(keys).size, 5);
+  assert.doesNotMatch(hero, /<button|aria-pressed|hood-card|miles away|Example host/, 'no buttons and no card: every host is on the map at once');
+
+  // The list under the map: the same 20 names in the same order (shown on phones, where the pins carry numbers).
+  const list = /<ol class="hood-list" aria-label="The 20 host businesses on the map">([\s\S]*?)<\/ol>/.exec(hero);
+  assert.ok(list, 'the list follows the map');
+  assert.ok(hero.indexOf('class="hood-map"') < hero.indexOf('class="hood-list"'));
+  assert.deepEqual([...list[1].matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1]), names.map(([, name]) => name));
 
   // The regular dentist and the specialty dentist are joined by one line, labeled as referral partners.
   assert.equal((figure.match(/<path class="m-link"/g) || []).length, 1, 'one connection on the map, no other lines between pins');
-  const den = /data-host="dentist"[^>]*style="left:([\d.]+)%;top:([\d.]+)%"/.exec(figure), spe = /data-host="specialty"[^>]*style="left:([\d.]+)%;top:([\d.]+)%"/.exec(figure);
+  const at = (key) => hosts.find((m) => m[1] === key).slice(3, 5).map(Number);
   const link = /<path class="m-link" d="M([\d.]+),([\d.]+)Q[\d.]+,[\d.]+ ([\d.]+),([\d.]+)"/.exec(figure);
-  assert.deepEqual([+link[1] / 10, +link[2] / 9, +link[3] / 10, +link[4] / 9].map((n) => Math.round(n * 10) / 10), [+den[1], +den[2], +spe[1], +spe[2]], 'the line runs from the regular dentist pin to the specialty dentist pin');
+  assert.deepEqual([+link[1] / 10, +link[2] / 9, +link[3] / 10, +link[4] / 9].map((n) => Math.round(n * 10) / 10), [...at('dentist'), ...at('specialty')], 'the line runs from the regular dentist pin to the specialty dentist pin');
   assert.match(figure, /<span class="hood-link"[^>]*>Referral partners<\/span>/);
-  assert.match(text(/<figcaption class="hood-cap">[\s\S]*?<\/figcaption>/.exec(figure)[0]), /a line joins the regular dentist and the specialty dentist, which are referral partners/);
+  assert.match(text(/<figcaption class="hood-cap">[\s\S]*?<\/figcaption>/.exec(figure)[0]), /A line joins the regular dentist and the specialty dentist, which are referral partners\.$/);
 
-  // One card per host; the selected host's card is the only one showing.
-  assert.match(hero, /<div class="hood-card" id="hood-card" aria-live="polite">/);
-  const card = byId(hero, 'hood-card');
-  const items = [...card.matchAll(/<div class="hood-card-item" data-host="([a-z]+)"( hidden)?>([\s\S]*?)<\/div>/g)];
-  assert.deepEqual(items.map((m) => m[1]), keys);
-  assert.deepEqual(items.filter((m) => !m[2]).map((m) => m[1]), ['dentist']);
-  for (const [, key, , body] of items) {
-    const ps = [...body.matchAll(/<p(?: class="([^"]+)")?>([\s\S]*?)<\/p>/g)];
-    assert.match(text(ps[0][2]), /^\d miles away$/, key);
-    assert.ok(+text(ps[0][2]).split(' ')[0] <= 10, `${key}: within 10 miles`);
-    assert.equal(text(ps[1][2]), HOSTS[keys.indexOf(key)]);
-    assert.match(text(ps[2][2]), /^Your sign (sits|stands) /, `${key}: where the sign sits on that counter`);
-    assert.match(text(ps[3][2]), /asks you for a call\. Your front desk sees the .+ name on the request\.$/, `${key}: the referral`);
-    const partner = ps.find((p) => p[1] === 'hood-card-link');
-    if (key === 'dentist') assert.match(text(partner[2]), /^Referral partner of the specialty dentist: /);
-    else if (key === 'specialty') assert.match(text(partner[2]), /^Referral partner of the regular dentist: /);
-    else assert.equal(partner, undefined, `${key}: no partner line`);
+  // No script: the map is static.
+  assert.doesNotMatch(home, /home-map\.js/);
+  assert.throws(() => read('assets/home-map.js'), 'the old map script is gone');
+
+  // The stands we design, right under the call button: the Glow Aesthetics pair (the only stand example sitewide).
+  const stand = /<figure class="hero-stand">([\s\S]*?)<\/figure>/.exec(hero);
+  assert.ok(stand, 'a visual of the stands in the hero');
+  assert.ok(hero.indexOf('class="actions"') < hero.indexOf('class="hero-stand"') && hero.indexOf('class="hero-stand"') < hero.indexOf('class="hood"'));
+  const standImg = tags(stand[1], 'img')[0];
+  assert.equal(attr(standImg, 'src'), '/assets/img/stand-pair-480.jpg');
+  assert.match(attr(standImg, 'alt'), /^Two acrylic stands .*Glow Aesthetics Med Spa.*Tap here circle and a QR code/);
+  for (const f of ['stand-pair-320.avif', 'stand-pair-480.avif', 'stand-pair-720.avif', 'stand-pair-320.webp', 'stand-pair-480.webp', 'stand-pair-720.webp']) {
+    assert.match(stand[1], new RegExp('/assets/img/' + f.replace('.', '\\.') + ' '));
+    assert.ok(readFileSync(new URL('../assets/img/' + f, import.meta.url)).length > 5000, f);
   }
-  assert.match(home, /<script src="\/assets\/home-map\.js" defer><\/script>/);
-  assert.match(mapScript, /setAttribute\('aria-pressed'/);
-  assert.match(mapScript, /card\.hidden = /);
+  assert.equal(text(/<figcaption>([\s\S]*?)<\/figcaption>/.exec(stand[1])[1]), 'We design your stands. Customers tap or scan to ask you for a call. Shown: Glow Aesthetics Med Spa.');
   assert.doesNotMatch(offer(home), /invoice|billed at|field stops|allowance|software only|\$\s?\d/i);
   assert.doesNotMatch(offer(home), /western suburbs|chicago|illinois|dupage/i, 'no regional callout on the page');
   assert.doesNotMatch(offer(home), /\bsample\b/i);
@@ -118,7 +117,7 @@ test('the next section is boots on the ground: the real Glow sign, then the fron
   assert.equal(attr(entry, 'src'), '/assets/img/fd-callback-row-564.jpg');
   assert.match(attr(entry, 'alt'), /Callbacks: .*referred by .*Mark as called.*Fictional names\.$/);
   assert.ok(placement.indexOf('proof-photo') < placement.indexOf('proof-receipt'), 'the sign comes first, then the front desk');
-  assert.doesNotMatch(byId(home, 'home-hero'), /med-spa-referral|fd-callback-row/, 'the photo and the entry left the hero');
+  assert.doesNotMatch(byId(home, 'home-hero'), /med-spa-referral|display-medspa|fd-callback-row/, 'the hero shows the stands up close; the photo on the counter and the entry stay here');
 });
 
 test('the supplied dental shoot (720 x 686) is the social media photo, the preview and the Home and Services shoot', () => {
