@@ -19,6 +19,7 @@ test('the hero is the dotted half orb: your business at the centre, six kinds of
   const hero = byId(home, 'home-hero');
   assert.equal(text(byId(hero, 'hero-h')), SLOGAN);
   assert.equal(text(/<div class="hero-copy">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(hero)[1]), 'We keep you relevant in your community, in person and on video.', 'the hero copy stays short');
+  assert.equal(text(/<div class="hero-copy">[\s\S]*?<p class="hero-referral">([\s\S]*?)<\/p>/.exec(hero)[1]), 'Local referral partnerships created, tracked and maintained for you.', 'the full referral partnership line, in the hero');
   const figure = /<figure class="service-orb"[\s\S]*?<\/figure>/.exec(hero)[0];
   const canvas = tags(figure, 'canvas')[0];
   assert.equal(attr(canvas, 'class'), 'orb-canvas');
@@ -94,6 +95,15 @@ test('the dental front-desk stand is the only sign shown and the shoot photo has
     assert.doesNotMatch(read(file), /\/assets\/img\/(display-(?:salon|bakery)|referral-stands|review-stand-ai|review-tag[.-]|visit-tap-)/, file);
   }
   for (const page of [home, field, read('referral-network.html')]) assert.match(page, /display-medspa-/);
+  // the share image too: cropped from the same Glow Aesthetics photo, never the earlier blank acrylic stand
+  for (const { file } of PAGES) {
+    const html = read(file);
+    assert.doesNotMatch(html, /og-local-pr/, file);
+    assert.match(html, /<meta property="og:image" content="https:\/\/ouroptimization\.com\/assets\/img\/og-referral-stand\.jpg">/, file);
+  }
+  const og = readFileSync(new URL('../assets/img/og-referral-stand.jpg', import.meta.url));
+  const ogSof = og.indexOf(Buffer.from([0xff, 0xc2])) > 0 ? og.indexOf(Buffer.from([0xff, 0xc2])) : og.indexOf(Buffer.from([0xff, 0xc0]));
+  assert.deepEqual([og.readUInt16BE(ogSof + 7), og.readUInt16BE(ogSof + 5)], [1200, 630]);
   for (const page of [home, directory]) {
     const figure = [...mainOf(page).matchAll(/<figure\b[^>]*>[\s\S]*?<\/figure>/g)].find(match => match[0].includes('dental-social-shoot-720.jpg'));
     assert.ok(figure);
@@ -147,4 +157,12 @@ test('the homepage opens the industry directory and the verified portal screensh
   assert.match(extra, /<summary>See the routes and runner schedule<\/summary>/);
   assert.deepEqual(destinations(extra), ['/assets/img/managed-network/owner-routes.png', '/assets/img/managed-network/runner.png']);
   assert.ok(destinations(gallery).includes('/portals'));
+});
+
+test('no text on the site is underlined, and links in sentences keep a colour and weight of their own', () => {
+  const css = read('assets/site.css');
+  assert.doesNotMatch(css, /text-decoration(?:-line)?\s*:[^;}]*underline/i, 'no underline rule');
+  assert.doesNotMatch(css, /text-underline-offset|text-decoration-thickness/i);
+  for (const { file } of PAGES) assert.doesNotMatch(read(file), /<u[\s>]|text-decoration\s*:\s*underline/i, file);
+  assert.match(css, /:is\(#main, main\) :is\(p, dd, figcaption, td\) a:not\(\[class\]\) \{ color: #7d6028; font-weight: 650; \}/);
 });

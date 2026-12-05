@@ -1947,6 +1947,8 @@ html:not(.js) .hiw-orb{display:none}
 .hero-orb h1 span { display: block; }
 .pr-home .hero-orb h1 em { display: inline-block; color: var(--pr-gold); }
 .hero-copy p { max-width: 33ch; margin-top: 1rem; color: var(--pr-muted); font-size: clamp(1.05rem, 1.55vw, 1.25rem); line-height: 1.45; text-wrap: pretty; }
+/* The referral partnership line sits right under the community line and reads as the promise. */
+.hero-copy .hero-referral { max-width: 36ch; margin-top: .55rem; color: var(--pr-ink); font-weight: 600; }
 .hero-orb .actions { margin-top: 1.45rem; }
 .hero-orb .actions .btn { flex: 0 1 auto; }
 
@@ -1962,7 +1964,7 @@ html:not(.js) .hiw-orb{display:none}
   --orb-chip: #fff;
   --orb-rule: #D5E0D5;
   position: relative;
-  width: min(100%, 34rem);
+  width: min(100%, 28.5rem);
   min-width: 0;
   margin: 0;
   justify-self: center;
@@ -1970,7 +1972,10 @@ html:not(.js) .hiw-orb{display:none}
 .orb-canvas { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
 .orb-network, .orb-service-key, .orb-services { position: relative; z-index: 1; }
 .orb-network { width: 100%; aspect-ratio: 520 / 250; -webkit-tap-highlight-color: transparent; }
-@media (max-width: 479.98px) { .orb-network { aspect-ratio: 520 / 282; } }  /* room above a narrow orb for its top names */
+@media (max-width: 479.98px) {
+  .orb-network { aspect-ratio: 520 / 262; }  /* room above a narrow orb for its top names */
+  .hero-orb .wrap { padding-top: 1.1rem; }
+}
 /* The canvas draws the hub and host labels; the list stays as their text for no-JS visitors and for the label. */
 .js .orb-hub-label, .js .orb-hosts {
   position: absolute;
@@ -2022,11 +2027,12 @@ html:not(.js) .orb-hosts li { padding: .28rem .7rem; border: 1px solid var(--orb
   z-index: 1;
   top: 0;
   left: 50%;
-  width: 5px;
-  height: 5px;
+  width: 7px;
+  height: 7px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: var(--network-gold);
+  background: var(--orb-gold);
+  box-shadow: 0 0 0 2px #fff;
 }
 .orb-thumb picture {
   display: block;
@@ -2038,18 +2044,16 @@ html:not(.js) .orb-hosts li { padding: .28rem .7rem; border: 1px solid var(--orb
 }
 .orb-thumb img { display: block; width: 100%; border-radius: 7px; }
 .orb-thumb picture::after {
-  content: "+";
+  content: "";
   position: absolute;
-  right: 2px;
-  bottom: 2px;
-  display: grid;
-  place-items: center;
-  width: 1rem;
-  height: 1rem;
+  right: -.45rem;
+  bottom: -.45rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid #fff;
   border-radius: 50%;
-  background: #233f31;
-  color: #fff;
-  font: 600 .85rem/1 var(--sans);
+  background: #233f31 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9'/%3E%3C/svg%3E") center / .78rem no-repeat;
+  box-shadow: 0 2px 6px #13251e40;
 }
 .orb-service-link {
   display: grid;
@@ -2072,21 +2076,29 @@ html:not(.js) .orb-hosts li { padding: .28rem .7rem; border: 1px solid var(--orb
 @media (min-width: 780px) {
   .hero-orb .wrap { grid-template-columns: minmax(0,.91fr) minmax(0,1.09fr); }
 }
+/* One column (phones and small tablets): the headline and both lines, then the orb with all three services,
+   then the booking button (the header keeps its own Book a call), so the services are on screen at once. */
 @media (max-width: 779.98px) {
-  .hero-orb .wrap { gap: 1.4rem; padding-bottom: 1rem; }
-  .pr-home .hero-orb h1 { max-width: 15ch; }
-  .hero-orb .actions { margin-top: 1rem; }
-}
-@media (max-width: 479.98px) and (max-height: 700px) {
-  .hero-orb .wrap { grid-template-areas: "headline" "intro" "network" "booking"; padding-top: 1rem; gap: .4rem; }
+  .hero-orb .wrap { grid-template-areas: "headline" "intro" "referral" "network" "booking"; gap: .75rem; padding-bottom: 1rem; }
   .hero-orb .hero-copy { display: contents; }
-  .pr-home .hero-orb h1 { grid-area: headline; max-width: 100%; font-size: clamp(1.7rem, 7vw, 2rem); }
-  .hero-orb h1 span { display: block; }
-  .hero-copy p { grid-area: intro; margin: 0; max-width: 38ch; font-size: 1rem; line-height: 1.4; }
-  .orb-service-key { height: 1rem; }
+  .pr-home .hero-orb h1 { grid-area: headline; max-width: 15ch; }
+  .hero-copy p { grid-area: intro; margin: 0; }
+  .hero-copy .hero-referral { grid-area: referral; margin: 0; }
   .service-orb { grid-area: network; }
-  .hero-orb .actions { grid-area: booking; margin: 0; }
+  .hero-orb .actions { grid-area: booking; margin: .25rem 0 0; }
 }
+@media (max-width: 479.98px) {
+  .orb-services { margin-top: 14px; }
+  .pr-home .hero-orb h1 { font-size: clamp(2rem, 9vw, 2.4rem); }
+}
+/* Short screens (most phones once the browser bars are counted): a smaller headline and tighter spacing. */
+@media (max-width: 779.98px) and (max-height: 760px) {
+  .hero-orb .wrap { padding-top: 1rem; gap: .4rem; }
+  .pr-home .hero-orb h1 { max-width: 100%; font-size: clamp(1.7rem, 7vw, 2.2rem); }
+  .hero-copy p { max-width: 38ch; font-size: 1rem; line-height: 1.4; }
+  .orb-service-key { height: 1rem; }
+}
+@media (min-width: 340px) and (max-width: 479.98px) and (max-height: 760px) { .orb-network { aspect-ratio: 520 / 240; } }
 
 .orb-preview {
   box-sizing: border-box;
@@ -2271,3 +2283,11 @@ html:has(.orb-preview[open]) { overflow: hidden; }
 .field-video-link{margin:1.25rem 0 0}
 
 .field-results { margin-top: 1rem; text-align: center; }
+
+/* Links inside sentences (December 5, 2026). No text on the site is underlined. A link in running text is set
+   apart from the words around it by the brand gold and a heavier weight, and every link keeps its keyboard
+   focus ring. #main lifts these rules over the older per-section ink links; dark sections use the bright gold. */
+:is(#main, main) :is(p, dd, figcaption, td) a:not([class]) { color: #7d6028; font-weight: 650; }
+:is(#main, main) :is(p, dd, figcaption, td) a:not([class]):hover { color: #202520; }
+:is(#main, main) :is(.bg-ink, .dn-price, .lv-full, .portal-feature) :is(p, dd, figcaption, td) a:not([class]) { color: #eed8a7; }
+:is(#main, main) :is(.bg-ink, .dn-price, .lv-full, .portal-feature) :is(p, dd, figcaption, td) a:not([class]):hover { color: #fff; }

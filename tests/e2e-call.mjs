@@ -465,10 +465,15 @@ await scenario('healthcare pages show the confirmed portal software statement an
 const LOCKED = existsSync(new URL('../tools/portal-shots.lock.json', import.meta.url));
 
 await scenario('the homepage presents all three services and the real portal gallery on desktop and phone', async () => {
-  for (const [width, height, motion] of [[320, 640, 'reduce'], [390, 844, 'no-preference'], [768, 1024, 'reduce'], [1280, 800, 'no-preference'], [1440, 900, 'no-preference']]) {
+  // phone sizes include real browser heights once the address and tool bars are counted
+  for (const [width, height, motion] of [[320, 640, 'reduce'], [360, 740, 'reduce'], [375, 635, 'reduce'], [390, 844, 'no-preference'], [414, 715, 'no-preference'], [430, 740, 'reduce'], [540, 720, 'reduce'], [768, 1024, 'reduce'], [1024, 768, 'reduce'], [1280, 800, 'no-preference'], [1440, 900, 'no-preference']]) {
     const s = await open({ path: '/', width, height, motion });
     const main = s.page.locator('main');
     assert.equal((await main.locator('h1').textContent()).trim(), 'Your local public relations team.');
+    // the community line and the referral partnership line, both in the hero on first load
+    assert.equal(await main.locator('.hero-copy p').first().innerText(), 'We keep you relevant in your community, in person and on video.');
+    const referral = main.locator('.hero-referral');
+    assert.equal(await referral.innerText(), 'Local referral partnerships created, tracked and maintained for you.');
     const services = main.locator('.orb-service-link');
     const names = ['Local referral partnerships', 'Meet the Owner interview', 'Social media videos'];
     assert.deepEqual(await services.allTextContents(), names);
@@ -505,7 +510,7 @@ await scenario('the homepage presents all three services and the real portal gal
         inside: pills.every((b) => b[0] >= 0 && b[2] <= box.width && b[1] >= 0 && b[3] <= L.base),
         inked: [ink(L.hub.x, L.hub.y, 3), ...L.hosts.map((h) => ink(h.x, h.y, 3))],
         branches: L.anchors.map((a) => ({ x: a.x + box.left, y: a.y + box.top, ink: ink(a.x, a.y - 3, 3) })),
-        hubBelowCopy: L.hub.y + box.top
+        hubBelowCopy: L.hub.y + box.top, R: L.R
       };
     });
     assert.equal(drawn.hub, 'Your business');
@@ -518,6 +523,9 @@ await scenario('the homepage presents all three services and the real portal gal
     const tabbar = await s.page.locator('.tabbar').boundingBox();
     const fold = tabbar && tabbar.y > 0 && tabbar.y < height ? tabbar.y : height;
     for (const link of await services.all()) assert.ok((await link.boundingBox()).y + (await link.boundingBox()).height <= fold, `${width}x${height}: services visible on entry`);
+    const line = await referral.boundingBox();
+    assert.ok(line.y >= 0 && line.y + line.height <= fold, `${width}x${height}: the referral partnership line is visible on entry`);
+    assert.ok(drawn.R <= 186, 'a small orb, even on a wide screen');
     assert.ok(drawn.branches.every((b) => b.ink > 0), 'the network carries on to every photo');
     assert.ok(drawn.hubBelowCopy > graph.y && drawn.hubBelowCopy < graph.y + graph.height, 'your business is inside the orb');
     const thumbnails = main.locator('.orb-thumb');
@@ -527,14 +535,19 @@ await scenario('the homepage presents all three services and the real portal gal
       await thumb.locator('img').evaluate(img => img.decode());
       const tile = await thumb.boundingBox();
       assert.ok(tile.y >= graph.y + graph.height, 'services are outside the host network');
+      assert.ok(tile.width >= 44 && tile.height >= 44, 'each photo is an easy target to enlarge');
+      assert.ok(await thumb.locator('picture').evaluate((p) => parseFloat(getComputedStyle(p, '::after').width) >= 24), 'each photo shows an enlarge badge');
       const photo = await thumb.locator('picture').boundingBox();
       assert.ok(Math.abs(drawn.branches[i].x - (photo.x + photo.width / 2)) < 1.5);
       assert.ok(Math.abs(drawn.branches[i].y - photo.y) < 1.5, 'each branch meets its photo');
       assert.equal(await services.nth(i).evaluate(link => getComputedStyle(link).textDecorationLine), 'none');
-      await thumb.click();
+      // the first photo opens from the keyboard, the others with a click or tap
+      if (i === 0) { await thumb.focus(); await s.page.keyboard.press('Enter'); } else await thumb.click();
       assert.equal(await dialog.getByRole('heading').innerText(), names[i]);
+      if (motion === 'reduce') assert.equal(await dialog.evaluate((d) => d.getAnimations({ subtree: true }).length), 0, 'reduced motion: the preview opens without animating');
       assert.equal(await dialog.getByRole('link').getAttribute('href'), await services.nth(i).evaluate(link => link.href));
       assert.equal(await dialog.locator('img').evaluate(async img => { await img.decode(); return img.naturalWidth > 600; }), true);
+      if (i === 2) assert.deepEqual(await dialog.locator('img').evaluate((img) => [img.naturalWidth, img.naturalHeight]), [720, 686], 'the shoot opens in its full framing');
       const large = await dialog.locator('img').boundingBox();
       assert.ok(large.height > tile.height * 2);
       if (i === 1) await s.page.keyboard.press('Escape');
@@ -575,6 +588,44 @@ await scenario('the homepage presents all three services and the real portal gal
     assert.equal(new URL(s.page.url()).pathname, '/contact');
     assert.equal(await s.page.locator('input[name="dinner"]:checked').count(), 0);
     assert.deepEqual([...s.jsErrors, ...s.missing, ...s.outside], []);
+    await s.close();
+  }
+});
+
+await scenario('no text is underlined; links in sentences stand out by colour and weight; keyboard focus is always visible', async () => {
+  const PAGES_TO_CHECK = ['/', '/services', '/field-team', '/referral-network', '/faq', '/about', '/contact', '/portals', '/thanks', '/industries/dental', '/privacy'];
+  for (const [width, height] of [[1280, 800], [390, 844]]) {
+    for (const path of PAGES_TO_CHECK) {
+      const s = await open({ path, width, height });
+      const found = await s.page.evaluate(() => {
+        const underlined = [...document.querySelectorAll('body *')].filter((el) => /underline/.test(getComputedStyle(el).textDecorationLine)).map((el) => el.outerHTML.slice(0, 80));
+        const plain = [...document.querySelectorAll('main a[href]')].filter((a) => {
+          const p = a.parentElement, own = [...p.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 2);
+          if (!own || !/inline/.test(getComputedStyle(a).display) || !/^(P|DD|FIGCAPTION|TD)$/.test(p.tagName)) return false;
+          const c = getComputedStyle(a), pc = getComputedStyle(p);
+          return c.color === pc.color || parseInt(c.fontWeight) < 600;
+        }).map((a) => a.textContent.trim());
+        return { underlined, plain };
+      });
+      assert.deepEqual(found.underlined, [], `${path} at ${width}px: underlined text`);
+      assert.deepEqual(found.plain, [], `${path} at ${width}px: links in sentences that look like plain text`);
+      await s.close();
+    }
+  }
+  for (const [width, height] of [[1280, 800], [390, 844]]) {
+    const s = await open({ path: '/', width, height });
+    const unseen = [];
+    for (let i = 0; i < 30; i++) {
+      await s.page.keyboard.press('Tab');
+      const state = await s.page.evaluate(() => {
+        const el = document.activeElement; if (!el || el === document.body) return null;
+        const c = getComputedStyle(el), within = el.closest('.pg-step-next');
+        const ring = (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0) || c.boxShadow !== 'none' || (within && getComputedStyle(within).outlineStyle !== 'none');
+        return { ring, name: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40) };
+      });
+      if (state && !state.ring) unseen.push(state.name);
+    }
+    assert.deepEqual(unseen, [], `${width}px: every focused control shows a focus ring`);
     await s.close();
   }
 });

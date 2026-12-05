@@ -101,11 +101,12 @@
     if (!box.width || !s.width) return false;
     W = box.width; H = box.height;
     dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+    if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx = s.left - box.left + s.width / 2;
     base = s.bottom - box.top - 2;
-    R = Math.max(70, Math.min(s.height - 8, s.width * .43, 236));
+    R = Math.max(70, Math.min(s.height - 8, s.width * .41, 186));   // a small orb, even on a wide screen
     fs = R < 170 ? 12 : 13;
     const key = figure.querySelector('.orb-service-key');
     split = key ? key.getBoundingClientRect().bottom - box.top + 2 : base + 14;
@@ -116,7 +117,7 @@
     readColors();
     // On the narrowest screens, if a name has no clear spot, use slightly smaller names, then a slightly smaller orb.
     for (let tries = 0; !layout() && tries < 4; tries++) { if (fs > 11) fs = 11; else R *= .94; }
-    const n = Math.round(Math.max(600, Math.min(2200, R * R * .026)));
+    const n = Math.round(Math.max(700, Math.min(2000, R * R * .034)));
     if (n !== pts.length) sphere(n);
     return true;
   }
@@ -163,8 +164,16 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // Dots: strongest at the orb's rim, fading toward its centre so the network inside stays clean. The orb
-    // sits on its base, so nothing below the base is drawn.
+    // A soft shadow where the orb meets the ground, so it sits on the page rather than floating on it.
+    ctx.save(); ctx.translate(cx, base + 1); ctx.scale(1, .085);
+    const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.05);
+    shade.addColorStop(0, 'rgba(18,63,49,.16)'); shade.addColorStop(1, 'rgba(18,63,49,0)');
+    ctx.fillStyle = shade; ctx.beginPath(); ctx.arc(0, 0, R * 1.05, 0, 6.283); ctx.fill();
+    ctx.restore();
+
+    // Dots: strongest at the orb's rim, fading toward its centre so the network inside stays clean. Depth
+    // gives it volume: dots on the near side are larger and darker, dots on the far side small and faint.
+    // The orb sits on its base, so nothing below the base is drawn.
     const cr = Math.cos(rot), sr = Math.sin(rot), tilt = -0.32, ct = Math.cos(tilt), st = Math.sin(tilt);
     ctx.fillStyle = colors.dot;
     for (const [x0, y0, z0, k] of pts) {
@@ -172,9 +181,9 @@
       const y2 = y0 * ct - z1 * st, z2 = y0 * st + z1 * ct;
       const px = cx + x1 * R, py = base + y2 * R;
       if (py > base - 1 || px < -2 || px > W + 2 || py < -2) continue;
-      const e = clamp((Math.hypot(x1, y2) - 0.3) / 0.65), edge = e * e * (3 - 2 * e);
-      ctx.globalAlpha = (0.05 + 0.95 * edge) * (0.6 + 0.4 * (z2 + 1) / 2) * (0.5 + 0.5 * k) * .9;
-      ctx.beginPath(); ctx.arc(px, py, 1.1, 0, 6.283); ctx.fill();
+      const e = clamp((Math.hypot(x1, y2) - 0.3) / 0.65), edge = e * e * (3 - 2 * e), near = (z2 + 1) / 2;
+      ctx.globalAlpha = (0.06 + 0.94 * edge) * (0.3 + 0.7 * near) * (0.55 + 0.45 * k);
+      ctx.beginPath(); ctx.arc(px, py, 0.6 + 0.9 * near, 0, 6.283); ctx.fill();
     }
     if (t < 0) { ctx.globalAlpha = 1; return; }
 
@@ -232,8 +241,11 @@
     // your business: first on the orb, a ripple as it arrives and a soft one as each host connects
     ripple(t, hub.x, hub.y, 0, 11, 52, .7, colors.gold);
     hosts.forEach((h, i) => ripple(t, hub.x, hub.y, landed(i), 12, 30, .35, colors.gold));
-    ctx.globalAlpha = 1; ctx.fillStyle = colors.gold;
-    ctx.beginPath(); ctx.arc(hub.x, hub.y, hubR() * Math.max(.01, back(clamp(t / .55))), 0, 6.283); ctx.fill();
+    const hr = hubR() * Math.max(.01, back(clamp(t / .55)));
+    const lit = ctx.createRadialGradient(hub.x - hr * .35, hub.y - hr * .4, hr * .1, hub.x, hub.y, hr);
+    lit.addColorStop(0, '#E9CD8A'); lit.addColorStop(.55, colors.gold); lit.addColorStop(1, '#8F6C2C');
+    ctx.globalAlpha = 1; ctx.fillStyle = lit;
+    ctx.beginPath(); ctx.arc(hub.x, hub.y, hr, 0, 6.283); ctx.fill();
     if (t > done) {
       ctx.strokeStyle = colors.gold; ctx.lineWidth = 2;
       ctx.globalAlpha = (reduce ? .45 : .35 + .25 * Math.sin(t * 3)) * clamp((t - done) / .6);
@@ -249,17 +261,20 @@
     ctx.globalAlpha = 1;
   }
 
-  // State: a start time for the build (null until it starts), the rotation, and whether the hero is on screen.
+  // State: how far into the build we are, in seconds (null until it starts; the clock only runs while the orb is
+  // drawn, so a visitor who scrolls away or switches tabs still sees the build), the rotation, and whether the
+  // hero is on screen.
   const KEY = 'own-network-built';
-  let startedAt = null, rot = .6, last = performance.now(), onScreen = true, ready = false, frameQueued = false;
-  try { if (sessionStorage.getItem(KEY) === '1') startedAt = -1e6; } catch (e) {}
-  if (reduce) startedAt = -1e6;
-  const elapsed = (now) => (startedAt === null ? -1 : (now - startedAt) / 1000);
-  const markBuilt = (now) => {
-    const built = elapsed(now) >= doneAt(), state = built ? 'built' : 'building';
+  let clock = null, rot = .6, last = performance.now(), onScreen = true, ready = false, frameQueued = false;
+  try { if (sessionStorage.getItem(KEY) === '1') clock = 1e6; } catch (e) {}
+  if (reduce) clock = 1e6;
+  const elapsed = () => (clock === null ? -1 : clock);
+  const markBuilt = () => {
+    const built = elapsed() >= doneAt(), state = built ? 'built' : 'building';
     if (figure.dataset.network !== state) figure.dataset.network = state;
     if (built) { try { sessionStorage.setItem(KEY, '1'); } catch (e) {} }
   };
+  const paint = () => { draw(elapsed(), rot); markBuilt(); };
 
   function frame(now) {
     frameQueued = false;
@@ -267,26 +282,29 @@
     const dt = Math.min(50, now - last); last = now;
     if (!onScreen) return;                       // the observer queues the next frame when it is back
     rot += dt * 0.00012;
-    draw(elapsed(now), rot);
-    markBuilt(now);
+    if (clock !== null) clock += dt / 1000;
+    paint();
     queue();
   }
   const queue = () => { if (!reduce && !frameQueued) { frameQueued = true; requestAnimationFrame(frame); } };
-  const still = () => { if (ready) { draw(elapsed(performance.now()), rot); markBuilt(performance.now()); } };
-  const refresh = () => { ready = measure(); if (reduce) still(); else queue(); };
+  // after a re-measure, draw at once so the cleared canvas is never shown blank
+  const refresh = () => { ready = measure(); if (ready) paint(); queue(); };
 
   new ResizeObserver(refresh).observe(figure);
-  new IntersectionObserver(([e]) => {
-    onScreen = e.isIntersecting;
+  new IntersectionObserver((entries) => {
+    onScreen = entries[entries.length - 1].isIntersecting;   // the latest record wins
     if (!onScreen) return;
     last = performance.now();
     // the build starts half a second after the orb is first on screen
-    if (startedAt === null) startedAt = performance.now() + 500;
+    if (clock === null) clock = -.5;
     queue();
   }).observe(canvas);
   document.fonts && document.fonts.ready.then(refresh);
+  // browser zoom or a move to a sharper screen changes the pixel ratio without resizing the figure
+  const watchRatio = () => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { refresh(); watchRatio(); }, { once: true });
+  watchRatio();
   // a tap on the orb on a phone or tablet replays the build
-  if (!reduce && touch) stage.addEventListener('click', () => { startedAt = performance.now(); queue(); });
+  if (!reduce && touch) stage.addEventListener('click', () => { clock = 0; queue(); });
   // for checks: where everything was drawn
   canvas.orbLayout = () => ({ R, cx, base, split, hub: { x: hub.x, y: hub.y, pill: hub.pill, label: hubLabel },
     hosts: hosts.map(({ label, x, y, pill }) => ({ label, x, y, pill })), anchors, links: LINKS });
