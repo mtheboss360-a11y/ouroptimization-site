@@ -377,7 +377,6 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
       assert.doesNotMatch(withoutTodo, /courtesy|complimentary consultation/i, 'the staff courtesy program is gone');
       assert.doesNotMatch(src, /Organic Growth Team|Growth team|outsourced field sales team/i);
       if (p.file !== 'faq.html') assert.doesNotMatch(t, /whether or not (they|anyone) (ever )?(send|refer)/i, 'only the FAQ says the treats do not depend on referrals');
-      assert.doesNotMatch(t, /HIPAA[- ]compliant/i, 'the HIPAA sentence waits for the owner (assets/site-config.js)');
       /* the coffee, donuts or breakfast are hospitality for the host's staff: a sentence that names them never ties them to
          referrals, sign-ups or results, unless it says they are not tied (the FAQ's "whether or not" line, "never tied to") */
       for (const s of sentences(bodyOf(src))) {
@@ -428,6 +427,15 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
     assert.match(terms, /new stands supplied at your agreed price and refreshments at actual receipt cost/);
     assert.match(terms, /earlier agreements that include them/);
     assert.match(text(mainOf(page['privacy.html']).match(note)[0]), /Each new stand identifies its host business/);
+  });
+  test('only the portal tour, homepage portal section, healthcare pages and FAQ present the confirmed software statement', () => {
+    const expected = [...HEALTHCARE, 'index.html', 'portals.html', 'faq.html'].sort();
+    const actual = PAGES.filter(p => page[p.file].includes('data-flag="hipaaConfirmed"')).map(p => p.file).sort();
+    assert.deepEqual(actual, expected);
+    for (const file of expected) assert.equal((page[file].match(/data-flag-text="hipaaText"/g) || []).length, 1, file);
+    const config = read('assets/site-config.js');
+    assert.match(config, /hipaaConfirmed: true/);
+    assert.match(config, /hipaaText: 'HIPAA-compliant portal software for healthcare practices\.'/);
   });
   test('the healthcare industry pages and the FAQ carry the attorney-review note and the state-rules line; the FAQ keeps its treats line', () => {
     for (const f of HEALTHCARE) {

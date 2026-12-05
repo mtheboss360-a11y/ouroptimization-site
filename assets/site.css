@@ -413,13 +413,7 @@ a[href^="tel:"],.nowrap{white-space:nowrap}
   .wd-need{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center}
 }
 .wd-need .spec li span{min-width:0}
-.rt-art{margin:0}
-.rt-show{margin-bottom:clamp(40px,5vw,60px)}
-.rt-shot{margin:0;width:100%;max-width:440px;justify-self:center}
-@media (min-width:900px){
-  .rt-show{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
-  .rt-shot{max-width:420px;justify-self:start}
-}
+.rt-head + .rt-nfc{align-self:center;padding-inline-start:clamp(18px,2.8vw,38px);border-inline-start:1px solid var(--gold-sm)}
 .rt-nfc-h{font-size:clamp(1.45rem,1.2rem + 1vw,2rem);line-height:1.15;letter-spacing:-.02em}
 .rt-nfc p:not(.eyebrow){margin-top:14px;max-width:38em;text-wrap:pretty}
 .rt-spots>li{display:flex;flex-direction:column}
@@ -1016,8 +1010,6 @@ table{font-variant-numeric:tabular-nums}
 .rt-addon{display:flex;align-items:flex-start;gap:11px;margin-top:20px;font-size:.95rem;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
 .rt-addon svg{width:22px;height:22px;flex:none;color:var(--gold-sm)}
 .rt-addon b{font-weight:600;color:var(--ink)}
-/* "Example" tag under each mockup */
-.rt-cap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;font-size:.92rem;line-height:1.45;color:var(--ink-3);text-wrap:pretty}
 /* "Planned with you" panel beside the spec list (was an inline style on the live page) */
 .rt-plan{padding:clamp(24px,3vw,36px);border-radius:18px;background:var(--ground);border:1px solid var(--line)}
 .rt-plan h3{margin-top:12px;font-size:clamp(1.3rem,1.1rem + .7vw,1.6rem);line-height:1.22;letter-spacing:-.014em}
@@ -1561,7 +1553,7 @@ html:not(.js) .ptour-panel[hidden]{display:block}
 .owc-treats-text{font-size:clamp(1.06rem,1rem + .3vw,1.2rem);line-height:1.7;color:var(--ink);text-wrap:pretty}
 @media (min-width:960px){.owc-treats{align-items:center}}
 
-/* A HIPAA sentence appears here only once the owner turns it on in assets/site-config.js */
+/* The portal statement is shared by the pages for healthcare practices. */
 .hipaa-line{display:flex;align-items:flex-start;gap:10px;margin-top:22px;font-weight:600;color:var(--ink)}
 .hipaa-line[hidden]{display:none}
 /* review fixes: the industry FAQ list sits under its centered heading */
@@ -1939,7 +1931,7 @@ html:not(.js) .hiw-orb{display:none}
   letter-spacing: -.045em;
 }
 .pr-lead { background: var(--pr-paper); }
-/* The host network sits inside the half orb. Its gold branch reaches all three services. */
+/* The glass neighborhood centers the hosts and the three service photos on one network. */
 .hero-orb .wrap {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1959,42 +1951,68 @@ html:not(.js) .hiw-orb{display:none}
 .hero-orb .actions .btn { flex: 0 1 auto; }
 
 .service-orb {
-  --network-gold: #9a7942;
-  width: min(100%, 32rem);
+  --network-gold: #a58651;
+  width: min(100%, 34rem);
   min-width: 0;
   margin: 0;
   justify-self: center;
 }
 .orb-network {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 520 / 268;
+}
+.orb-network::before {
+  content: "";
+  position: absolute;
+  inset: 90% 28% -1% 28%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #19392833 0%, #40554212 36%, transparent 70%);
+}
+.orb-art {
   display: block;
-  width: min(100%, 18.5rem);
-  height: auto;
-  margin: 0 auto;
-  overflow: visible;
+  position: absolute;
+  top: 0;
+  left: 25%;
+  width: 50%;
+  aspect-ratio: 1;
 }
-.orb-shell { fill: none; stroke: #acbdac; stroke-width: 1; }
-.orb-surface { fill: url(#orb-surface); }
-.orb-mesh { fill: none; stroke: #638472; stroke-width: 1.45; stroke-linejoin: round; }
-.orb-perimeter { stroke: #83a08a; }
-.orb-hosts circle { fill: #345a44; stroke: #fbfcf7; stroke-width: 1.5; }
-.orb-hosts text {
-  fill: #294232;
-  stroke: var(--pr-paper);
-  stroke-width: 3px;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  font: 650 15px var(--sans);
+.orb-art img { display: block; width: 100%; height: 100%; }
+.orb-traces { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.orb-traces path, .orb-branches path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.orb-circuit { stroke: #e2c78b; stroke-width: .7; opacity: .40; }
+.orb-spokes { stroke: #ecdba9; stroke-width: .7; opacity: .65; }
+.orb-leaders { stroke: #9a875d; stroke-width: 1; }
+.orb-pins { fill: #fff1be; stroke: #806335; stroke-width: 1; }
+.orb-hub-dot { fill: #fff6d0; stroke: #e4b253; stroke-width: 1; }
+.orb-stem { stroke: #c3a26b; stroke-width: 1; }
+.orb-hub-label {
+  position: absolute;
+  left: 50%;
+  bottom: 49%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: #fff8e4;
+  text-shadow: 0 1px 4px #032519, 0 0 9px #032519;
+  font: 600 clamp(.74rem, 1.15vw, .98rem)/1.25 var(--sans);
 }
-.orb-hub-halo { fill: #fffdf2; stroke: var(--network-gold); stroke-width: 1.25; }
-.orb-hub-dot { fill: #ac8341; }
-.orb-hub rect { fill: #244735; }
-.orb-hub-label { fill: #fff; font: 650 13.7px var(--sans); }
-.orb-stem, .orb-branches path {
-  fill: none;
-  stroke: var(--network-gold);
-  stroke-width: 1.6;
-  vector-effect: non-scaling-stroke;
+.orb-hosts { list-style: none; margin: 0; padding: 0; }
+.orb-hosts li {
+  position: absolute;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  color: #344c3d;
+  font: 560 clamp(.78rem, 1.14vw, .96rem)/1.2 var(--sans);
 }
+.orb-hosts .west { right: calc(78% + 5px); }
+.orb-hosts .east { left: calc(78% + 5px); }
+.orb-hosts .west.middle { right: calc(79% + 5px); }
+.orb-hosts .east.middle { left: calc(79% + 5px); }
+.orb-hosts .upper { top: 17.16%; }
+.orb-hosts .middle { top: 47.01%; }
+.orb-hosts .lower { top: 77.99%; }
+.orb-branches path { stroke: var(--network-gold); stroke-width: 1.35; }
 .orb-service-key {
   position: relative;
   display: flex;
@@ -2103,10 +2121,6 @@ html:not(.js) .hiw-orb{display:none}
   .pr-home .hero-orb h1 { max-width: 15ch; }
   .hero-orb .actions { margin-top: 1rem; }
 }
-@media (max-width: 420px) {
-  .orb-network { width: min(100%, 16.5rem); }
-}
-
 @media (max-width: 479.98px) and (max-height: 700px) {
   .hero-orb .wrap { grid-template-areas: "headline" "intro" "network" "booking"; padding-top: 1rem; gap: .4rem; }
   .hero-orb .hero-copy { display: contents; }
@@ -2203,30 +2217,19 @@ html:has(.orb-preview[open]) { overflow: hidden; }
 .service-directory, .home-services { background: #fff; border-top: 1px solid var(--pr-line); padding-block: clamp(42px, 5.2vw, 78px) clamp(32px, 4vw, 58px); }
 .service-spread { display: grid; gap: 2.3rem; margin-top: clamp(22px, 2.8vw, 38px); }
 .service-spread > * { min-width: 0; margin: 0; }
-.service-shoot, .stand-spread {
-  aspect-ratio: 1.8;
+.service-stand, .service-shoot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: 8px;
   background: #e3e1d6;
 }
-.service-shoot, .service-shoot img, .stand-spread picture, .stand-spread img { display: block; width: 100%; }
-.service-shoot img, .stand-spread img { height: 100%; object-fit: cover; }
-.service-shoot img { object-position: 52% 50%; }
-.stand-spread {
-  display: grid;
-  grid-template-columns: minmax(0,1.7fr) minmax(0,1fr);
-  grid-template-rows: repeat(2,minmax(0,1fr));
-  gap: 3px;
-  list-style: none;
-  background: #fff;
-}
-.stand-spread li:first-child { grid-row: span 2; }
-.stand-spread li, .stand-spread a { min-height: 0; min-width: 0; }
-.stand-spread a, .stand-spread picture { display: block; position: relative; height: 100%; }
-.stand-spread a { cursor: zoom-in; }
-.stand-spread a:focus-visible { outline: 3px solid #fff; outline-offset: -4px; z-index: 1; }
-.stand-spread a::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent,rgba(15,24,18,.75)); pointer-events: none; }
-.stand-spread span { position: absolute; z-index: 1; left: .65rem; bottom: .45rem; color: white; font: 600 .875rem/1.3 var(--sans); }
+.service-stand { cursor: zoom-in; }
+.service-stand:focus-visible { outline: 3px solid var(--pr-gold); outline-offset: 3px; }
+.service-stand picture, .service-stand img, .service-shoot img { display: block; width: 100%; height: 100%; }
+.service-stand img { object-fit: cover; object-position: 50% 20%; }
+.service-shoot img { object-fit: cover; object-position: 52% 50%; }
 .service-overview { display: grid; gap: clamp(22px, 4vw, 60px); align-items: start; margin-top: clamp(22px, 3vw, 40px); }
 .service-options { list-style: none; }
 .service-options li { border-top: 1px solid var(--pr-line); }
@@ -2237,7 +2240,6 @@ html:has(.orb-preview[open]) { overflow: hidden; }
 .service-options a:hover strong, .service-options a:focus-visible strong { color: var(--pr-gold); }
 .service-photo { min-width: 0; margin: 0; }
 .service-photo picture { border-radius: 10px; overflow: hidden; }
-.service-photo figcaption { margin-top: .55rem; color: var(--pr-muted); font-size: .94rem; }
 .pr-addons a { color: var(--pr-gold); font-weight: 650; }
 .pr-addons { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem 2rem; margin-top: clamp(28px,3.5vw,54px); padding-top: 1.05rem; border-top: 1px solid var(--pr-line); }
 .service-directory .pr-addons h2 { font: 650 1rem/1.5 var(--sans); letter-spacing: 0; }
@@ -2248,6 +2250,8 @@ html:has(.orb-preview[open]) { overflow: hidden; }
 .portal-layout { display: grid; gap: 1.75rem; }
 .pr-home .portal-feature h2 { color: #fff; max-width: 13ch; }
 .portal-intro p { max-width: 33ch; margin-top: 1rem; line-height: 1.55; }
+.portal-intro .hipaa-line { color: #edd9ae; }
+.pg-hero-copy .hipaa-line { color: #37533d; }
 .portal-feature .pr-link { color: #eed8a7; }
 .portal-screens { min-width: 0; }
 .portal-screens .pgal-shot { margin: 0; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: .6rem .7rem; }
