@@ -432,7 +432,13 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
     const expected = [...HEALTHCARE, 'index.html', 'portals.html', 'faq.html'].sort();
     const actual = PAGES.filter(p => page[p.file].includes('data-flag="hipaaConfirmed"')).map(p => p.file).sort();
     assert.deepEqual(actual, expected);
-    for (const file of expected) assert.equal((page[file].match(/data-flag-text="hipaaText"/g) || []).length, 1, file);
+    for (const file of expected) {
+      const html = page[file];
+      assert.equal((html.match(/data-flag-text="hipaaText"/g) || []).length, 1, file);
+      const scripts = tags(html, 'script').map(tag => attr(tag, 'src')).filter(Boolean);
+      const configIndex = scripts.indexOf('/assets/site-config.js');
+      assert.ok(configIndex >= 0 && configIndex < scripts.indexOf('/assets/site.js'), file + ' loads the config before applying its flags');
+    }
     const config = read('assets/site-config.js');
     assert.match(config, /hipaaConfirmed: true/);
     assert.match(config, /hipaaText: 'HIPAA-compliant portal software for healthcare practices\.'/);
