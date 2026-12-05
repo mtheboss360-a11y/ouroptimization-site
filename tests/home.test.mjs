@@ -26,7 +26,7 @@ test('the hero is the dotted half orb: your business at the centre, six kinds of
   assert.equal(attr(canvas, 'aria-hidden'), 'true', 'the canvas only draws what the labelled network says');
   const network = tags(figure, 'div').find((tag) => attr(tag, 'class') === 'orb-network');
   assert.equal(attr(network, 'role'), 'img');
-  assert.match(figure, /<span class="orb-hub-label">Your business<\/span>/);
+  assert.match(figure, /<span class="orb-hub-label" aria-hidden="true">Your business<\/span>/);
   const hostList = /<ul class="orb-hosts"[^>]*>([\s\S]*?)<\/ul>/.exec(figure)[1];
   const names = [...hostList.matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((match) => match[1]);
   assert.deepEqual(names, ['Cafés', 'Clinics', 'Boutiques', 'Gyms', 'Salons', 'Bakeries'], 'left to right around the orb');

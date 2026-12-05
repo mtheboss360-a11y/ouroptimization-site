@@ -2,6 +2,9 @@
    Your business sits at its gold centre. Lines build outward to the kinds of nearby businesses that could
    host your stand, the neighbours link up into one network, and the same lines run on to the three service
    photos. The names come from the page (.orb-hub-label and .orb-hosts), so the canvas only draws them.
+   The orb is small: about a quarter of the figure's width each side of centre, so the branches to the
+   outer photos reach past its left and right edges. The whole build, turn included, ends in under five
+   seconds and then rests on a still frame; a click or tap on the orb plays it again.
    Reduced motion: the finished network, still. Once built, it stays built for the rest of the visit. */
 (() => {
   const figure = document.querySelector('.service-orb');
@@ -10,11 +13,11 @@
   if (!canvas || !stage || !canvas.getContext) return;
   const ctx = canvas.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const touch = matchMedia('(hover: none)').matches;
 
   const hubLabel = (stage.querySelector('.orb-hub-label')?.textContent || 'Your business').trim();
-  // Home spots around the dome, left to right (degrees from the centre of the base; 270 is straight up).
-  const SPOTS = [{ a: 198, r: .82 }, { a: 230, r: .60 }, { a: 252, r: .86 }, { a: 288, r: .86 }, { a: 310, r: .60 }, { a: 342, r: .82 }];
+  // Home spots on the rim of the dome, left to right (degrees from the centre of the base; 270 is straight up).
+  // Each name sits just outside the dome, so the dotted silhouette stays clear and the names stay full size.
+  const SPOTS = [{ a: 194, r: .9 }, { a: 222, r: .9 }, { a: 249, r: .92 }, { a: 291, r: .92 }, { a: 318, r: .9 }, { a: 346, r: .9 }];
   const hosts = [...stage.querySelectorAll('.orb-hosts li')].slice(0, SPOTS.length)
     .map((li, i) => ({ label: li.textContent.trim(), ...SPOTS[i] }));
   // Neighbours: each host links to the next around the dome, and the outer ring closes over each side.
@@ -42,7 +45,7 @@
   // Labels: white pills with the business type, a dark pill for your business (as in 1e85179).
   const pillSize = (text, strong) => {
     ctx.font = `${strong ? 700 : 600} ${strong ? fs + 1 : fs}px ${family}`;
-    return [Math.ceil(ctx.measureText(text).width) + (fs > 12 ? 22 : 18), strong ? fs + 16 : fs + 12];
+    return [Math.ceil(ctx.measureText(text).width) + (fs > 12 ? 22 : 17), strong ? fs + 16 : fs + 12];
   };
   const nodeR = () => (R < 170 ? 5.5 : 6.5), hubR = () => (R < 170 ? 9 : 10.5);
   // where: 'above' or 'below' the marker (centred on it), or to its 'left' or 'right' (level with it)
@@ -62,8 +65,8 @@
 
   // Your business sits at the centre of the dome with its name just under the gold dot, so every line leaves
   // the dot in plain view (the stem to the photos runs down behind the name). Every host gets a spot near its
-  // home where its marker and its pill clear your business, the other hosts and the edges of the dome. Pills
-  // sit above their marker where they fit, else beside it, else below.
+  // home on the rim where its marker and its pill clear your business, the other hosts and the edges of the
+  // drawing. Names point away from the centre: above the marker at the top of the dome, beside it lower down.
   function layout() {
     let clear = true;
     const tall = pillSize(hubLabel, true)[1];
@@ -74,12 +77,13 @@
     for (const i of [1, 4, 0, 5, 2, 3].filter((i) => hosts[i])) {
       const h = hosts[i];
       let pick = null, fallback = null, worst = Infinity;
-      const out = h.a < 270 ? 'left' : 'right', inward = out === 'left' ? 'right' : 'left';
-      search: for (const where of ['above', out, 'below', inward]) {
-        for (const dr of [0, -.06, .05, -.12, .08, -.18, -.24, -.3]) {
+      const out = h.a < 270 ? 'left' : 'right';
+      const order = Math.abs(h.a - 270) < 30 ? ['above', out, 'below'] : [out, 'above', 'below'];
+      search: for (const where of order) {
+        for (const dr of [0, -.04, .04, -.08, -.12, -.18, -.26, -.34]) {
           for (const da of [0, 4, -4, 8, -8, 12, -12, 16, -16, 20, -20, 26, -26]) {
             const r = h.r + dr, a = (h.a + da) * Math.PI / 180;
-            if (r < .3 || r > .93) continue;
+            if (r < .3 || r > .97) continue;
             const x = cx + Math.cos(a) * R * r, y = base + Math.sin(a) * R * r;
             if (y > base - nodeR() - 8) continue;
             const pill = pillAt(x, y, h.label, false, where), dot = ring(x, y, nodeR() + 3);
@@ -106,8 +110,9 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx = s.left - box.left + s.width / 2;
     base = s.bottom - box.top - 2;
-    R = Math.max(70, Math.min(s.height - 8, s.width * .41, 186));   // a small orb, even on a wide screen
-    fs = R < 170 ? 12 : 13;
+    // a small orb: narrower than the photo row, so the outer branches leave it on both sides
+    R = Math.max(78, Math.min(s.height - 8, s.width * .27, 150));
+    fs = s.width >= 400 ? 13 : 12;
     const key = figure.querySelector('.orb-service-key');
     split = key ? key.getBoundingClientRect().bottom - box.top + 2 : base + 14;
     anchors = [...figure.querySelectorAll('.orb-thumb picture')].map((p) => {
@@ -115,9 +120,9 @@
       return { x: r.left - box.left + r.width / 2, y: r.top - box.top };
     });
     readColors();
-    // On the narrowest screens, if a name has no clear spot, use slightly smaller names, then a slightly smaller orb.
-    for (let tries = 0; !layout() && tries < 4; tries++) { if (fs > 11) fs = 11; else R *= .94; }
-    const n = Math.round(Math.max(700, Math.min(2000, R * R * .034)));
+    // If a name has no clear spot, try the next size down (never below 12px), then a slightly smaller orb.
+    for (let tries = 0; !layout() && tries < 4; tries++) { if (fs > 12) fs = 12; else R *= .95; }
+    const n = Math.round(Math.max(560, Math.min(2000, R * R * .04)));
     if (n !== pts.length) sphere(n);
     return true;
   }
@@ -127,12 +132,18 @@
   const clamp = (v) => Math.max(0, Math.min(1, v));
 
   // The build, in seconds: your business, then each host on a steady beat sweeping left to right, then the
-  // neighbour links, then the branches out to the service photos. After that, referrals flow back to you.
-  const LEAD = .7, BEAT = .46, DRAW = .42, POP = .38, LINK = .45, STEP = .07, STEM = .3, BRANCH = .45;
+  // neighbour links, then the branches out to the service photos. Then the last ripples fade, the orb's slow
+  // turn eases to a stop and the gold ring settles round your business: from then on nothing moves.
+  const DELAY = .2, LEAD = .4, BEAT = .34, DRAW = .36, POP = .32, LINK = .36, STEP = .05, STEM = .25, BRANCH = .4;
   const landed = (i) => LEAD + i * BEAT + DRAW;
   const linksFrom = () => landed(Math.max(0, hosts.length - 1));
   const branchFrom = () => linksFrom() + LINKS.length * STEP + LINK * .6;
   const doneAt = () => Math.max(landed(hosts.length - 1) + POP, branchFrom() + STEM + BRANCH);
+  const restAt = () => doneAt() + .75;                        // the last ripple has faded and the ring has settled
+  const TURN = .45;                                            // how far the dots turn during one build
+  const spin = (t) => TURN * (1 - Math.cos(Math.PI * clamp((t + DELAY) / (restAt() + DELAY)))) / 2;
+  let rotFrom = .6;                                            // where the dots start
+  const turned = (t) => rotFrom + spin(t);
 
   function pill(b, text, strong, alpha) {
     if (alpha <= 0) return;
@@ -148,7 +159,7 @@
     ctx.fillText(text, (x0 + x1) / 2, y0 + h / 2 + .5);
   }
   const ripple = (t, x, y, start, from, to, alpha, color) => {
-    const k = clamp((t - start) / .9); if (k <= 0 || k >= 1) return;
+    const k = clamp((t - start) / .75); if (k <= 0 || k >= 1) return;
     ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.globalAlpha = alpha * (1 - k);
     ctx.beginPath(); ctx.arc(x, y, from + (to - from) * ease(k), 0, 6.283); ctx.stroke();
   };
@@ -219,14 +230,6 @@
         }
       }
     }
-    // once everything is connected, referrals flow back to your business
-    if (!reduce && t > done) {
-      hosts.forEach((h, i) => {
-        const f = ((t - done) * .45 + i * .37) % 1;
-        ctx.globalAlpha = (1 - Math.abs(f - .5) * 1.2) * clamp((t - done) / .6);
-        ctx.fillStyle = colors.line; ctx.beginPath(); ctx.arc(h.x + (hub.x - h.x) * f, h.y + (hub.y - h.y) * f, 2.8, 0, 6.283); ctx.fill();
-      });
-    }
     // the hosts pop in where their line lands, with a small ripple
     hosts.forEach((h, i) => {
       const at = landed(i), pop = clamp((t - at) / POP);
@@ -248,7 +251,7 @@
     ctx.beginPath(); ctx.arc(hub.x, hub.y, hr, 0, 6.283); ctx.fill();
     if (t > done) {
       ctx.strokeStyle = colors.gold; ctx.lineWidth = 2;
-      ctx.globalAlpha = (reduce ? .45 : .35 + .25 * Math.sin(t * 3)) * clamp((t - done) / .6);
+      ctx.globalAlpha = .45 * ease(clamp((t - done) / .6));
       ctx.beginPath(); ctx.arc(hub.x, hub.y, hubR() + 7, 0, 6.283); ctx.stroke();
     }
     // the names, last, so no line ever runs over them
@@ -262,10 +265,10 @@
   }
 
   // State: how far into the build we are, in seconds (null until it starts; the clock only runs while the orb is
-  // drawn, so a visitor who scrolls away or switches tabs still sees the build), the rotation, and whether the
-  // hero is on screen.
+  // drawn, so a visitor who scrolls away or switches tabs still sees the build), and whether the hero is on
+  // screen. The turn follows the clock, so every frame after the build is the same still picture.
   const KEY = 'own-network-built';
-  let clock = null, rot = .6, last = performance.now(), onScreen = true, ready = false, frameQueued = false;
+  let clock = null, last = performance.now(), onScreen = true, ready = false, frameQueued = false;
   try { if (sessionStorage.getItem(KEY) === '1') clock = 1e6; } catch (e) {}
   if (reduce) clock = 1e6;
   const elapsed = () => (clock === null ? -1 : clock);
@@ -274,19 +277,19 @@
     if (figure.dataset.network !== state) figure.dataset.network = state;
     if (built) { try { sessionStorage.setItem(KEY, '1'); } catch (e) {} }
   };
-  const paint = () => { draw(elapsed(), rot); markBuilt(); };
+  const paint = () => { draw(elapsed(), turned(elapsed())); markBuilt(); };
+  const moving = () => clock !== null && clock < restAt();
 
   function frame(now) {
     frameQueued = false;
     if (!ready) return;
     const dt = Math.min(50, now - last); last = now;
-    if (!onScreen) return;                       // the observer queues the next frame when it is back
-    rot += dt * 0.00012;
-    if (clock !== null) clock += dt / 1000;
+    if (!onScreen || !moving()) return;          // the observer queues the next frame when it is back
+    clock = Math.min(restAt(), clock + dt / 1000);
     paint();
     queue();
   }
-  const queue = () => { if (!reduce && !frameQueued) { frameQueued = true; requestAnimationFrame(frame); } };
+  const queue = () => { if (!reduce && !frameQueued && moving()) { frameQueued = true; requestAnimationFrame(frame); } };
   // after a re-measure, draw at once so the cleared canvas is never shown blank
   const refresh = () => { ready = measure(); if (ready) paint(); queue(); };
 
@@ -295,18 +298,23 @@
     onScreen = entries[entries.length - 1].isIntersecting;   // the latest record wins
     if (!onScreen) return;
     last = performance.now();
-    // the build starts half a second after the orb is first on screen
-    if (clock === null) clock = -.5;
+    // the build starts a moment after the orb is first on screen
+    if (clock === null) clock = -DELAY;
     queue();
   }).observe(canvas);
   document.fonts && document.fonts.ready.then(refresh);
   // browser zoom or a move to a sharper screen changes the pixel ratio without resizing the figure
   const watchRatio = () => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { refresh(); watchRatio(); }, { once: true });
   watchRatio();
-  // a tap on the orb on a phone or tablet replays the build
-  if (!reduce && touch) stage.addEventListener('click', () => { clock = 0; queue(); });
+  // a click or tap on the orb plays the build again
+  if (!reduce) stage.addEventListener('click', () => {
+    rotFrom = turned(elapsed()) - spin(0);     // carry on turning from where the dots are now
+    clock = 0; last = performance.now();
+    if (ready) paint();
+    queue();
+  });
   // for checks: where everything was drawn
-  canvas.orbLayout = () => ({ R, cx, base, split, hub: { x: hub.x, y: hub.y, pill: hub.pill, label: hubLabel },
+  canvas.orbLayout = () => ({ R, fs, cx, base, split, rest: restAt() + DELAY, hub: { x: hub.x, y: hub.y, pill: hub.pill, label: hubLabel },
     hosts: hosts.map(({ label, x, y, pill }) => ({ label, x, y, pill })), anchors, links: LINKS });
 })();
 

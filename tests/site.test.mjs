@@ -441,7 +441,7 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
     }
     const config = read('assets/site-config.js');
     assert.match(config, /hipaaConfirmed: true/);
-    assert.match(config, /hipaaText: 'HIPAA-compliant portal software for healthcare practices\.'/);
+    assert.match(config, /hipaaText: 'HIPAA-compliant portal software for healthcare practices that have their attestation recorded and live intake turned on\. This covers the signed-in portal only\.'/);
   });
   test('the healthcare industry pages and the FAQ carry the attorney-review note and the state-rules line; the FAQ keeps its treats line', () => {
     for (const f of HEALTHCARE) {

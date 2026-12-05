@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
-const healthcareSoftware = 'HIPAA-compliant portal software for healthcare practices.';
+const healthcareSoftware = 'HIPAA-compliant portal software for healthcare practices that have their attestation recorded and live intake turned on. This covers the signed-in portal only.';
 const BASE = (process.env.E2E_BASE_URL || 'http://localhost:8770').replace(/\/+$/, '');
 if (/ouroptimization\.com/i.test(BASE)) {
   console.error(`Refusing to run against ${BASE}: this script only runs against a local server.`);
@@ -478,7 +478,8 @@ await scenario('the homepage presents all three services and the real portal gal
     const names = ['Local referral partnerships', 'Meet the Owner interview', 'Social media videos'];
     assert.deepEqual(await services.allTextContents(), names);
     assert.doesNotMatch(await main.innerText(), /\$\s*\d/);
-    // The dotted half orb: finished at once with reduced motion, otherwise it builds on its own and rotates.
+    // The dotted half orb: finished at once with reduced motion, otherwise it builds on its own, then rests on a
+    // still frame within five seconds (WCAG 2.2.2); a click on the orb plays the build again.
     const figure = main.locator('.service-orb');
     const snapshot = () => main.locator('.orb-canvas').evaluate((canvas) => canvas.toDataURL());
     if (motion === 'reduce') {
@@ -490,9 +491,17 @@ await scenario('the homepage presents all three services and the real portal gal
       await s.page.waitForFunction(() => document.querySelector('.service-orb').dataset.network);
       assert.equal(await figure.getAttribute('data-network'), 'building', 'the network builds in front of the visitor');
       await s.page.waitForFunction(() => document.querySelector('.service-orb').dataset.network === 'built', null, { timeout: 9000 });
-      const moving = await snapshot();
-      await s.page.waitForTimeout(300);
-      assert.notEqual(await snapshot(), moving, 'the dots keep turning');
+      assert.ok(await main.locator('.orb-canvas').evaluate((canvas) => canvas.orbLayout().rest) < 5, 'all motion ends within five seconds');
+      await s.page.waitForTimeout(1000);
+      const still = await snapshot();
+      await s.page.waitForTimeout(400);
+      assert.equal(await snapshot(), still, 'after the build nothing moves');
+      if (width >= 1000) {
+        await main.locator('.orb-network').click();
+        assert.equal(await figure.getAttribute('data-network'), 'building', 'a click on the orb plays the build again');
+        await s.page.waitForFunction(() => document.querySelector('.service-orb').dataset.network === 'built', null, { timeout: 9000 });
+        await s.page.waitForTimeout(1000);
+      }
     }
     const graph = await main.locator('.orb-network').boundingBox();
     const drawn = await main.locator('.orb-canvas').evaluate((canvas) => {
@@ -510,7 +519,7 @@ await scenario('the homepage presents all three services and the real portal gal
         inside: pills.every((b) => b[0] >= 0 && b[2] <= box.width && b[1] >= 0 && b[3] <= L.base),
         inked: [ink(L.hub.x, L.hub.y, 3), ...L.hosts.map((h) => ink(h.x, h.y, 3))],
         branches: L.anchors.map((a) => ({ x: a.x + box.left, y: a.y + box.top, ink: ink(a.x, a.y - 3, 3) })),
-        hubBelowCopy: L.hub.y + box.top, R: L.R
+        hubBelowCopy: L.hub.y + box.top, R: L.R, fs: L.fs, cx: L.cx, outer: [L.anchors[0], L.anchors[L.anchors.length - 1]].map((a) => Math.abs(a.x - L.cx))
       };
     });
     assert.equal(drawn.hub, 'Your business');
@@ -525,7 +534,11 @@ await scenario('the homepage presents all three services and the real portal gal
     for (const link of await services.all()) assert.ok((await link.boundingBox()).y + (await link.boundingBox()).height <= fold, `${width}x${height}: services visible on entry`);
     const line = await referral.boundingBox();
     assert.ok(line.y >= 0 && line.y + line.height <= fold, `${width}x${height}: the referral partnership line is visible on entry`);
-    assert.ok(drawn.R <= 186, 'a small orb, even on a wide screen');
+    assert.ok(drawn.R <= 150, 'a small orb, even on a wide screen');
+    assert.ok(drawn.outer.every((d) => d > drawn.R + 8), 'the branches to the outer photos reach past both edges of the orb');
+    assert.ok(drawn.fs >= 12, 'the host names keep a readable size');
+    // keyboard and screen reader order: the copy, the network and its photos, then the booking button
+    assert.equal(await main.locator('.hero-orb .wrap').evaluate((wrap) => [...wrap.children].map((el) => el.className).join(' > ')), 'hero-copy > service-orb > actions');
     assert.ok(drawn.branches.every((b) => b.ink > 0), 'the network carries on to every photo');
     assert.ok(drawn.hubBelowCopy > graph.y && drawn.hubBelowCopy < graph.y + graph.height, 'your business is inside the orb');
     const thumbnails = main.locator('.orb-thumb');
