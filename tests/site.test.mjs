@@ -113,9 +113,10 @@ describe('every page: header and footer', () => {
       assert.match(h, /<a aria-label="Local Impressions home" class="brand" href="\/">/);
       assert.match(h, /<img src="\/assets\/img\/own-logo-360\.png" alt="Local Impressions" width="360" height="130">/);
       if (p.brandOnly) {
-        /* November 23, 2026: the expo page keeps its logo-only header, plus the one Book a call button; no menu, no portal button */
+        /* November 23, 2026: the expo page keeps its logo-only header, plus the one call button; no menu, no portal button.
+           December 5, 2026: the button says Request a call, as on every page. */
         assert.doesNotMatch(h, /<nav|class="menu-btn"|btn-portal/);
-        assert.match(h, /<\/picture><\/a>\s*<a class="btn btn-primary btn-head btn-book" href="\/contact">Book a call<\/a>\s*<\/div>\s*<\/header>/, 'Book a call right after the logo, as on every page');
+        assert.match(h, /<\/picture><\/a>\s*<a class="btn btn-primary btn-head btn-book" href="\/contact">Request a call<\/a>\s*<\/div>\s*<\/header>/, 'Request a call right after the logo, as on every page');
         return;
       }
       assert.equal(h.replace(/ aria-current="(?:true|page)"/g, ''), home, 'the same header on every page');
@@ -123,8 +124,10 @@ describe('every page: header and footer', () => {
       assert.deepEqual(nav.map((l) => [l.text, l.href]), [...NAV, ['Client Portal', PORTAL]], 'the same service directory is reachable from every public page');
       const current = nav.filter((l) => /aria-current="(?:true|page)"/.test(l.tag)).map((l) => l.href);
       assert.deepEqual(current, p.nav ? [NAV.find((n) => n[0] === p.nav)[1]] : []);
-      /* November 23, 2026: Book a call is the header's main action on every page; Client Portal sits beside it */
-      assert.match(h, /<a class="btn btn-primary btn-head btn-book" href="\/contact">Book a call<\/a>\s*<a class="btn btn-ghost btn-head btn-portal" href="https:\/\/www\.ournetworkportal\.com"><span class="bh-client">Client&nbsp;<\/span>Portal<\/a>/);
+      /* November 23, 2026: the call button is the header's main action on every page; Client Portal sits beside it.
+         December 5, 2026 (the one-row header): the quiet Client Portal link comes first, then the main action, worded
+         Request a call because /contact asks for a callback, not a booked time. */
+      assert.match(h, /<a class="btn btn-ghost btn-head btn-portal" href="https:\/\/www\.ournetworkportal\.com"><span class="bh-client">Client&nbsp;<\/span>Portal<\/a>\s*<a class="btn btn-primary btn-head btn-book" href="\/contact">Request a call<\/a>\s*<nav class="tabbar"/);
       assert.ok(h.indexOf('class="menu-btn"') < h.indexOf('<nav class="site-nav"'), 'the menu button comes before the menu it opens');
       /* phones: the portal's bottom tab bar, inside the header (November 14, 2026) */
       const bar = /<nav class="tabbar" aria-label="Shortcuts">[\s\S]*?<\/nav>/.exec(h);
@@ -154,10 +157,11 @@ describe('every page: header and footer', () => {
       assert.doesNotMatch(bodyOf(page[p.file]), /patient-network|patient dinner/i, p.file);
     }
   });
-  test('every page header has the Book a call button, once, the expo page included (November 23, 2026)', () => {
+  test('every page header has the Request a call button, once, the expo page included (November 23, 2026; worded Request a call on December 5, 2026)', () => {
     for (const p of PAGES) {
       const h = headerOf(page[p.file]);
-      assert.equal(h.split('<a class="btn btn-primary btn-head btn-book" href="/contact">Book a call</a>').length - 1, 1, p.file);
+      assert.equal(h.split('<a class="btn btn-primary btn-head btn-book" href="/contact">Request a call</a>').length - 1, 1, p.file);
+      assert.doesNotMatch(text(h), /Book a call/, `${p.file}: the header no longer says Book a call`);
     }
   });
 });
@@ -378,9 +382,11 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
       assert.doesNotMatch(src, /Organic Growth Team|Growth team|outsourced field sales team/i);
       if (p.file !== 'faq.html') assert.doesNotMatch(t, /whether or not (they|anyone) (ever )?(send|refer)/i, 'only the FAQ says the treats do not depend on referrals');
       /* the coffee, donuts or breakfast are hospitality for the host's staff: a sentence that names them never ties them to
-         referrals, sign-ups or results, unless it says they are not tied (the FAQ's "whether or not" line, "never tied to") */
+         referrals, sign-ups or results, unless it says they are not tied (the FAQ's "whether or not" line, "never tied to").
+         "Coffee shop" as a kind of host business, as a map label (before its pin number) or a list item, is not a treat
+         (the home map, December 5, 2026); any other "coffee shop" sentence is still checked. */
       for (const s of sentences(bodyOf(src))) {
-        if (!/coffee|donut|breakfast|treats?\b|refreshment|pastr|snack/i.test(s) || NEGATION.test(s) || s.endsWith('?')) continue;
+        if (!/coffee(?! shop(?=\s*(?:\d|$)))|donut|breakfast|treats?\b|refreshment|pastr|snack/i.test(s) || NEGATION.test(s) || s.endsWith('?')) continue;
         assert.doesNotMatch(s, /refer|sign-?up|reward|results?\b|per customer|commission|in exchange/i, `${p.file}: "${s}"`);
       }
     });
@@ -575,15 +581,34 @@ describe('public sales copy and legacy pricing links', () => {
 /* December 2, 2026: the old dashboard screenshots came off every page. The new portal screenshots come only from the
    verified portal commit, through tools/import-portal-shots.py, which writes tools/portal-shots.lock.json. */
 describe('portal screenshots', () => {
-  test('no old dashboard screenshots on any page (portal2-*, the old owner overview, runner week and runner route)', () => {
+  test('no old dashboard screenshots on any page (portal2-*, every portal3-* screen, the old portal-* set)', () => {
     for (const p of PAGES) assert.doesNotMatch(page[p.file], OLD_SHOTS, p.file);
     for (const p of PAGES) assert.doesNotMatch(page[p.file], /data-ptour|class="ptour|own-stats|demo account/i, `${p.file}: the old portal tour and its demo figures are gone`);
   });
-  test('/portals keeps the fictional front desk and form screens', () => {
-    for (const n of FICTIONAL_SHOTS) assert.match(page['portals.html'], new RegExp(`/assets/img/${n}-\\d+\\.(jpg|webp|avif)`), n);
-    for (const p of PAGES.filter((x) => x.file !== 'portals.html')) assert.doesNotMatch(page[p.file], /\/assets\/img\/portal3-/, `${p.file}: the portal3 screens live on /portals only`);
+  test('/portals shows the current Front Desk and the callback form, fictional, and says what they do (December 5, 2026)', () => {
+    const src = page['portals.html'];
+    for (const n of FICTIONAL_SHOTS) assert.match(src, new RegExp(`/assets/img/${n}-\\d+\\.(jpg|webp|avif)`), n);
+    for (const p of PAGES) assert.doesNotMatch(page[p.file], /\/assets\/img\/portal3-/, `${p.file}: the legacy portal3 screens are retired`);
+    /* every front desk or form capture names what it shows and says the names are invented; only the hero fan's phones,
+       inside the aria-hidden fan and shown again below, are decorative */
+    const fan = /<div class="pr-fan" aria-hidden="true">([\s\S]*?)<!-- slot:managed-runner-fan:start/.exec(src)[1];
+    const fd = (s) => tags(s, 'img').filter((t) => /^\/assets\/img\/fd-/.test(attr(t, 'src') || ''));
+    assert.ok(fd(fan).length >= 2 && fd(fan).every((t) => attr(t, 'alt') === ''), 'the hero fan: the form and the Callbacks list, decorative');
+    const shown = fd(mainOf(src).replace(fan, ''));
+    assert.ok(shown.length >= 3, 'the form, Callbacks and Walk-ins below the hero');
+    for (const t of shown) assert.match(attr(t, 'alt'), /^\S.{40,}Fictional names\.$/, attr(t, 'src'));
+    /* the front desk has two tabs, Callbacks and Walk-ins: no statuses to set, no notes, no outcomes, no other tabs */
+    const flow = byId(src, 'flow');
+    const desk = byId(src, 'front-desk');
+    assert.ok(flow && desk, '#flow and #front-desk');
+    const words = text(flow + desk) + ' ' + [...shown, ...fd(fan)].map((t) => attr(t, 'alt')).join(' ');
+    assert.match(text(desk), /two lists: Callbacks and Walk-ins\./);
+    assert.match(text(desk), /marks it called/);
+    assert.doesNotMatch(words, /outcome|\bnotes?\b|\bstatus|Contacted|Scheduled|Closed|Callback requests tab|inbox/i);
+    assert.match(text(desk), /Demo: the current portal with a fictional practice, hosts and customers\./, 'the demo note beside the screens');
+    for (const k of ['name', 'property']) assert.doesNotMatch(tags(headOf(src), 'meta').filter((t) => /description/.test(attr(t, k) || '')).map((t) => attr(t, 'content')).join(' '), /outcome|\bnotes?\b|\bstatus/i);
   });
-  test('the gallery and portal page show the three verified captures and open the original files', () => {
+  test('the portal page shows the three verified captures and opens the original files', () => {
     for (const [f, names] of Object.entries(SLOTS)) {
       for (const n of names) {
         assert.equal(page[f].split(`<!-- slot:${n}:start`).length - 1, 1, `${f}: one ${n} start marker`);
@@ -591,7 +616,8 @@ describe('portal screenshots', () => {
         assert.notEqual(slot(page[f], n), null, `${f}: ${n}`);
       }
     }
-    assert.ok(slot(page['index.html'], 'managed-gallery') !== null && byId(page['index.html'], 'dashboard').includes('slot:managed-gallery:start'), 'the gallery sits in the home page\'s portal section');
+    assert.doesNotMatch(page['index.html'], /slot:managed-gallery|portal-more/, 'Home shows the front desk path, not the owner and runner gallery (December 2026)');
+    assert.ok(links(byId(page['index.html'], 'dashboard')).some((l) => l.href === '/portals'), 'Home links to the portal tour, where these screens are');
     assert.ok(byId(page['portals.html'], 'owner').includes('slot:managed-owner:start'), '/portals #owner');
     assert.ok(byId(page['portals.html'], 'runner').includes('slot:managed-runner:start'), '/portals #runner');
     const managedOn = (f) => [...page[f].matchAll(/\/assets\/img\/managed-(?:network\/)?[\w.-]+/g)].map((m) => m[0]);
@@ -610,7 +636,7 @@ describe('portal screenshots', () => {
       assert.equal(im.original, original);
       assert.equal(sha(readFileSync(new URL(original, ROOT))), im.sha256, 'Original matches the portal capture');
       listed.add('/' + original);
-      for (const file of ['index.html', 'portals.html']) assert.ok(page[file].includes('href="/' + original + '"'), file + ' links to ' + original);
+      assert.ok(page['portals.html'].includes('href="/' + original + '"'), 'portals.html links to ' + original);
       assert.ok(Array.isArray(im.files) && im.files.length >= 3, `${n}: its files`);
       for (const f of im.files) {
         assert.match(f, new RegExp(`^assets/img/managed-${n}-\\d+\\.(avif|webp|jpg)$`), f);
@@ -636,12 +662,11 @@ describe('portal screenshots', () => {
       }
       return s;
     };
-    const gallery = filled('index.html', 'managed-gallery', ['owner-network', 'owner-routes', 'runner']);
-    const words = text(gallery.replace(/</g, ' <')); /* every tag a word boundary: <span>Owner</span><strong>Your network.</strong> */
-    assert.match(words, /\bOwner\b/, 'the home gallery labels the owner');
-    assert.match(words, /\bRunner\b/, 'the home gallery labels the runner');
-    filled('portals.html', 'managed-owner', ['owner-network', 'owner-routes']);
-    filled('portals.html', 'managed-runner', ['runner']);
+    const owner = filled('portals.html', 'managed-owner', ['owner-network', 'owner-routes']);
+    const runner = filled('portals.html', 'managed-runner', ['runner']);
+    /* every tag a word boundary: <span>Owner</span><strong>Your network.</strong> */
+    assert.match(text(owner.replace(/</g, ' <')), /\bOwner\b/, 'the owner screens are labelled');
+    assert.match(text(runner.replace(/</g, ' <')), /\bRunner\b/, 'the runner screen is labelled');
     /* the hero fan's third phone: the runner screen when it is a phone screen (decorative, inside aria-hidden .pr-fan) */
     const portrait = lock.images.runner.height > lock.images.runner.width;
     if (portrait) {

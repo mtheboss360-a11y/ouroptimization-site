@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portals: Owner, Front Desk and Runner | Local Impressions</title>
-<meta name="description" content="Three logins, one system. The owner sees every visit and request, the front desk calls every request, and the runner works the route. Each login sees only its own job.">
+<meta name="description" content="Three logins, one system. The owner sees every visit and request, the front desk calls back each request and counts walk-ins, and the runner works the route.">
 <meta name="theme-color" content="#F3F6F2">
 <link rel="icon" href="/assets/owo-favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/owo-icon-32.png">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Local Impressions">
 <meta property="og:title" content="Portals: Owner, Front Desk and Runner | Local Impressions">
-<meta property="og:description" content="Three logins, one system. The owner sees every visit and request, the front desk calls every request, and the runner works the route. Each login sees only its own job.">
+<meta property="og:description" content="Three logins, one system. The owner sees every visit and request, the front desk calls back each request and counts walk-ins, and the runner works the route.">
 <meta property="og:url" content="https://ouroptimization.com/portals">
 <meta property="og:image" content="https://ouroptimization.com/assets/img/og-referral-stand.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="A Glow Aesthetics Med Spa referral stand with a QR code on the front desk at Glendale Heights Family Dental.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Portals: Owner, Front Desk and Runner | Local Impressions">
-<meta name="twitter:description" content="Three logins, one system. The owner sees every visit and request, the front desk calls every request, and the runner works the route. Each login sees only its own job.">
+<meta name="twitter:description" content="Three logins, one system. The owner sees every visit and request, the front desk calls back each request and counts walk-ins, and the runner works the route.">
 <meta name="twitter:image" content="https://ouroptimization.com/assets/img/og-referral-stand.jpg">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
@@ -58,8 +58,8 @@
         <li class="nav-cta"><a href="https://www.ournetworkportal.com">Client Portal</a></li>
       </ul>
     </nav>
-    <a class="btn btn-primary btn-head btn-book" href="/contact">Book a call</a>
     <a class="btn btn-ghost btn-head btn-portal" href="https://www.ournetworkportal.com"><span class="bh-client">Client&nbsp;</span>Portal</a>
+    <a class="btn btn-primary btn-head btn-book" href="/contact">Request a call</a>
     <nav class="tabbar" aria-label="Shortcuts">
       <a class="tab" href="/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
       <a class="tab" href="/services"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="6.5" width="17" height="14" rx="2"/><path d="M8.5 6.5v-2h7v2M3.5 12h17M10 12v2h4v-2"/></svg><span>Services</span></a>
@@ -74,7 +74,8 @@
 <!-- ===== The Portals page (November 23, 2026, the owner's ask: show the three portals so a client fully
      understands what they get). Every claim is checked against the portal's code (our-wellness-portal,
      origin/main). Screens are from a demo practice with invented people and businesses; nothing is a real
-     client. ===== -->
+     client. December 5, 2026: the front desk screens are the current Front Desk (Callbacks and Walk-ins), captured
+     with a fictional practice, hosts and customers. ===== -->
 <section class="pg-hero pr-hero" aria-labelledby="pg-h">
   <div class="wrap pg-hero-grid">
     <div class="pg-hero-copy">
@@ -83,8 +84,8 @@
       <p class="hipaa-line" data-flag="hipaaConfirmed" data-flag-text="hipaaText" hidden><span></span></p>
     </div>
     <div class="pr-fan" aria-hidden="true">
-      <div class="pr-phone pr-fan-1"><picture><source type="image/avif" srcset="/assets/img/portal3-phone-form-390.avif 390w, /assets/img/portal3-phone-form-780.avif 780w" sizes="(min-width:1000px) 300px, min(300px, 78vw)"><source type="image/webp" srcset="/assets/img/portal3-phone-form-390.webp 390w, /assets/img/portal3-phone-form-780.webp 780w" sizes="(min-width:1000px) 300px, min(300px, 78vw)"><img src="/assets/img/portal3-phone-form-780.jpg" width="780" height="1688" alt="" decoding="async"></picture></div>
-      <div class="pr-phone pr-fan-2"><picture><source type="image/avif" srcset="/assets/img/portal3-phone-desk-status-390.avif 390w, /assets/img/portal3-phone-desk-status-780.avif 780w" sizes="200px"><source type="image/webp" srcset="/assets/img/portal3-phone-desk-status-390.webp 390w, /assets/img/portal3-phone-desk-status-780.webp 780w" sizes="200px"><img src="/assets/img/portal3-phone-desk-status-780.jpg" width="780" height="1688" alt="" decoding="async"></picture></div>
+      <div class="pr-phone pr-fan-1"><picture><source type="image/avif" srcset="/assets/img/fd-form-phone-390.avif 390w, /assets/img/fd-form-phone-780.avif 780w" sizes="(max-width:560px) 132px, 200px"><source type="image/webp" srcset="/assets/img/fd-form-phone-390.webp 390w, /assets/img/fd-form-phone-780.webp 780w" sizes="(max-width:560px) 132px, 200px"><img src="/assets/img/fd-form-phone-780.jpg" srcset="/assets/img/fd-form-phone-390.jpg 390w, /assets/img/fd-form-phone-780.jpg 780w" sizes="(max-width:560px) 132px, 200px" width="780" height="1688" alt="" decoding="async"></picture></div>
+      <div class="pr-phone pr-fan-2"><picture><source type="image/avif" srcset="/assets/img/fd-callbacks-phone-390.avif 390w, /assets/img/fd-callbacks-phone-780.avif 780w" sizes="(max-width:560px) 132px, 200px"><source type="image/webp" srcset="/assets/img/fd-callbacks-phone-390.webp 390w, /assets/img/fd-callbacks-phone-780.webp 780w" sizes="(max-width:560px) 132px, 200px"><img src="/assets/img/fd-callbacks-phone-780.jpg" srcset="/assets/img/fd-callbacks-phone-390.jpg 390w, /assets/img/fd-callbacks-phone-780.jpg 780w" sizes="(max-width:560px) 132px, 200px" width="780" height="1688" alt="" decoding="async"></picture></div>
       <!-- slot:managed-runner-fan:start (filled by tools/import-portal-shots.py when the runner screenshot is a phone screen) -->
       <!-- slot:managed-runner-fan:end -->
     </div>
@@ -111,8 +112,8 @@
 
     </div>
     <figure class="pr-form reveal">
-      <div class="pr-phone pr-phone-only"><picture><source type="image/avif" srcset="/assets/img/portal3-phone-form-390.avif 390w, /assets/img/portal3-phone-form-780.avif 780w" sizes="(min-width:1000px) 300px, min(300px, 78vw)"><source type="image/webp" srcset="/assets/img/portal3-phone-form-390.webp 390w, /assets/img/portal3-phone-form-780.webp 780w" sizes="(min-width:1000px) 300px, min(300px, 78vw)"><img src="/assets/img/portal3-phone-form-780.jpg" width="780" height="1688" alt="Screenshot of the form a customer sees after scanning on a phone: Request a callback, from a demo dental practice, shared by a demo kids gym, asking for a name, how to reach them, a phone number and consent, with a Send my request button." loading="lazy" decoding="async"></picture></div>
-      <figcaption>The callback form carries your name.</figcaption>
+      <div class="pr-phone pr-phone-only"><picture><source type="image/avif" srcset="/assets/img/fd-form-phone-390.avif 390w, /assets/img/fd-form-phone-780.avif 780w" sizes="(min-width:1000px) 300px, min(300px, 78vw)"><source type="image/webp" srcset="/assets/img/fd-form-phone-390.webp 390w, /assets/img/fd-form-phone-780.webp 780w" sizes="(min-width:1000px) 300px, min(300px, 78vw)"><img src="/assets/img/fd-form-phone-780.jpg" srcset="/assets/img/fd-form-phone-390.jpg 390w, /assets/img/fd-form-phone-780.jpg 780w" sizes="(min-width:1000px) 300px, min(300px, 78vw)" width="780" height="1688" alt="The callback form a customer opens on a phone after tapping or scanning a stand: Request a callback, for Wrenfield Family Dental, shared by Tallgrass Kids Gym, with the name Rachel Kim and a phone number filled in, the consent box ticked and a Send my request button. Fictional names." loading="lazy" decoding="async"></picture></div>
+      <figcaption>Your customer&rsquo;s form, with your name on it.</figcaption>
     </figure>
   </div>
 </section>
@@ -138,13 +139,15 @@
 <section class="section bg-paper pr-desk" aria-labelledby="desk-h" id="front-desk">
   <div class="wrap pr-portal pr-flip">
     <div class="pr-stage reveal">
-      <div class="pt-browser"><div class="pt-bar" aria-hidden="true"><span></span><span></span><span></span><span class="pt-url">ournetworkportal.com</span></div><picture><source type="image/avif" srcset="/assets/img/portal3-desk-inbox-800.avif 800w, /assets/img/portal3-desk-inbox-1280.avif 1280w" sizes="(min-width:1180px) 620px, (min-width:1000px) 52vw, calc(100vw - 40px)"><source type="image/webp" srcset="/assets/img/portal3-desk-inbox-800.webp 800w, /assets/img/portal3-desk-inbox-1280.webp 1280w" sizes="(min-width:1180px) 620px, (min-width:1000px) 52vw, calc(100vw - 40px)"><img src="/assets/img/portal3-desk-inbox-1280.jpg" width="1280" height="800" alt="Screenshot of the front desk portal: the Callback requests tab, with counts for New, Contacted, Scheduled and Closed, and a list of people who asked to be called or emailed, each with their phone number or email and, where there is one, the partner business that referred them." loading="lazy" decoding="async"></picture></div>
-      <div class="pr-phone"><picture><source type="image/avif" srcset="/assets/img/portal3-phone-desk-status-390.avif 390w, /assets/img/portal3-phone-desk-status-780.avif 780w" sizes="(min-width:1000px) 190px, (min-width:760px) 210px, min(250px, 66vw)"><source type="image/webp" srcset="/assets/img/portal3-phone-desk-status-390.webp 390w, /assets/img/portal3-phone-desk-status-780.webp 780w" sizes="(min-width:1000px) 190px, (min-width:760px) 210px, min(250px, 66vw)"><img src="/assets/img/portal3-phone-desk-status-780.jpg" width="780" height="1688" alt="Screenshot of the front desk portal on a phone: one callback request opened, with a note typed in and three buttons: Contacted, Scheduled (confirmed by staff) and Closed." loading="lazy" decoding="async"></picture></div>
+      <div class="pt-browser"><div class="pt-bar" aria-hidden="true"><span></span><span></span><span></span><span class="pt-url">ournetworkportal.com</span></div><picture><source media="(max-width:759.98px)" type="image/avif" srcset="/assets/img/fd-callbacks-phone-390.avif 390w, /assets/img/fd-callbacks-phone-780.avif 780w" sizes="(max-width:559.98px) min(236px, 62vw), 200px" width="390" height="844"><source media="(max-width:759.98px)" type="image/webp" srcset="/assets/img/fd-callbacks-phone-390.webp 390w, /assets/img/fd-callbacks-phone-780.webp 780w" sizes="(max-width:559.98px) min(236px, 62vw), 200px" width="390" height="844"><source media="(max-width:759.98px)" srcset="/assets/img/fd-callbacks-phone-390.jpg 390w, /assets/img/fd-callbacks-phone-780.jpg 780w" sizes="(max-width:559.98px) min(236px, 62vw), 200px" width="390" height="844"><source type="image/avif" srcset="/assets/img/fd-callbacks-desktop-910.avif 910w, /assets/img/fd-callbacks-desktop-1820.avif 1820w" sizes="(min-width:1180px) 500px, (min-width:1000px) 42vw, calc(78vw - 32px)"><source type="image/webp" srcset="/assets/img/fd-callbacks-desktop-910.webp 910w, /assets/img/fd-callbacks-desktop-1820.webp 1820w" sizes="(min-width:1180px) 500px, (min-width:1000px) 42vw, calc(78vw - 32px)"><img src="/assets/img/fd-callbacks-desktop-910.jpg" srcset="/assets/img/fd-callbacks-desktop-910.jpg 910w, /assets/img/fd-callbacks-desktop-1820.jpg 1820w" sizes="(min-width:1180px) 500px, (min-width:1000px) 42vw, calc(78vw - 32px)" width="910" height="560" alt="The front desk portal&rsquo;s Callbacks list, 3 pending, each marked New. Rachel Kim, referred by Tallgrass Kids Gym, is open with her phone number to tap and a Mark as called button. Marcus Bell was referred by Lantern Coffee House and Jordan Ellis by Maple Court Pilates. Fictional names." loading="lazy" decoding="async"></picture></div>
+      <div class="pr-phone"><picture><source type="image/avif" srcset="/assets/img/fd-walkins-phone-390.avif 390w, /assets/img/fd-walkins-phone-780.avif 780w" sizes="(min-width:1000px) 170px, (min-width:560px) 200px, min(236px, 62vw)"><source type="image/webp" srcset="/assets/img/fd-walkins-phone-390.webp 390w, /assets/img/fd-walkins-phone-780.webp 780w" sizes="(min-width:1000px) 170px, (min-width:560px) 200px, min(236px, 62vw)"><img src="/assets/img/fd-walkins-phone-780.jpg" srcset="/assets/img/fd-walkins-phone-390.jpg 390w, /assets/img/fd-walkins-phone-780.jpg 780w" sizes="(min-width:1000px) 170px, (min-width:560px) 200px, min(236px, 62vw)" width="780" height="1688" alt="The front desk portal on a phone, Walk-ins: 6 walk-ins in all and a +1 button beside each business on the route: Fox Run Barbers 0, Lantern Coffee House 1, Maple Court Pilates 3 and Tallgrass Kids Gym 2. Fictional names." loading="lazy" decoding="async"></picture></div>
     </div>
     <div class="pr-copy reveal">
       <span class="pr-chip"><svg aria-hidden="true"><use href="#i-desk"/></svg>Front desk portal</span>
-      <h2 id="desk-h">Your callback list</h2>
-      <p class="intro">Your front desk sees the customer&rsquo;s contact details and where they came from. Your team calls and records the outcome.</p>
+      <h2 id="desk-h">Callbacks and walk-ins</h2>
+      <p class="intro">Your front desk has two lists: Callbacks and Walk-ins. Callbacks shows who asked for a call and which business sent them. Your team taps the number to call, then marks it called.</p>
+      <p class="intro">Walk-ins lists the businesses on your route. When a customer comes in and says a host sent them, your team adds one for that host.</p>
+      <p class="pr-demo">Demo: the current portal with a fictional practice, hosts and customers.</p>
     </div>
   </div>
 </section>
@@ -179,7 +182,7 @@
   <div class="wrap">
     <div class="target-strip">
       <div><h2 id="next-h">See your own route take shape.</h2><p>We&rsquo;ll walk through your area and show you how the visits are tracked.</p></div>
-      <a class="btn btn-primary" href="/contact?about=portals">Book a call</a>
+      <a class="btn btn-primary" href="/contact?about=portals">Request a call</a>
     </div>
   </div>
 </section>

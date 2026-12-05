@@ -13,52 +13,111 @@ const monthly = read('monthly-videos.html');
 const offer = (html) => text(mainOf(html));
 const destinations = (html) => links(html).map((link) => link.href);
 
-const orbScript = read('assets/home-orb.js');
+// The 20 kinds of host business on the example map (December 5, 2026): businesses a dental, med spa or clinic
+// owner's patients already visit. No salon.
+const HOSTS = ['Regular dentist', 'Specialty dentist', 'Med spa', 'Pediatric clinic', 'Family doctor', 'Fertility clinic', 'OB-GYN', 'Pharmacy', 'Urgent care', 'Chiropractor',
+  'Physical therapy', 'Eye doctor', 'Dermatology', 'Sleep clinic', 'ENT clinic', 'Daycare', 'Senior living', 'Gym', 'Pilates studio', 'Coffee shop'];
 
-test('the hero is the dotted half orb: your business at the centre, six kinds of host, and three service photos', () => {
+test('the hero keeps the live headline and sets it beside an example area map: 20 named hosts within 10 miles (December 5, 2026)', () => {
   const hero = byId(home, 'home-hero');
   assert.equal(text(byId(hero, 'hero-h')), SLOGAN);
-  assert.equal(text(/<div class="hero-copy">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(hero)[1]), 'We keep you relevant in your community, in person and on video.', 'the hero copy stays short');
-  assert.equal(text(/<div class="hero-copy">[\s\S]*?<p class="hero-referral">([\s\S]*?)<\/p>/.exec(hero)[1]), 'Local referral partnerships created, tracked and maintained for you.', 'the full referral partnership line, in the hero');
-  const figure = /<figure class="service-orb"[\s\S]*?<\/figure>/.exec(hero)[0];
-  const canvas = tags(figure, 'canvas')[0];
-  assert.equal(attr(canvas, 'class'), 'orb-canvas');
-  assert.equal(attr(canvas, 'aria-hidden'), 'true', 'the canvas only draws what the labelled network says');
-  const network = tags(figure, 'div').find((tag) => attr(tag, 'class') === 'orb-network');
-  assert.equal(attr(network, 'role'), 'img');
-  assert.match(figure, /<span class="orb-hub-label" aria-hidden="true">Your business<\/span>/);
-  const hostList = /<ul class="orb-hosts"[^>]*>([\s\S]*?)<\/ul>/.exec(figure)[1];
-  const names = [...hostList.matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((match) => match[1]);
-  assert.deepEqual(names, ['Cafés', 'Clinics', 'Boutiques', 'Gyms', 'Salons', 'Bakeries'], 'left to right around the orb');
-  for (const name of names) assert.ok(attr(network, 'aria-label').toLowerCase().includes(name.toLowerCase()));
-  // the glass sphere and the outline dome are gone; the drawing is the archival dot orb (commit 1e85179)
-  assert.doesNotMatch(home, /neighborhood-orb|orb-art|orb-traces|orb-branches|orb-circuit/);
-  assert.match(orbScript, /Fibonacci sphere/);
-  assert.match(orbScript, /i \* 2\.399963229728653/);
-  assert.match(orbScript, /tilt = -0\.32/);
-  assert.match(orbScript, /prefers-reduced-motion: reduce/);
-  assert.match(orbScript, /querySelectorAll\('\.orb-hosts li'\)/);
-  assert.match(orbScript, /querySelectorAll\('\.orb-thumb picture'\)/, 'the branches end at the photos');
-  assert.match(hero, /<ul class="orb-services" role="list" aria-labelledby="orb-services-title">/);
-  assert.equal(text(byId(hero, 'orb-services-title')), 'Our services');
-  const nodes = [...hero.matchAll(/<li class="orb-node">([\s\S]*?)<\/li>/g)].map(match => {
-    const [image, service] = links(match[1]);
-    const thumbnail = tags(image.tag, 'img')[0];
-    assert.match(attr(image.tag, 'aria-label'), /^Enlarge /);
-    assert.ok(attr(thumbnail, 'alt'));
-    assert.equal(attr(thumbnail, 'loading'), null, 'visible on entry');
-    return [attr(thumbnail, 'src'), image.href, service.text, service.href];
+  assert.match(hero, /<h1 id="hero-h"><span>Your local<\/span> <em>public relations<\/em> team\.<\/h1>/, 'the gold "public relations" line, as on the live site');
+  const copy = /<div class="hero-copy">([\s\S]*?)<\/div>/.exec(hero)[1];
+  assert.deepEqual([...copy.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])), ['Local referral partnerships created, tracked and maintained for you.'], 'only the referral partnership line under the headline');
+  assert.doesNotMatch(hero, /relevant in your community/, 'the community line came out');
+  assert.ok(links(hero).some((link) => link.text === 'Request a 15-minute call' && link.href === '/contact'), 'the callback request, not a booking');
+  assert.deepEqual(links(/<p class="hero-film">[\s\S]*?<\/p>/.exec(hero)[0]).map((link) => link.href), ['/owner-interview', '/monthly-videos'], 'interviews and social videos as their own direct links');
+
+  // The artwork is a map of an example area, not a diagram: roads with names, towns, a forest preserve, a 10-mile ring.
+  const figure = /<figure class="hood-map">[\s\S]*?<\/figure>/.exec(hero)[0];
+  const svg = /<svg class="hood-art"[^>]*>/.exec(figure)[0];
+  assert.equal(attr(svg, 'aria-hidden'), 'true', 'the drawing is decoration; the key, the caption and the list carry the meaning');
+  const labels = [...figure.matchAll(/<g class="m-label">([\s\S]*?)<\/g>/g)].flatMap((m) => [...m[1].matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map((t) => t[1]));
+  assert.ok(labels.filter((name) => /\b(St|Rd)$/.test(name)).length >= 3, 'subtle road labels');
+  assert.ok(labels.includes('Forest preserve') && labels.includes('Tollway'));
+  assert.match(figure, /class="m-towns"/);
+  assert.match(figure, /<circle class="m-ring" cx="500" cy="450" r="400"/, 'the ring: 400 map units is 10 miles at 40 to the mile');
+  assert.match(figure, /<span class="hood-ring"[^>]*>10 miles<\/span>/);
+  assert.doesNotMatch(hero, /story-lines|story-gold|story-branch|orb-canvas|service-orb/, 'no line diagram over the map');
+  assert.match(text(/<figcaption class="hood-cap">[\s\S]*?<\/figcaption>/.exec(figure)[0]), /^Example area: your business in the middle and 20 host businesses within 10 miles of it, listed under the map\./);
+
+  // The key says it in words, right above the map.
+  const key = /<ul class="hood-key"[\s\S]*?<\/ul>/.exec(hero)[0];
+  assert.ok(hero.indexOf('class="hood-key"') < hero.indexOf('class="hood-map"'), 'the key comes before the map');
+  assert.deepEqual([...key.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => text(m[1])), ['Your business', '20 host businesses within 10 miles']);
+
+  // Your business: one deep green pin in the middle of the map.
+  const you = /<span class="hood-you" style="left:(\d+(?:\.\d+)?)%;top:(\d+(?:\.\d+)?)%"[^>]*>/.exec(figure);
+  assert.ok(Math.abs(you[1] - 50) <= 0.5 && Math.abs(you[2] - 50) <= 0.5, 'in the middle of the ring');
+  assert.match(figure, /<span class="hood-you-name">Your business<\/span>/);
+
+  // 20 hosts, each a kind of business, each pin carrying its name and its number in the list; every one inside the ring.
+  const hosts = [...figure.matchAll(/<span class="hood-host" data-host="([a-z]+)" data-side="(left|right)" style="left:([\d.]+)%;top:([\d.]+)%"><span class="hood-host-mark"><svg [^>]*><path [^>]*\/><\/svg><span class="hood-host-n">(\d+)<\/span><\/span><span class="hood-host-name">([^<]+)<\/span><\/span>/g)];
+  assert.equal(hosts.length, 20, '20 host businesses on the map');
+  assert.match(/<div class="hood-hosts"[^>]*>/.exec(figure)[0], /aria-hidden="true"/, 'the pins repeat the list, so screen readers hear the list once');
+  assert.equal(new Set(hosts.map((m) => m[1])).size, 20);
+  const inRing = (left, top) => Math.hypot((left - 50) * 10, (top - 50) * 9) < 400;
+  const names = hosts.map(([, key, , l, t, n, name]) => {
+    assert.ok(inRing(+l, +t), key + ' is within 10 miles');
+    return [n, name];
   });
-  assert.deepEqual(nodes, [
-    ['/assets/img/med-spa-referral-thumb.jpg', '/assets/img/med-spa-referral-1312.jpg', 'Local referral partnerships', '/field-team'],
-    ['/assets/img/owner-interview-room-thumb.jpg', '/assets/img/owner-interview-room-960.jpg', 'Meet the Owner interview', '/owner-interview'],
-    ['/assets/img/dental-social-shoot-thumb.jpg', '/assets/img/dental-social-shoot-720.jpg', 'Social media videos', '/monthly-videos']
-  ]);
-  assert.ok(links(hero).some(link => link.text === 'Book a 15-minute call' && link.href === '/contact'));
-  assert.match(home, /<dialog class="orb-preview" aria-labelledby="orb-preview-title">/);
-  assert.match(home, /<script src="\/assets\/home-orb\.js" defer><\/script>/);
+  assert.deepEqual(names.map(([n]) => +n), Array.from({ length: 20 }, (_, i) => i + 1), 'numbered 1 to 20 in order');
+  assert.deepEqual([...names.map(([, name]) => name)].sort(), [...HOSTS].sort(), 'the 20 kinds of business');
+  const tops = hosts.map((m) => +m[4]);
+  assert.deepEqual(tops, [...tops].sort((a, b) => a - b), 'numbered from the top of the map down, so a number is easy to find');
+  for (const want of ['Med spa', 'Pediatric clinic', 'Family doctor', 'Fertility clinic']) assert.ok(HOSTS.includes(want));
+  assert.doesNotMatch(hero, /salon/i);
+  assert.doesNotMatch(hero, /<button|aria-pressed|hood-card|miles away|Example host/, 'no buttons and no card: every host is on the map at once');
+
+  // The list under the map: the same 20 names in the same order (shown on phones, where the pins carry numbers).
+  const list = /<ol class="hood-list" aria-label="The 20 host businesses on the map">([\s\S]*?)<\/ol>/.exec(hero);
+  assert.ok(list, 'the list follows the map');
+  assert.ok(hero.indexOf('class="hood-map"') < hero.indexOf('class="hood-list"'));
+  assert.deepEqual([...list[1].matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1]), names.map(([, name]) => name));
+
+  // The regular dentist and the specialty dentist are joined by one line, labeled as referral partners.
+  assert.equal((figure.match(/<path class="m-link"/g) || []).length, 1, 'one connection on the map, no other lines between pins');
+  const at = (key) => hosts.find((m) => m[1] === key).slice(3, 5).map(Number);
+  const link = /<path class="m-link" d="M([\d.]+),([\d.]+)Q[\d.]+,[\d.]+ ([\d.]+),([\d.]+)"/.exec(figure);
+  assert.deepEqual([+link[1] / 10, +link[2] / 9, +link[3] / 10, +link[4] / 9].map((n) => Math.round(n * 10) / 10), [...at('dentist'), ...at('specialty')], 'the line runs from the regular dentist pin to the specialty dentist pin');
+  assert.match(figure, /<span class="hood-link"[^>]*>Referral partners<\/span>/);
+  assert.match(text(/<figcaption class="hood-cap">[\s\S]*?<\/figcaption>/.exec(figure)[0]), /A line joins the regular dentist and the specialty dentist, which are referral partners\.$/);
+
+  // No script: the map is static.
+  assert.doesNotMatch(home, /home-map\.js/);
+  assert.throws(() => read('assets/home-map.js'), 'the old map script is gone');
+
+  // The stands we design, right under the call button: the Glow Aesthetics pair (the only stand example sitewide).
+  const stand = /<figure class="hero-stand">([\s\S]*?)<\/figure>/.exec(hero);
+  assert.ok(stand, 'a visual of the stands in the hero');
+  assert.ok(hero.indexOf('class="actions"') < hero.indexOf('class="hero-stand"') && hero.indexOf('class="hero-stand"') < hero.indexOf('class="hood"'));
+  const standImg = tags(stand[1], 'img')[0];
+  assert.equal(attr(standImg, 'src'), '/assets/img/stand-pair-480.jpg');
+  assert.match(attr(standImg, 'alt'), /^Two acrylic stands .*Glow Aesthetics Med Spa.*Tap here circle and a QR code/);
+  for (const f of ['stand-pair-320.avif', 'stand-pair-480.avif', 'stand-pair-720.avif', 'stand-pair-320.webp', 'stand-pair-480.webp', 'stand-pair-720.webp']) {
+    assert.match(stand[1], new RegExp('/assets/img/' + f.replace('.', '\\.') + ' '));
+    assert.ok(readFileSync(new URL('../assets/img/' + f, import.meta.url)).length > 5000, f);
+  }
+  assert.equal(text(/<figcaption>([\s\S]*?)<\/figcaption>/.exec(stand[1])[1]), 'We design your stands. Customers tap or scan to ask you for a call. Shown: Glow Aesthetics Med Spa.');
   assert.doesNotMatch(offer(home), /invoice|billed at|field stops|allowance|software only|\$\s?\d/i);
   assert.doesNotMatch(offer(home), /western suburbs|chicago|illinois|dupage/i, 'no regional callout on the page');
+  assert.doesNotMatch(offer(home), /\bsample\b/i);
+});
+
+test('the next section is boots on the ground: the real Glow sign, then the front desk entry it leads to (Demo)', () => {
+  const placement = byId(home, 'placement');
+  assert.equal(text(byId(placement, 'placement-h')), 'Boots on the ground for your local business.');
+  assert.equal(text(/<p class="placement-lead">([\s\S]*?)<\/p>/.exec(placement)[1]), 'We place your sign in nearby businesses your customers already visit. They tap it to request a call. We come back to check it.');
+  const photo = /<figure class="proof-photo">[\s\S]*?<\/figure>/.exec(placement)[0];
+  assert.equal(attr(tags(photo, 'img')[0], 'src'), '/assets/img/med-spa-referral-1312.jpg');
+  assert.equal(text(/<figcaption>([\s\S]*?)<\/figcaption>/.exec(photo)[1]), "Glow Aesthetics Med Spa's sign at Glendale Heights Family Dental.");
+  const receipt = /<figure class="proof-receipt">[\s\S]*?<\/figure>/.exec(placement)[0];
+  assert.match(receipt, /<span class="proof-demo">Demo<\/span>/);
+  const entry = tags(receipt, 'img')[0];
+  assert.equal(attr(entry, 'src'), '/assets/img/fd-callback-row-564.jpg');
+  assert.match(attr(entry, 'alt'), /Callbacks: .*referred by .*Mark as called.*Fictional names\.$/);
+  assert.ok(placement.indexOf('proof-photo') < placement.indexOf('proof-receipt'), 'the sign comes first, then the front desk');
+  assert.doesNotMatch(byId(home, 'home-hero'), /med-spa-referral|display-medspa|fd-callback-row/, 'the hero shows the stands up close; the photo on the counter and the entry stay here');
 });
 
 test('the supplied dental shoot (720 x 686) is the social media photo, the preview and the Home and Services shoot', () => {
@@ -78,7 +137,7 @@ test('the supplied dental shoot (720 x 686) is the social media photo, the previ
 test('the Services page puts three direct choices before the shoot photo and partnership add-ons', () => {
   const main = mainOf(directory);
   assert.equal(text(byId(main, 'services-h')), 'Our services');
-  assert.ok(destinations(mainOf(home)).includes('/services'));
+  assert.ok(destinations(home).includes('/services'), 'Services is one click from Home (the header since the December 2026 redesign)');
   const options = /<ul class="service-options"[^>]*>([\s\S]*?)<\/ul>/.exec(main)[1];
   assert.deepEqual(destinations(options), ['/field-team', '/owner-interview', '/monthly-videos']);
   assert.match(text(byId(options, 'partnership-summary')), /20 nearby businesses.*every month/);
@@ -104,12 +163,14 @@ test('the dental front-desk stand is the only sign shown and the shoot photo has
   const og = readFileSync(new URL('../assets/img/og-referral-stand.jpg', import.meta.url));
   const ogSof = og.indexOf(Buffer.from([0xff, 0xc2])) > 0 ? og.indexOf(Buffer.from([0xff, 0xc2])) : og.indexOf(Buffer.from([0xff, 0xc0]));
   assert.deepEqual([og.readUInt16BE(ogSof + 7), og.readUInt16BE(ogSof + 5)], [1200, 630]);
-  for (const page of [home, directory]) {
-    const figure = [...mainOf(page).matchAll(/<figure\b[^>]*>[\s\S]*?<\/figure>/g)].find(match => match[0].includes('dental-social-shoot-720.jpg'));
-    assert.ok(figure);
-    assert.doesNotMatch(figure[0], /<figcaption\b/i);
-    assert.doesNotMatch(offer(page), /on location at acme dentistry/i);
-  }
+  const figure = [...mainOf(directory).matchAll(/<figure\b[^>]*>[\s\S]*?<\/figure>/g)].find(match => match[0].includes('dental-social-shoot-720.jpg'));
+  assert.ok(figure);
+  assert.doesNotMatch(figure[0], /<figcaption\b/i);
+  // Home shows the shoot on the social media videos card, whose text says what the service is, never where it was filmed.
+  const card = [...mainOf(home).matchAll(/<a class="film-card"[^>]*>[\s\S]*?<\/a>/g)].find(match => match[0].includes('dental-social-shoot-720.jpg'));
+  assert.ok(card);
+  assert.doesNotMatch(card[0], /<figcaption\b/i);
+  for (const page of [home, directory]) assert.doesNotMatch(offer(page), /on location at acme dentistry/i);
 });
 
 test('the local referral partnership page explains the visits, stands and monthly follow-up', () => {
@@ -147,16 +208,17 @@ test('the interview and monthly package have distinct booking topics and share a
   }
 });
 
-test('the homepage opens the industry directory and the verified portal screenshots', () => {
+test('the homepage opens the industry directory and the current Front Desk screens (fictional demo)', () => {
   assert.ok(destinations(mainOf(home)).includes('/industries'));
   const profiles = destinations(mainOf(read('industries.html'))).filter((href) => href.startsWith('/industries/'));
   assert.deepEqual(profiles.slice().sort(), PAGES.filter((p) => p.industry).map((p) => p.url).sort());
-  const gallery = byId(home, 'dashboard');
-  const extra = /<details class="portal-more">([\s\S]*?)<\/details>/.exec(gallery)[1];
-  assert.ok(destinations(gallery.split('<details')[0]).includes('/assets/img/managed-network/owner-network.png'));
-  assert.match(extra, /<summary>See the routes and runner schedule<\/summary>/);
-  assert.deepEqual(destinations(extra), ['/assets/img/managed-network/owner-routes.png', '/assets/img/managed-network/runner.png']);
-  assert.ok(destinations(gallery).includes('/portals'));
+  const path = byId(home, 'dashboard');
+  const shots = tags(path, 'img').map((tag) => attr(tag, 'src'));
+  assert.deepEqual(shots, ['/assets/img/fd-form-phone-390.jpg', '/assets/img/fd-callbacks-desktop-910.jpg'], 'the customer\'s form, then the front desk');
+  for (const tag of tags(path, 'img')) assert.match(attr(tag, 'alt'), /Fictional names\.$/);
+  assert.match(text(path), /Demo: the current portal with a fictional practice, hosts and customers\./);
+  assert.doesNotMatch(path, /portal-more|managed-network\//, 'the earlier dashboard gallery is gone');
+  assert.ok(destinations(path).includes('/portals'));
 });
 
 test('no text on the site is underlined, and links in sentences keep a colour and weight of their own', () => {
