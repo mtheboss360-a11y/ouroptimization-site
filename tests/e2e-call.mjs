@@ -497,6 +497,14 @@ async function mapLayout(page) {
       }).join(','),
       dots: [...document.querySelectorAll('.hood-host-n')].every((el) => { const d = getComputedStyle(el, '::before'); return d.content !== 'none' && parseFloat(d.width) >= 6; }),
       listShown: R(list).height > 20, listFont: parseFloat(getComputedStyle(list).fontSize),
+      // the list rows as read: no name runs into another, and nothing in the hero runs past the screen
+      listOverlaps: (() => {
+        const boxes = [...list.querySelectorAll('li')].map((li) => { const r = document.createRange(); r.selectNodeContents(li); return { t: li.textContent, b: r.getBoundingClientRect() }; });
+        const hits = [];
+        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i].b, c = boxes[j].b; if (a.width && c.width && a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top) hits.push(boxes[i].t + ' / ' + boxes[j].t); }
+        return hits;
+      })(),
+      heroOverflow: [...document.querySelectorAll('#home-hero *')].filter((el) => { if (el.closest('svg')) return false; const r = R(el); return r.width > 1 && (r.right > innerWidth + 0.5 || r.left < -0.5); }).map((el) => el.className || el.tagName),
     };
   });
 }
@@ -544,24 +552,28 @@ await scenario('the homepage hero: the headline, the referral line, the stands w
       assert.equal(layout.names, 0);
       assert.equal(layout.numbers, ONE_TO_20, `${width}px: every pin shows its number`);
       assert.equal(layout.listShown, true, `${width}px: the list of hosts shows under the map`);
+      assert.deepEqual(layout.listOverlaps, [], `${width}px: list names run into each other`);
       assert.ok(layout.listFont >= 12.8);
       assert.equal(await main.locator('.hood-list li').count(), 20);
       assert.ok((await main.locator('.hood-list').boundingBox()).y > (await main.locator('.hood-map').boundingBox()).y);
     }
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px: no sideways scroll`);
+    assert.deepEqual(layout.heroOverflow, [], `${width}px: something in the hero runs past the screen`);
     assert.deepEqual([...s.jsErrors, ...s.missing, ...s.outside], []);
     await s.close();
   }
 });
 
 await scenario('with larger browser text the map falls back to numbered pins and the list, and nothing on it breaks', async () => {
-  for (const [width, height, size] of [[520, 800, '125%'], [1024, 768, '150%'], [1280, 800, '200%'], [390, 844, '200%'], [320, 568, '125%']]) {
+  for (const [width, height, size] of [[520, 800, '125%'], [1024, 768, '150%'], [1280, 800, '200%'], [390, 844, '200%'], [414, 896, '200%'], [320, 568, '125%'], [320, 568, '150%'], [280, 653, '125%'], [280, 653, '200%']]) {
     const s = await open({ path: '/', width, height });
     await s.page.addStyleTag({ content: `html{font-size:${size}}` });
     await s.page.waitForTimeout(100);
     const layout = await mapLayout(s.page);
     assert.equal(layout.names, 0, `${width}px at ${size}: no names on the map`);
     assert.equal(layout.listShown, true, `${width}px at ${size}: the list carries the names`);
+    assert.deepEqual(layout.listOverlaps, [], `${width}px at ${size}: list names run into each other`);
+    assert.deepEqual(layout.heroOverflow, [], `${width}px at ${size}: something in the hero runs past the screen`);
     assert.equal(layout.numbers, ONE_TO_20);
     assert.deepEqual(layout.outside, [], `${width}px at ${size}: cut off by the map's edge`);
     assert.deepEqual(layout.overlaps, [], `${width}px at ${size}: covering each other`);
