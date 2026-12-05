@@ -605,6 +605,27 @@ await scenario('the homepage presents all three services and the real portal gal
   }
 });
 
+await scenario('on the narrowest phones the orb keeps its size and every name clear (280px to 309px)', async () => {
+  // A smaller orb would only crowd names that keep their size, so the orb never drops below 78px.
+  for (const [width, height] of [[280, 653], [290, 640], [300, 640], [309, 700]]) {
+    const s = await open({ path: '/', width, height, motion: 'reduce' });
+    const r = await s.page.locator('.orb-canvas').evaluate((canvas) => {
+      const L = canvas.orbLayout(), W = canvas.getBoundingClientRect().width;
+      const pills = [L.hub.pill, ...L.hosts.map((h) => h.pill)];
+      const marks = L.hosts.map((h) => [h.x - 7, h.y - 7, h.x + 7, h.y + 7]);
+      const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+      return { R: L.R, fs: L.fs, clear: pills.every((a, i) => pills.every((b, j) => i === j || !hit(a, b)) && marks.every((m) => !hit(a, m))),
+        inside: pills.every((b) => b[0] >= 0 && b[2] <= W && b[1] >= 0 && b[3] <= L.base),
+        past: [L.anchors[0], L.anchors[2]].every((a) => Math.abs(a.x - L.cx) > L.R + 8) };
+    });
+    assert.ok(r.R >= 78 && r.fs >= 12, `${width}px: the orb and its names keep their size`);
+    assert.ok(r.clear && r.inside, `${width}px: no name covers another name or a marker, and none is cut off`);
+    assert.ok(r.past, `${width}px: the outer photo branches still reach past the orb`);
+    assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px: no sideways scroll`);
+    await s.close();
+  }
+});
+
 await scenario('no text is underlined; links in sentences stand out by colour and weight; keyboard focus is always visible', async () => {
   const PAGES_TO_CHECK = ['/', '/services', '/field-team', '/referral-network', '/faq', '/about', '/contact', '/portals', '/thanks', '/industries/dental', '/privacy'];
   for (const [width, height] of [[1280, 800], [390, 844]]) {

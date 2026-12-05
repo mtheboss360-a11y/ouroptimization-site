@@ -23,7 +23,7 @@
   // Neighbours: each host links to the next around the dome, and the outer ring closes over each side.
   const LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [0, 2], [3, 5]].filter(([a, b]) => hosts[a] && hosts[b]);
 
-  let W = 0, H = 0, dpr = 1, R = 0, cx = 0, base = 0, split = 0, fs = 13, family = 'sans-serif';
+  let W = 0, H = 0, dpr = 1, R = 0, cx = 0, base = 0, split = 0, fs = 13, hubFs = 14, family = 'sans-serif';
   let hub = { x: 0, y: 0 }, anchors = [], colors = {};
   const readColors = () => {
     const s = getComputedStyle(figure), v = (n, f) => s.getPropertyValue(n).trim() || f;
@@ -44,8 +44,8 @@
 
   // Labels: white pills with the business type, a dark pill for your business (as in 1e85179).
   const pillSize = (text, strong) => {
-    ctx.font = `${strong ? 700 : 600} ${strong ? fs + 1 : fs}px ${family}`;
-    return [Math.ceil(ctx.measureText(text).width) + (fs > 12 ? 22 : 17), strong ? fs + 16 : fs + 12];
+    ctx.font = `${strong ? 700 : 600} ${strong ? hubFs : fs}px ${family}`;
+    return [Math.ceil(ctx.measureText(text).width) + (fs > 12 ? 22 : W < 290 ? 14 : 17), strong ? hubFs + 15 : fs + 12];
   };
   const nodeR = () => (R < 170 ? 5.5 : 6.5), hubR = () => (R < 170 ? 9 : 10.5);
   // where: 'above' or 'below' the marker (centred on it), or to its 'left' or 'right' (level with it)
@@ -113,6 +113,7 @@
     // a small orb: narrower than the photo row, so the outer branches leave it on both sides
     R = Math.max(78, Math.min(s.height - 8, s.width * .27, 150));
     fs = s.width >= 400 ? 13 : 12;
+    hubFs = s.width >= 300 ? fs + 1 : s.width >= 290 ? fs : fs - 1;   // a touch smaller on the very narrowest screens
     const key = figure.querySelector('.orb-service-key');
     split = key ? key.getBoundingClientRect().bottom - box.top + 2 : base + 14;
     anchors = [...figure.querySelectorAll('.orb-thumb picture')].map((p) => {
@@ -120,8 +121,9 @@
       return { x: r.left - box.left + r.width / 2, y: r.top - box.top };
     });
     readColors();
-    // If a name has no clear spot, try the next size down (never below 12px), then a slightly smaller orb.
-    for (let tries = 0; !layout() && tries < 4; tries++) { if (fs > 12) fs = 12; else R *= .95; }
+    // If a name has no clear spot, try the 12px names. A smaller orb would only crowd names that keep their size,
+    // so below that the least-overlap spot stands.
+    if (!layout() && fs > 12) { fs = 12; hubFs = 13; layout(); }
     const n = Math.round(Math.max(560, Math.min(2000, R * R * .04)));
     if (n !== pts.length) sphere(n);
     return true;
@@ -154,7 +156,7 @@
     else { const r = h / 2; ctx.moveTo(x0 + r, y0); ctx.arcTo(x1, y0, x1, y1, r); ctx.arcTo(x1, y1, x0, y1, r); ctx.arcTo(x0, y1, x0, y0, r); ctx.arcTo(x0, y0, x1, y0, r); ctx.closePath(); }
     ctx.fillStyle = strong ? colors.ink : colors.chip; ctx.fill();
     ctx.lineWidth = 1; ctx.strokeStyle = strong ? colors.ink : colors.rule; ctx.stroke();
-    ctx.font = `${strong ? 700 : 600} ${strong ? fs + 1 : fs}px ${family}`;
+    ctx.font = `${strong ? 700 : 600} ${strong ? hubFs : fs}px ${family}`;
     ctx.fillStyle = strong ? '#fff' : colors.ink; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
     ctx.fillText(text, (x0 + x1) / 2, y0 + h / 2 + .5);
   }
@@ -283,7 +285,7 @@
   function frame(now) {
     frameQueued = false;
     if (!ready) return;
-    const dt = Math.min(50, now - last); last = now;
+    const dt = Math.min(250, now - last); last = now;   // follow the clock even on a slow device, so the build still ends in time
     if (!onScreen || !moving()) return;          // the observer queues the next frame when it is back
     clock = Math.min(restAt(), clock + dt / 1000);
     paint();
