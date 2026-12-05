@@ -12,17 +12,29 @@ const monthly = read('monthly-videos.html');
 const offer = (html) => text(mainOf(html));
 const destinations = (html) => links(html).map((link) => link.href);
 
-test('the homepage connects three visible service photos to one hub, with full-size and detail links', () => {
+test('the neighborhood connects every example host to the hub and carries its branch to three services', () => {
   const hero = byId(home, 'home-hero');
   assert.equal(text(byId(hero, 'hero-h')), SLOGAN);
-  assert.match(text(hero), /Local referral partnerships created, tracked and maintained for you\./);
-  assert.match(hero, /<span class="orb-hub-label">Your business<\/span>/);
-  assert.match(hero, /<canvas id="orb" aria-hidden="true">/);
-  const lines = tags(hero, 'line').map(tag => ['x1','y1','x2','y2'].map(name => attr(tag, name)));
-  assert.deepEqual(lines, [
-    ['50%', '80%', '16%', '66%'], ['50%', '80%', '50%', '48%'], ['50%', '80%', '84%', '66%']
-  ]);
-  const nodes = [...hero.matchAll(/<li class="orb-node [^"]+">([\s\S]*?)<\/li>/g)].map(match => {
+  assert.match(text(hero), /We keep you relevant in your community, in person and on video\./);
+  assert.match(hero, /<text class="orb-hub-label"[^>]*>Your business<\/text>/);
+  const hosts = [...hero.matchAll(/<g><circle([^>]+)\/><text[^>]*>([^<]+)<\/text><\/g>/g)];
+  assert.deepEqual(hosts.map(host => host[2]).sort(), ['Bakeries', 'Boutiques', 'Cafés', 'Clinics', 'Gyms', 'Salons']);
+  const points = hosts.map(host => [attr(host[1], 'cx'), attr(host[1], 'cy')]);
+  const hub = tags(hero, 'circle').find(tag => attr(tag, 'class') === 'orb-hub-dot');
+  const origin = [attr(hub, 'cx'), attr(hub, 'cy')];
+  const spokes = tags(hero, 'line');
+  assert.ok(spokes.every(line => attr(line, 'x1') === origin[0] && attr(line, 'y1') === origin[1]));
+  assert.deepEqual(spokes.map(line => [attr(line, 'x2'), attr(line, 'y2')]), points);
+  const pathOf = name => attr(tags(hero, 'path').find(tag => attr(tag, 'class') === name), 'd');
+  const ring = pathOf('orb-perimeter');
+  assert.match(ring, /Z$/);
+  assert.deepEqual(ring.match(/\d+/g), points.flat(), 'the closed mesh passes through each host once');
+  assert.ok(pathOf('orb-stem').startsWith('M' + origin.join(' ') + 'V'), 'the outbound branch starts at the business itself');
+  const branches = /<svg class="orb-branches"[^>]*>([\s\S]*?)<\/svg>/.exec(hero)[1];
+  assert.equal(tags(branches, 'path').length, 3);
+  assert.match(hero, /<ul class="orb-services" role="list" aria-labelledby="orb-services-title">/);
+  assert.equal(text(byId(hero, 'orb-services-title')), 'Our services');
+  const nodes = [...hero.matchAll(/<li class="orb-node">([\s\S]*?)<\/li>/g)].map(match => {
     const [image, service] = links(match[1]);
     const thumbnail = tags(image.tag, 'img')[0];
     assert.match(attr(image.tag, 'aria-label'), /^Enlarge /);
@@ -33,7 +45,7 @@ test('the homepage connects three visible service photos to one hub, with full-s
   assert.deepEqual(nodes, [
     ['/assets/img/referral-stands-thumb.jpg', '/assets/img/referral-stands-1208.jpg', 'Local referral partnerships', '/field-team'],
     ['/assets/img/owner-interview-room-thumb.jpg', '/assets/img/owner-interview-room-960.jpg', 'Meet the Owner interview', '/owner-interview'],
-    ['/assets/img/social-media-shoot-thumb.jpg', '/assets/img/social-media-shoot-941.jpg', 'Monthly social media videos', '/monthly-videos']
+    ['/assets/img/social-media-shoot-thumb.jpg', '/assets/img/social-media-shoot-941.jpg', 'Social media videos', '/monthly-videos']
   ]);
   assert.ok(links(hero).some(link => link.text === 'Book a 15-minute call' && link.href === '/contact'));
   assert.match(home, /<dialog class="orb-preview" aria-labelledby="orb-preview-title">/);

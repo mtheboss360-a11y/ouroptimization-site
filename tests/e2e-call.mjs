@@ -466,22 +466,27 @@ await scenario('the homepage presents all three services and the real portal gal
     const main = s.page.locator('main');
     assert.equal((await main.locator('h1').textContent()).trim(), 'Your local public relations team.');
     const services = main.locator('.orb-service-link');
-    const names = ['Local referral partnerships', 'Meet the Owner interview', 'Monthly social media videos'];
+    const names = ['Local referral partnerships', 'Meet the Owner interview', 'Social media videos'];
     assert.deepEqual(await services.allTextContents(), names);
     assert.doesNotMatch(await main.innerText(), /\$\s*\d/);
-    const region = await main.locator('.service-orb').boundingBox();
-    const hub = await main.locator('.orb-hub-dot').boundingBox();
-    const hubCenter = { x: hub.x + hub.width / 2, y: hub.y + hub.height / 2 };
-    assert.ok(Math.abs(hubCenter.x - (region.x + region.width * .5)) < 1);
-    assert.ok(Math.abs(hubCenter.y - (region.y + region.height * .8)) < 1);
+    const graph = await main.locator('.orb-network').boundingBox();
+    const hosts = main.locator('.orb-hosts text');
+    assert.deepEqual((await hosts.allTextContents()).sort(), ['Bakeries', 'Boutiques', 'Cafés', 'Clinics', 'Gyms', 'Salons']);
+    const endpoints = await main.locator('.orb-branches path').evaluateAll(paths => paths.map(path => {
+      const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM());
+      return {x: end.x, y: end.y};
+    }));
+    assert.equal(endpoints.length, names.length);
     const thumbnails = main.locator('.orb-thumb');
     const dialog = main.getByRole('dialog');
     for (let i = 0; i < names.length; i++) {
       const thumb = thumbnails.nth(i);
       await thumb.locator('img').evaluate(img => img.decode());
       const tile = await thumb.boundingBox();
-      assert.ok(tile.x >= region.x && tile.x + tile.width <= region.x + region.width);
-      assert.ok(tile.y >= region.y - 1, 'the photo fits inside the orb');
+      assert.ok(tile.y >= graph.y + graph.height, 'services are outside the host network');
+      assert.ok(Math.abs(endpoints[i].x - (tile.x + tile.width / 2)) < 1.5);
+      assert.ok(Math.abs(endpoints[i].y - tile.y) < 1.5, 'each branch meets its photo');
+      assert.equal(await services.nth(i).evaluate(link => getComputedStyle(link).textDecorationLine), 'none');
       await thumb.click();
       assert.equal(await dialog.getByRole('heading').innerText(), names[i]);
       assert.equal(await dialog.getByRole('link').getAttribute('href'), await services.nth(i).evaluate(link => link.href));
