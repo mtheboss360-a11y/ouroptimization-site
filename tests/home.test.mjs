@@ -211,6 +211,14 @@ test('the interview and monthly package have distinct booking topics and share a
   }
 });
 
+test('the homepage filming section keeps only the on-location line under its heading (December 6, 2026)', () => {
+  const film = byId(home, 'filming');
+  const head = /<div class="filming-head">([\s\S]*?)<\/div>/.exec(film)[1];
+  assert.equal(text(/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(head)[1]), 'We film you, too.');
+  assert.deepEqual([...head.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])), ['We bring the camera to your business.']);
+  assert.doesNotMatch(home, /Stay relevant on video/);
+});
+
 test('the homepage opens the industry directory and the current Front Desk screens (fictional demo)', () => {
   assert.ok(destinations(mainOf(home)).includes('/industries'));
   const profiles = destinations(mainOf(read('industries.html'))).filter((href) => href.startsWith('/industries/'));
@@ -219,7 +227,14 @@ test('the homepage opens the industry directory and the current Front Desk scree
   const shots = tags(path, 'img').map((tag) => attr(tag, 'src'));
   assert.deepEqual(shots, ['/assets/img/fd-form-phone-390.jpg', '/assets/img/fd-callbacks-desktop-910.jpg'], 'the customer\'s form, then the front desk');
   for (const tag of tags(path, 'img')) assert.match(attr(tag, 'alt'), /Fictional names\.$/);
-  assert.match(text(path), /Demo: the current portal with a fictional practice, hosts and customers\./);
+  assert.match(text(/<p class="path-note">[\s\S]*?<\/p>/.exec(path)[0]), /^Demo uses fictional names\.$/, 'the short demo note (December 6, 2026)');
+  // the two labeled screens explain themselves: no lead paragraph under the heading
+  const head = /<div class="path-head">([\s\S]*?)<\/div>/.exec(path)[1];
+  assert.equal(text(/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(head)[1]), 'One request, two screens.');
+  assert.doesNotMatch(head, /<p[\s>]/, 'no lead paragraph under "One request, two screens."');
+  assert.deepEqual(tags(path, 'figcaption').length, 2);
+  assert.deepEqual([...path.matchAll(/<figcaption><strong>([^<]+)<\/strong>/g)].map((m) => m[1]), ['Your customer’s form', 'Your front desk'], 'the two labeled screens keep their captions');
+  assert.doesNotMatch(path, /short form with your name on it/);
   assert.doesNotMatch(path, /portal-more|managed-network\//, 'the earlier dashboard gallery is gone');
   assert.ok(destinations(path).includes('/portals'));
 });
