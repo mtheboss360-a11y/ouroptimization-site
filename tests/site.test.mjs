@@ -113,10 +113,10 @@ describe('every page: header and footer', () => {
       assert.match(h, /<a aria-label="Local Impressions home" class="brand" href="\/">/);
       assert.match(h, /<img src="\/assets\/img\/own-logo-360\.png" alt="Local Impressions" width="360" height="130">/);
       if (p.brandOnly) {
-        /* November 23, 2026: the expo page keeps its logo-only header, plus the one call button; no menu, no portal button.
-           December 5, 2026: the button says Request a call, as on every page. */
-        assert.doesNotMatch(h, /<nav|class="menu-btn"|btn-portal/);
-        assert.match(h, /<\/picture><\/a>\s*<a class="btn btn-primary btn-head btn-book" href="\/contact">Request a call<\/a>\s*<\/div>\s*<\/header>/, 'Request a call right after the logo, as on every page');
+        /* the expo page keeps its logo-only header: no menu, no portal button.
+           December 6, 2026: Request a call left every header, so the expo header is the logo alone again. */
+        assert.doesNotMatch(h, /<nav|class="menu-btn"|btn-portal|btn-book|head-hipaa/);
+        assert.match(h, /<\/picture><\/a>\s*<\/div>\s*<\/header>/, 'the logo alone');
         return;
       }
       assert.equal(h.replace(/ aria-current="(?:true|page)"/g, ''), home, 'the same header on every page');
@@ -124,10 +124,9 @@ describe('every page: header and footer', () => {
       assert.deepEqual(nav.map((l) => [l.text, l.href]), [...NAV, ['Client Portal', PORTAL]], 'the same service directory is reachable from every public page');
       const current = nav.filter((l) => /aria-current="(?:true|page)"/.test(l.tag)).map((l) => l.href);
       assert.deepEqual(current, p.nav ? [NAV.find((n) => n[0] === p.nav)[1]] : []);
-      /* November 23, 2026: the call button is the header's main action on every page; Client Portal sits beside it.
-         December 5, 2026 (the one-row header): the quiet Client Portal link comes first, then the main action, worded
-         Request a call because /contact asks for a callback, not a booked time. */
-      assert.match(h, /<a class="btn btn-ghost btn-head btn-portal" href="https:\/\/www\.ournetworkportal\.com"><span class="bh-client">Client&nbsp;<\/span>Portal<\/a>\s*<a class="btn btn-primary btn-head btn-book" href="\/contact">Request a call<\/a>\s*<nav class="tabbar"/);
+      /* December 6, 2026 (the owner's direction): Client Portal is the header's one action, and right beside it the
+         "HIPAA compliant" badge, whose words come from the site config. Request a call left the header. */
+      assert.match(h, /<a class="btn btn-primary btn-head btn-portal" href="https:\/\/www\.ournetworkportal\.com"><span class="bh-client">Client&nbsp;<\/span>Portal<\/a>\s*<span class="head-hipaa" data-flag="hipaaConfirmed" data-flag-text="hipaaBadge" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">(?:<path d="[^"]+"\/>){2}<\/svg><span><\/span><\/span>\s*<nav class="tabbar"/);
       assert.ok(h.indexOf('class="menu-btn"') < h.indexOf('<nav class="site-nav"'), 'the menu button comes before the menu it opens');
       /* phones: the portal's bottom tab bar, inside the header (November 14, 2026) */
       const bar = /<nav class="tabbar" aria-label="Shortcuts">[\s\S]*?<\/nav>/.exec(h);
@@ -157,11 +156,14 @@ describe('every page: header and footer', () => {
       assert.doesNotMatch(bodyOf(page[p.file]), /patient-network|patient dinner/i, p.file);
     }
   });
-  test('every page header has the Request a call button, once, the expo page included (November 23, 2026; worded Request a call on December 5, 2026)', () => {
+  test('no page header asks for a call (December 6, 2026); every page but the expo page shows Client Portal and the HIPAA compliant badge once', () => {
     for (const p of PAGES) {
       const h = headerOf(page[p.file]);
-      assert.equal(h.split('<a class="btn btn-primary btn-head btn-book" href="/contact">Request a call</a>').length - 1, 1, p.file);
-      assert.doesNotMatch(text(h), /Book a call/, `${p.file}: the header no longer says Book a call`);
+      assert.doesNotMatch(h, /btn-book|href="\/contact"/, p.file);
+      assert.doesNotMatch(text(h), /Request a call|Book a call/, p.file);
+      const want = p.brandOnly ? 0 : 1;
+      assert.equal((h.match(/class="btn btn-primary btn-head btn-portal"/g) || []).length, want, p.file);
+      assert.equal((h.match(/class="head-hipaa" data-flag="hipaaConfirmed" data-flag-text="hipaaBadge"/g) || []).length, want, p.file);
     }
   });
 });
@@ -434,20 +436,22 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
     assert.match(terms, /earlier agreements that include them/);
     assert.match(text(mainOf(page['privacy.html']).match(note)[0]), /Each new stand identifies its host business/);
   });
-  test('only the portal tour, homepage portal section, healthcare pages and FAQ present the confirmed software statement', () => {
+  test('only the portal tour, homepage portal section, healthcare pages and FAQ present the confirmed software statement; the header badge is on every page but the expo page', () => {
     const expected = [...HEALTHCARE, 'index.html', 'portals.html', 'faq.html'].sort();
-    const actual = PAGES.filter(p => page[p.file].includes('data-flag="hipaaConfirmed"')).map(p => p.file).sort();
+    const actual = PAGES.filter(p => page[p.file].includes('data-flag-text="hipaaText"')).map(p => p.file).sort();
     assert.deepEqual(actual, expected);
-    for (const file of expected) {
-      const html = page[file];
-      assert.equal((html.match(/data-flag-text="hipaaText"/g) || []).length, 1, file);
+    for (const file of expected) assert.equal((page[file].match(/data-flag-text="hipaaText"/g) || []).length, 1, file);
+    for (const p of PAGES) {
+      const html = page[p.file];
+      if (!html.includes('data-flag="hipaaConfirmed"')) { assert.ok(p.brandOnly, `${p.file}: the header badge`); continue; }
       const scripts = tags(html, 'script').map(tag => attr(tag, 'src')).filter(Boolean);
       const configIndex = scripts.indexOf('/assets/site-config.js');
-      assert.ok(configIndex >= 0 && configIndex < scripts.indexOf('/assets/site.js'), file + ' loads the config before applying its flags');
+      assert.ok(configIndex >= 0 && configIndex < scripts.indexOf('/assets/site.js'), p.file + ' loads the config before applying its flags');
     }
     const config = read('assets/site-config.js');
     assert.match(config, /hipaaConfirmed: true/);
     assert.match(config, /hipaaText: 'HIPAA-compliant portal software for practices with verified live intake\.'/);
+    assert.match(config, /hipaaBadge: 'HIPAA compliant'/, 'the owner asked for just these two words beside Client Portal (December 6, 2026)');
   });
   test('the healthcare industry pages and the FAQ carry the attorney-review note and the state-rules line; the FAQ keeps its treats line', () => {
     for (const f of HEALTHCARE) {

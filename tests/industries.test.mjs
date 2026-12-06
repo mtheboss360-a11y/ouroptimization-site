@@ -116,11 +116,11 @@ for (const d of loadIndustries()) {
         assert.ok(text(s).includes('If your lawyer wants to read the partner agreement, we\'ll send it.'));
         assert.equal(html.split(TODO).length - 1, 2, 'one at the top of the page, one over the healthcare question');
         assert.match(s, /<!-- TODO: attorney review of courtesy program before publishing healthcare pages -->\n\s*<details>\n\s*<summary>What about the rules for healthcare practices\?/);
-        assert.equal((html.match(/data-flag="hipaaConfirmed"/g) || []).length, 1);
+        assert.equal((html.match(/data-flag-text="hipaaText"/g) || []).length, 1, 'the statement once; the header badge (December 6, 2026) is on every page');
         assert.match(s, /<p class="hipaa-line" data-flag="hipaaConfirmed" data-flag-text="hipaaText" hidden><span><\/span><\/p>/);
       } else {
         assert.equal(html.split(TODO).length - 1, 0);
-        assert.doesNotMatch(html, /hipaaConfirmed|For healthcare practices/);
+        assert.doesNotMatch(html, /hipaaText|For healthcare practices/);
       }
     });
 

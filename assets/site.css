@@ -1752,33 +1752,43 @@ html:not(.js) .hiw-orb{display:none}
 }
 
 /* =====================================================================================================
-   November 23, 2026: "Book a call" in the header of every page, the main action; Client Portal beside it,
-   quieter. Phones keep both until the screen is too narrow, then Client Portal sits under More. Also the
-   label on the demo figures, and the (hidden) testimonial.
+   December 6, 2026: the header's one action is Client Portal, and right beside it a "HIPAA compliant" badge (the
+   owner's direction; Request a call left the header, and the call request stays on the home page's closing band
+   and /contact). The badge is a label, not a link. Its words come from assets/site-config.js, so the same switch
+   that hides the portal statement hides the badge. Phones read "Portal" and set the badge on two short lines.
    ===================================================================================================== */
-.btn-head.btn-portal{gap:0;background:#fff;border-color:var(--line-2,#C9D6CB);color:var(--ink)}
-.btn-head.btn-portal:hover{background:var(--paper);border-color:#8A9687;color:var(--ink)}
-@media (min-width:1000px){
-  /* the top row scrolls away and the menu row stays pinned, so Book a call sits at the end of the menu row */
-  .site-nav{grid-column:1/4}
-  .btn-head.btn-book{grid-row:2;grid-column:4;min-height:40px}
-  .btn-head.btn-portal{grid-row:1;grid-column:3/5;justify-self:end;margin-left:0}
-}
+.btn-head.btn-portal{gap:0}
+@media (min-width:760px){.head-hipaa{margin-left:-6px}}
+.head-hipaa{order:3;display:inline-flex;align-items:center;gap:6px;flex:none;min-height:34px;padding:0 12px 0 9px;border:1px solid #CADDCF;border-radius:999px;background:#EDF5EF;color:#1F4D3A;font:700 .78rem/1.1 var(--sans);letter-spacing:.01em;white-space:nowrap}
+.head-hipaa[hidden]{display:none}
+.head-hipaa svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:759.98px){
-  .js .btn-head{padding:0 13px;font-size:.8rem;min-height:42px}
+  .js .btn-head{padding:0 14px;font-size:.8rem;min-height:42px}
   .js .header-row{gap:8px}
   /* "Client Portal" reads "Portal" on phones; screen readers still hear the whole name */
   .bh-client{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .head-hipaa{min-height:40px;padding:0 10px 0 7px;gap:5px;font-size:.68rem;line-height:1.08;white-space:normal}
+  .head-hipaa span{max-width:5.4em}
+  .head-hipaa svg{width:16px;height:16px}
 }
-@media (max-width:379.98px){
-  .js .btn-head.btn-portal{display:none}
-  .js .site-nav .nav-cta{display:list-item}
-  .js .site-nav .nav-cta a{font-weight:600;color:var(--gold-sm)}
+@media (max-width:389.98px){
+  /* the logo gives up a little width so the portal button and the badge stay on the row */
+  .brand img{width:clamp(112px,calc(100vw - 210px),148px)}
+}
+@media (max-width:339.98px){
+  .head-hipaa{padding:0 8px}
+  .head-hipaa svg{display:none}
+}
+@media (max-width:309.98px){
+  /* the narrowest phones (280px folded screens): a little less padding everywhere, never a sideways scroll */
+  .js .header-row{gap:6px}
+  .js .btn-head{padding:0 11px}
+  .head-hipaa{padding:0 7px}
+  .brand img{width:clamp(84px,calc(100vw - 186px),112px)}
 }
 @media (max-width:559.98px){
-  /* without JavaScript (or before it loads) phones still get Book a call, and Client Portal in the menu */
-  html:not(.js) .btn-head.btn-book{display:inline-flex}
-  html:not(.js) .site-nav .nav-cta{display:list-item}
+  /* without JavaScript (or before it loads) phones still get Client Portal in the header */
+  html:not(.js) .btn-head.btn-portal{display:inline-flex}
 }
 @media (min-width:900px){.ind-portal.ind-portal-solo{grid-template-columns:minmax(0,1fr);max-width:760px;text-align:center}}
 .own-stats-note{margin:clamp(36px,4.6vw,56px) 0 0;text-align:center;font-size:.86rem;letter-spacing:.02em;color:var(--ink-2)}
@@ -2130,9 +2140,7 @@ body{background:var(--ground)}
   .site-nav ul{flex-wrap:nowrap;justify-content:center;gap:0 clamp(0px,.5vw,8px)}
   .site-nav .nav-home{display:none}
   .site-nav a{font-size:.9rem;letter-spacing:0}
-  .btn-head.btn-portal{min-height:44px;padding:0 10px;background:transparent;border-color:transparent;box-shadow:none;color:var(--ink-2);font-weight:600}
-  .btn-head.btn-portal:hover{background:transparent;border-color:transparent;color:var(--accent)}
-  .btn-head.btn-book{min-height:44px;padding:0 20px}
+  .btn-head.btn-portal{min-height:44px;padding:0 20px}
 }
 
 /* ---------- home hero: your local public relations team, on an example area map ----------

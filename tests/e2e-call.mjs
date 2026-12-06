@@ -401,7 +401,7 @@ await scenario('each industry page explains its local visits and sends the right
       await image.evaluate((img) => img.decode());
       assert.ok(await s.page.locator(`main a[href="/contact?about=${profile.aboutKey}"]`).count());
       assert.doesNotMatch(await s.page.locator('main').innerText(), /\$\s*\d/);
-      if (profile.healthcare) assert.equal(await s.page.locator('[data-flag="hipaaConfirmed"]').innerText(), healthcareSoftware);
+      if (profile.healthcare) assert.equal(await s.page.locator('.hipaa-line[data-flag="hipaaConfirmed"]').innerText(), healthcareSoftware);
       assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, profile.slug);
       assert.deepEqual([...s.jsErrors, ...s.missing, ...s.outside], []);
       await s.close();
@@ -409,48 +409,56 @@ await scenario('each industry page explains its local visits and sends the right
   }
 });
 
-await scenario('Request a call in the header on every page size (November 23, 2026; worded Request a call on December 5, 2026); Client Portal stays reachable', async () => {
-  for (const width of [320, 390, 768, 1280, 1440]) {
+await scenario('the header (December 6, 2026): Client Portal with the HIPAA compliant badge right beside it on every page size, and no Request a call', async () => {
+  const head = (page) => page.evaluate(() => {
+    const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, mid: r.top + r.height / 2, shown: getComputedStyle(el).display !== 'none' && r.width > 0 && !el.hidden }; };
+    const portal = document.querySelector('.site-header .btn-portal');
+    const badge = document.querySelector('.site-header .head-hipaa');
+    return { portal: box(portal), href: portal && portal.getAttribute('href'), name: portal && portal.textContent.replace(/\s+/g, ' ').trim(), badge: box(badge), badgeText: badge && badge.innerText.replace(/\s+/g, ' ').trim(), calls: document.querySelectorAll('.site-header a[href="/contact"], .site-header .btn-book').length, vw: innerWidth, vh: innerHeight };
+  });
+  for (const width of [320, 360, 390, 768, 1024, 1280, 1440]) {
     const s = await open({ path: '/faq', width, height: 844 });
-    const book = await s.page.$eval('.site-header .btn-book', (a) => { const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), text: a.textContent.trim(), shown: getComputedStyle(a).display !== 'none' && r.width > 0, inView: r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth }; });
-    assert.deepEqual(book, { href: '/contact', text: 'Request a call', shown: true, inView: true }, `${width}px`);
-    const portal = await s.page.$eval('.site-header .btn-portal', (a) => getComputedStyle(a).display !== 'none');
-    if (width >= 380) assert.equal(portal, true, `${width}px: Client Portal in the header`);
-    else assert.equal(await s.page.$eval('.site-nav .nav-cta a', (a) => a.getAttribute('href')), 'https://www.ournetworkportal.com', `${width}px: Client Portal under More`);
+    const h = await head(s.page);
+    assert.equal(h.calls, 0, `${width}px: no call button in the header`);
+    assert.equal(h.href, 'https://www.ournetworkportal.com', `${width}px`);
+    assert.equal(h.name, 'Client Portal', `${width}px: the whole name for screen readers`);
+    assert.equal(h.badgeText, 'HIPAA compliant', `${width}px`);
+    for (const k of ['portal', 'badge']) {
+      const b = h[k];
+      assert.ok(b.shown && b.top >= 0 && b.bottom <= h.vh && b.left >= 0 && b.right <= h.vw, `${width}px: ${k} on screen`);
+    }
+    const gap = h.badge.left - h.portal.right;
+    assert.ok(gap >= 0 && gap <= 18 && Math.abs(h.badge.mid - h.portal.mid) <= 4, `${width}px: the badge sits right beside Client Portal (gap ${gap})`);
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px: no sideways scroll`);
     if (width >= 1000) {
       await s.page.evaluate(() => window.scrollTo({ top: 1500, behavior: 'instant' }));
       await s.page.waitForTimeout(150);
-      assert.equal(await s.page.$eval('.site-header .btn-book', (a) => { const r = a.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), true, `${width}px: Request a call stays on screen after scrolling`);
+      const after = await head(s.page);
+      assert.ok(after.portal.top >= 0 && after.badge.top >= 0, `${width}px: both stay on screen after scrolling`);
     }
+    assert.deepEqual(s.jsErrors, []);
     await s.close();
   }
-  /* the expo page (November 23, 2026): its logo-only header gains the same call button, and nothing else */
-  for (const width of [320, 390, 800, 1280]) {
+  /* the expo page: its logo-only header again */
+  for (const width of [320, 1280]) {
     const s = await open({ path: '/expo-vendors', width, height: 844 });
-    const book = await s.page.$eval('.site-header .btn-book', (a) => { const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), text: a.textContent.trim(), shown: getComputedStyle(a).display !== 'none' && r.width > 0, inView: r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.left >= 0 }; });
-    assert.deepEqual(book, { href: '/contact', text: 'Request a call', shown: true, inView: true }, `/expo-vendors at ${width}px`);
-    assert.equal(await s.page.locator('.site-header nav, .site-header .menu-btn, .site-header .btn-portal, .tabbar').count(), 0, `/expo-vendors at ${width}px: no menu and no portal button`);
-    const brand = await s.page.$eval('.site-header .brand', (a) => a.getBoundingClientRect());
-    const btn = await s.page.$eval('.site-header .btn-book', (a) => a.getBoundingClientRect());
-    assert.ok(btn.left >= brand.right, `/expo-vendors at ${width}px: the button sits beside the logo, not over it`);
+    assert.equal(await s.page.locator('.site-header a').count(), 1, `/expo-vendors at ${width}px: the logo only`);
     assert.equal(await s.page.locator('form[name="expo-vendor"]').count(), 1, 'the expo form is still there (never submitted here)');
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `/expo-vendors at ${width}px: no sideways scroll`);
-    assert.deepEqual(s.outside, [], 'no requests to other sites');
-    assert.deepEqual(s.jsErrors, []);
-    assert.deepEqual(s.missing, []);
+    assert.deepEqual([...s.jsErrors, ...s.missing, ...s.outside], []);
     await s.close();
   }
   const nojs = await open({ path: '/faq', width: 390, height: 844, js: false });
-  assert.equal(await nojs.page.$eval('.site-header .btn-book', (a) => getComputedStyle(a).display !== 'none' && a.getBoundingClientRect().top >= 0), true, 'without JavaScript: Request a call in the header on a phone');
+  assert.equal(await nojs.page.$eval('.site-header .btn-portal', (a) => getComputedStyle(a).display !== 'none' && a.getBoundingClientRect().top >= 0), true, 'without JavaScript: Client Portal in the header on a phone');
   await nojs.close();
 });
 
 await scenario('healthcare pages show the confirmed portal software statement and honor the off switch', async () => {
-  const selector = '[data-flag="hipaaConfirmed"]';
+  const selector = '.hipaa-line[data-flag="hipaaConfirmed"]';
   const enabled = await open({ path: '/industries/dental' });
   assert.equal(await enabled.page.locator(selector).isVisible(), true);
   assert.equal(await enabled.page.locator(selector).innerText(), healthcareSoftware);
+  assert.equal(await enabled.page.locator('.head-hipaa').innerText(), 'HIPAA compliant');
   await enabled.close();
   const disabled = await open({
     path: '/industries/dental',
