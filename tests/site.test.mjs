@@ -11,6 +11,14 @@ import { createHash } from 'node:crypto';
 import { read, PAGES, NAV, PORTAL, ORIGIN, FORBIDDEN, SLOGAN, OG_ALT, OLD_OFFER, OLD_SHOTS, FICTIONAL_SHOTS, SLOTS, slot, sentences, NEGATION, text, attr, tags, byId, mainOf, links, repoTextFiles, ROOT } from './html.mjs';
 
 const page = Object.fromEntries(PAGES.map((p) => [p.file, read(p.file)]));
+/* a sentence that names a treat for the host's staff; a "Coffee shop" map label (capital C, then the next label or
+   nothing) is a kind of business, not a treat */
+const namesTreat = (s) => /coffee|donut|breakfast|treats?\b|refreshment|pastr|snack/i.test(s.replace(/\bCoffee shop(?=\s*(?:[A-Z\d]|$))/g, ''));
+test('the treats guard checks every "coffee shop" sentence except a map label', () => {
+  for (const s of ['We buy each coffee shop gift cards for every referral it sends.', 'Coffee shop staff get a coffee shop voucher per customer they refer.',
+    'Every coffee shops staff gets paid per customer referred.', 'We bring coffee for the staff.']) assert.ok(namesTreat(s), s);
+  for (const s of ['Coffee shop Chiropractor Daycare', 'Pilates studio Coffee shop', 'Gym Coffee shop 20']) assert.ok(!namesTreat(s), s);
+});
 const headOf = (src) => src.slice(0, src.indexOf('</head>'));
 const bodyOf = (src) => src.slice(src.indexOf('<body'));
 const headerOf = (src) => /<header class="site-header"[\s\S]*?<\/header>/.exec(src)[0];
@@ -387,9 +395,10 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
          referrals, sign-ups or results, unless it says they are not tied (the FAQ's "whether or not" line, "never tied to").
          "Coffee shop" as a kind of host business, as a map label or a list item (followed by the next label, which starts
          with a capital, or by nothing), is not a treat (the home map, December 5, 2026; the pins lost their numbers on
-         December 6); any other "coffee shop" sentence is still checked. */
+         December 6); any other "coffee shop" sentence is still checked. The label match is case-sensitive on purpose:
+         with the i flag, [A-Z] would also match lowercase and let every "coffee shop ..." sentence through. */
       for (const s of sentences(bodyOf(src))) {
-        if (!/coffee(?! shop(?=\s*(?:[A-Z\d]|$)))|donut|breakfast|treats?\b|refreshment|pastr|snack/i.test(s) || NEGATION.test(s) || s.endsWith('?')) continue;
+        if (!namesTreat(s) || NEGATION.test(s) || s.endsWith('?')) continue;
         assert.doesNotMatch(s, /refer|sign-?up|reward|results?\b|per customer|commission|in exchange/i, `${p.file}: "${s}"`);
       }
     });
@@ -679,6 +688,11 @@ describe('portal screenshots', () => {
       const s = filled('portals.html', n, [name]);
       assert.equal(tags(s, 'a').length, 0, `${n}: the image is not a link`);
       assert.match(s, /^\s*<span class="managed-photo"><picture>[\s\S]*<\/picture><\/span>\s*$/, `${n}: just the picture`);
+      /* a cropped screen is drawn 1/--cw times its frame width, so its sizes value asks for a file that much wider */
+      const device = page['portals.html'].slice(page['portals.html'].lastIndexOf('<div class="wt-device', page['portals.html'].indexOf(`<!-- slot:${n}:start`)));
+      const cw = Number((/^<div class="wt-device[^"]*" style="[^"]*--cw:([\d.]+)/.exec(device) || [, 1])[1]);
+      const want = cw < 1 ? `(min-width:1000px) ${Math.round(640 / cw)}px, calc((100vw - 40px) / ${cw})` : '(min-width:1000px) 640px, calc(100vw - 40px)';
+      for (const t of [...tags(s, 'img'), ...tags(s, 'source')]) assert.equal(attr(t, 'sizes'), want, `${n}: sizes for --cw ${cw}`);
     }
     /* the hero fan's third phone: the runner screen when it is a phone screen (decorative, inside aria-hidden .pr-fan) */
     const portrait = lock.images.runner.height > lock.images.runner.width;

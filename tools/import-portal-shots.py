@@ -87,6 +87,19 @@ def fill(html, slot, body):
     return pat.sub(lambda m: m.group(1) + body + m.group(2), html, count=1)
 
 
+def sizes_for(portals, slot):
+    """The sizes value for one slot. A cropped screen (its .wt-device has --cw below 1, written in portals.html) is drawn
+    1/--cw times wider than its frame, so the browser needs a wider file than an uncropped screen does."""
+    start = portals.index(f'<!-- slot:{slot}:start')
+    device = portals.rfind('<div class="wt-device', 0, start)
+    m = re.match(r'<div class="wt-device[^"]*"(?: style="([^"]*)")?>', portals[device:]) if device >= 0 else None
+    cw = re.search(r'--cw:\s*([\d.]+)', (m.group(1) or '') if m else '')
+    cw = float(cw.group(1)) if cw else 1.0
+    if not 0 < cw < 1:
+        return SIZES
+    return f'(min-width:1000px) {round(640 / cw)}px, calc((100vw - 40px) / {cw:g})'
+
+
 def made_from_lock(im):
     """The (width, height) pairs written for one image, read back from its lock entry."""
     widths = sorted({int(re.search(r'-(\d+)\.(?:avif|webp|jpg)$', f).group(1)) for f in im['files']})
@@ -100,7 +113,7 @@ def render(portals, lock, meta, made):
 
     def photo(n):
         m = meta[n]
-        return f'<span class="managed-photo">{picture(n, made[n], esc(m["alt"]), SIZES)}</span>'
+        return f'<span class="managed-photo">{picture(n, made[n], esc(m["alt"]), sizes_for(portals, SLOT_FOR[n]))}</span>'
 
     for n in NAMES:
         portals = fill(portals, SLOT_FOR[n], f'\n          {photo(n)}')
