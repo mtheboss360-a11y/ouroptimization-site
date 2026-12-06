@@ -61,7 +61,8 @@ export const OLD_SHOTS = /\/assets\/img\/(portal2-|portal3-|portal-(leads|months
 export const FICTIONAL_SHOTS = ['fd-form-phone', 'fd-callbacks-phone', 'fd-callbacks-desktop', 'fd-walkins-phone'];
 /* The portal screenshot slots, filled only by tools/import-portal-shots.py from the verified portal commit. They live on
    /portals; since the December 2026 redesign Home shows the sign, the callback form and the front desk, and links there. */
-export const SLOTS = { 'portals.html': ['managed-owner', 'managed-runner', 'managed-runner-fan'] };
+/* December 6, 2026: one slot per screen, so the walkthrough steps can sit beside each one */
+export const SLOTS = { 'portals.html': ['managed-owner-network', 'managed-owner-routes', 'managed-runner', 'managed-runner-fan'] };
 export function slot(src, name) {
   const m = new RegExp(`<!-- slot:${name}:start[^>]*-->([\\s\\S]*?)<!-- slot:${name}:end -->`).exec(src);
   return m ? m[1] : null;

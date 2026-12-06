@@ -6,16 +6,17 @@ docs/screenshots/managed-network/{owner-network,owner-routes,runner}.png (or .we
 Only those three files, from that commit, may fill the portal gallery: never the old dashboard, never a mockup.
 
     python3 -I tools/import-portal-shots.py --portal ../our-wellness-portal --commit <40-hex sha>
+    python3 -I tools/import-portal-shots.py --refill     (re-render the slots from the lock file; images untouched)
 
 What it does:
 1. Reads each file with `git show <commit>:<path>` (it fetches origin first if the commit is not present).
 2. Writes responsive copies to assets/img/managed-<name>-<width>.{avif,webp,jpg}: 800, 1280 and 1920 wide for a
    wide screen, 390 and 780 wide for a phone screen, never wider than the source.
-3. Fills the slots between <!-- slot:managed-...:start --> and <!-- slot:managed-...:end --> in portals.html (the
-   owner and runner sections, and the runner phone in the hero when the runner screen is a phone screen). Since the
-   December 2026 redesign the home page shows the sign, the callback form and the front desk instead, and links to
-   /portals for these screens, using the alt text and captions in tools/portal-shots.json. It refuses to run while
-   any alt text there is empty: write each one after looking at the image.
+3. Fills the slots between <!-- slot:managed-...:start --> and <!-- slot:managed-...:end --> in portals.html: one
+   slot per screen (December 6, 2026: the walkthrough sets numbered markers over each screen, so each slot holds only
+   the image and its link to the original; the steps beside it are written in portals.html), and the runner phone in
+   the hero when the runner screen is a phone screen. It uses the alt text and labels in tools/portal-shots.json and
+   refuses to run while any alt text there is empty: write each one after looking at the image.
 4. Records the commit, paths, sizes and sha256 of each source in tools/portal-shots.lock.json.
 Run the tests afterwards (tests/site.test.mjs checks the gallery against the lock file).
 """
@@ -26,6 +27,9 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 NAMES = ['owner-network', 'owner-routes', 'runner']
+SLOT_FOR = {'owner-network': 'managed-owner-network', 'owner-routes': 'managed-owner-routes', 'runner': 'managed-runner'}
+FAN_SLOT = 'managed-runner-fan'
+SIZES = '(min-width:1000px) 640px, calc(100vw - 40px)'
 SRC_DIR = 'docs/screenshots/managed-network'
 IMG = ROOT / 'assets' / 'img'
 
@@ -83,7 +87,39 @@ def fill(html, slot, body):
     return pat.sub(lambda m: m.group(1) + body + m.group(2), html, count=1)
 
 
+def made_from_lock(im):
+    """The (width, height) pairs written for one image, read back from its lock entry."""
+    widths = sorted({int(re.search(r'-(\d+)\.(?:avif|webp|jpg)$', f).group(1)) for f in im['files']})
+    return [(w, round(im['height'] * w / im['width'])) for w in widths]
+
+
+def render(portals, lock, meta, made):
+    """Fill every slot in portals.html: each screen's image, linked to its original, and the hero fan."""
+    esc = lambda t: t.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;')
+    portrait = lambda n: lock['images'][n]['height'] > lock['images'][n]['width']
+
+    def photo(n):
+        m = meta[n]
+        return (f'<a class="managed-photo" href="/{lock["images"][n]["original"]}" aria-label="Open full-size {esc(m["label"])}">'
+                f'{picture(n, made[n], esc(m["alt"]), SIZES)}</a>')
+
+    for n in NAMES:
+        portals = fill(portals, SLOT_FOR[n], f'\n          {photo(n)}')
+    fan = (f'\n      <div class="pr-phone pr-fan-3">{picture("runner", made["runner"], "", "min(200px, 30vw)", lazy=False)}</div>' if portrait('runner') else '')
+    return fill(portals, FAN_SLOT, fan)
+
+
+def refill():
+    lock = json.loads((ROOT / 'tools' / 'portal-shots.lock.json').read_text())
+    meta = json.loads((ROOT / 'tools' / 'portal-shots.json').read_text())
+    made = {n: made_from_lock(lock['images'][n]) for n in NAMES}
+    (ROOT / 'portals.html').write_text(render((ROOT / 'portals.html').read_text(), lock, meta, made))
+    print('Re-rendered the /portals slots from the lock file.')
+
+
 def main():
+    if sys.argv[1:] == ['--refill']:
+        return refill()
     ap = argparse.ArgumentParser()
     ap.add_argument('--portal', required=True, help='path to a clone of mtheboss360-a11y/our-wellness-portal')
     ap.add_argument('--commit', required=True, help='the verified portal commit (40 hex characters)')
@@ -110,23 +146,7 @@ def main():
         lock['images'][n] = {'path': path, 'sha256': hashlib.sha256(data).hexdigest(), 'width': im.width, 'height': im.height,
                              'original': original.relative_to(ROOT).as_posix(),
                              'files': [f'assets/img/managed-{n}-{w}.{e}' for w, _ in made[n] for e in ('avif', 'webp', 'jpg')]}
-    esc = lambda t: t.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;')
-    portrait = lambda n: lock['images'][n]['height'] > lock['images'][n]['width']
-
-    def figure(n, cls, sizes):
-        m = meta[n]
-        original = lock['images'][n]['original']
-        return (f'<figure class="{cls}"><span class="pgal-who">{m["who"]}</span>'
-                f'<a class="managed-photo" href="/{original}" aria-label="Open full-size {esc(m["label"])}">{picture(n, made[n], esc(m["alt"]), sizes)}</a>'
-                f'<figcaption><strong>{m["title"]}</strong> {m["caption"]}</figcaption></figure>')
-
-    portals = (ROOT / 'portals.html').read_text()
-    portals = fill(portals, 'managed-owner', ''.join(f'\n      {figure(n, "pr-shot" + (" pr-shot-phone" if portrait(n) else ""), "(min-width:1000px) 560px, calc(100vw - 40px)")}' for n in ('owner-network', 'owner-routes')))
-    portals = fill(portals, 'managed-runner', f'\n      {figure("runner", "pr-shot" + (" pr-shot-phone" if portrait("runner") else ""), "(min-width:1000px) 560px, calc(100vw - 40px)")}')
-    fan = (f'\n      <div class="pr-phone pr-fan-3">{picture("runner", made["runner"], "", "min(200px, 30vw)", lazy=False)}</div>' if portrait('runner') else '')
-    portals = fill(portals, 'managed-runner-fan', fan)
-    (ROOT / 'portals.html').write_text(portals)
-
+    (ROOT / 'portals.html').write_text(render((ROOT / 'portals.html').read_text(), lock, meta, made))
     (ROOT / 'tools' / 'portal-shots.lock.json').write_text(json.dumps(lock, indent=2) + '\n')
     print(json.dumps({n: [lock['images'][n]['width'], lock['images'][n]['height'], lock['images'][n]['path']] for n in NAMES}, indent=2))
     print('Filled the /portals slots. Now run the tests.')

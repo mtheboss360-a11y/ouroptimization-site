@@ -385,10 +385,11 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
       if (p.file !== 'faq.html') assert.doesNotMatch(t, /whether or not (they|anyone) (ever )?(send|refer)/i, 'only the FAQ says the treats do not depend on referrals');
       /* the coffee, donuts or breakfast are hospitality for the host's staff: a sentence that names them never ties them to
          referrals, sign-ups or results, unless it says they are not tied (the FAQ's "whether or not" line, "never tied to").
-         "Coffee shop" as a kind of host business, as a map label (before its pin number) or a list item, is not a treat
-         (the home map, December 5, 2026); any other "coffee shop" sentence is still checked. */
+         "Coffee shop" as a kind of host business, as a map label or a list item (followed by the next label, which starts
+         with a capital, or by nothing), is not a treat (the home map, December 5, 2026; the pins lost their numbers on
+         December 6); any other "coffee shop" sentence is still checked. */
       for (const s of sentences(bodyOf(src))) {
-        if (!/coffee(?! shop(?=\s*(?:\d|$)))|donut|breakfast|treats?\b|refreshment|pastr|snack/i.test(s) || NEGATION.test(s) || s.endsWith('?')) continue;
+        if (!/coffee(?! shop(?=\s*(?:[A-Z\d]|$)))|donut|breakfast|treats?\b|refreshment|pastr|snack/i.test(s) || NEGATION.test(s) || s.endsWith('?')) continue;
         assert.doesNotMatch(s, /refer|sign-?up|reward|results?\b|per customer|commission|in exchange/i, `${p.file}: "${s}"`);
       }
     });
@@ -540,7 +541,7 @@ describe('the share image, and only what the sources back', () => {
   test('the public portal tour uses fictional examples and tells the front desk how inquiries arrive', () => {
     const t = text(mainOf(page['portals.html']));
     assert.match(t, /fictional practice/);
-    assert.match(t, /front desk receives the request/i);
+    assert.match(t, /The request travels to your front desk with the name of the business that sent it\./);
     assert.match(t, /Hosts and route runners do not see customer names or numbers/);
     for (const id of ['owner', 'front-desk', 'runner']) assert.ok(byId(page['portals.html'], id));
   });
@@ -609,7 +610,12 @@ describe('portal screenshots', () => {
     assert.match(text(desk), /two lists: Callbacks and Walk-ins\./);
     assert.match(text(desk), /marks it called/);
     assert.doesNotMatch(words, /outcome|\bnotes?\b|\bstatus|Contacted|Scheduled|Closed|Callback requests tab|inbox/i);
-    assert.equal(text(/<p class="pr-demo">([\s\S]*?)<\/p>/.exec(desk)[1]), 'Demo uses fictional names.', 'the short demo note beside the screens (December 6, 2026)');
+    /* December 6, 2026, the owner's ask: no Demo labels, and no numbered markers on the screens or beside the steps */
+    for (const f of ['portals.html', 'index.html']) {
+      assert.doesNotMatch(text(bodyOf(page[f])), /\bdemo\b/i, `${f}: nothing says Demo`);
+      assert.doesNotMatch(page[f], /class="(?:wt-pin|design-pin|flow-demo|path-note|pr-demo)"|data-step=/, `${f}: no numbered pins or Demo chips`);
+    }
+    assert.match(text(mainOf(src)), /The screens below use a fictional practice\./, 'the page still says the screens are fictional');
     assert.doesNotMatch(text(desk), /fictional practice, hosts and customers/);
     for (const k of ['name', 'property']) assert.doesNotMatch(tags(headOf(src), 'meta').filter((t) => /description/.test(attr(t, k) || '')).map((t) => attr(t, 'content')).join(' '), /outcome|\bnotes?\b|\bstatus/i);
   });
@@ -623,7 +629,7 @@ describe('portal screenshots', () => {
     }
     assert.doesNotMatch(page['index.html'], /slot:managed-gallery|portal-more/, 'Home shows the front desk path, not the owner and runner gallery (December 2026)');
     assert.ok(links(byId(page['index.html'], 'dashboard')).some((l) => l.href === '/portals'), 'Home links to the portal tour, where these screens are');
-    assert.ok(byId(page['portals.html'], 'owner').includes('slot:managed-owner:start'), '/portals #owner');
+    for (const n of ['managed-owner-network', 'managed-owner-routes']) assert.ok(byId(page['portals.html'], 'owner').includes(`slot:${n}:start`), '/portals #owner: ' + n);
     assert.ok(byId(page['portals.html'], 'runner').includes('slot:managed-runner:start'), '/portals #runner');
     const managedOn = (f) => [...page[f].matchAll(/\/assets\/img\/managed-(?:network\/)?[\w.-]+/g)].map((m) => m[0]);
     const LOCK = new URL('tools/portal-shots.lock.json', ROOT);
@@ -667,11 +673,15 @@ describe('portal screenshots', () => {
       }
       return s;
     };
-    const owner = filled('portals.html', 'managed-owner', ['owner-network', 'owner-routes']);
-    const runner = filled('portals.html', 'managed-runner', ['runner']);
-    /* every tag a word boundary: <span>Owner</span><strong>Your network.</strong> */
-    assert.match(text(owner.replace(/</g, ' <')), /\bOwner\b/, 'the owner screens are labelled');
-    assert.match(text(runner.replace(/</g, ' <')), /\bRunner\b/, 'the runner screen is labelled');
+    /* each screen is its own slot, linked to its original and named for screen readers by its label */
+    const meta = JSON.parse(read('tools/portal-shots.json'));
+    for (const [n, name] of [['managed-owner-network', 'owner-network'], ['managed-owner-routes', 'owner-routes'], ['managed-runner', 'runner']]) {
+      const s = filled('portals.html', n, [name]);
+      const a = tags(s, 'a');
+      assert.equal(a.length, 1, `${n}: one link`);
+      assert.equal(attr(a[0], 'href'), '/' + lock.images[name].original, `${n}: opens the original`);
+      assert.equal(attr(a[0], 'aria-label'), 'Open full-size ' + meta[name].label, `${n}: named`);
+    }
     /* the hero fan's third phone: the runner screen when it is a phone screen (decorative, inside aria-hidden .pr-fan) */
     const portrait = lock.images.runner.height > lock.images.runner.width;
     if (portrait) {
@@ -690,6 +700,9 @@ describe('portal screenshots', () => {
     assert.match(py, /\[0-9a-f\]\{40\}/, 'it refuses anything but the full commit');
     const meta = JSON.parse(read('tools/portal-shots.json'));
     assert.deepEqual(Object.keys(meta).sort(), ['owner-network', 'owner-routes', 'runner']);
-    assert.deepEqual(['owner-network', 'owner-routes', 'runner'].map((n) => meta[n].who), ['Owner', 'Owner', 'Runner'], 'the gallery labels');
+    for (const n of ['owner-network', 'owner-routes', 'runner']) {
+      assert.ok(meta[n].label.trim(), `${n}: label`);
+      assert.match(meta[n].alt, /^\S.{40,}Fictional names\.$/, `${n}: alt text says the names are invented`);
+    }
   });
 });

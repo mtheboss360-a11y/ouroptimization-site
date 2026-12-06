@@ -1679,26 +1679,9 @@ html:not(.js) .hiw-orb{display:none}
 .pr-trio b{font-family:var(--hero);font-weight:750;font-size:1.25rem;line-height:1.2}
 .pr-trio span.pr-trio-t{font-size:.95rem;line-height:1.5;color:var(--ink-2)}
 .pr-trio .pr-go{margin-top:auto;font:650 .88rem/1 var(--sans);color:var(--role-ink)}
-/* the path a sign-up takes */
-.pr-flow{list-style:none;display:grid;gap:12px;margin-top:clamp(28px,4vw,44px);counter-reset:prf}
-.pr-flow li{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:14px;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid var(--line);counter-increment:prf}
-.pr-flow li::before{content:counter(prf);grid-row:1 / span 3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--role-ink);color:#fff;font:700 .88rem/1 var(--sans)}
-.pr-flow li:not(:last-child)::after{content:"";position:absolute;left:34px;bottom:-13px;width:2px;height:12px;background:#C9D6CB}
-.pr-flow b{display:block;font-family:var(--hero);font-weight:750;font-size:1.02rem;line-height:1.25;margin-bottom:4px}
-.pr-flow span{display:block;font-size:.9rem;line-height:1.45;color:var(--ink-2)}
-.pr-flow .pr-who{margin-top:10px;font:700 .7rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--role-ink)}
-/* one portal: the screens on one side, what it does on the other */
-.pr-portal{display:grid;gap:clamp(28px,4vw,56px);align-items:center}
-@media (min-width:1000px){.pr-portal{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.pr-portal.pr-flip{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.pr-portal.pr-flip>.pr-stage{order:2}}
-.pr-stage{position:relative;padding:0 0 clamp(36px,6vw,64px)}
-.pr-stage .pt-browser{border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 30px 60px -36px rgba(22,49,31,.55)}
-.pr-stage .pt-browser img{display:block;width:100%;height:auto}
 .pr-phone{position:absolute;right:-6px;bottom:0;width:clamp(132px,29%,210px);padding:7px;border-radius:30px;background:#14261C;box-shadow:0 26px 50px -24px rgba(10,24,16,.7)}
 .pr-phone img{display:block;width:100%;height:auto;border-radius:24px}
 .pr-phone::before{content:"";position:absolute;top:13px;left:50%;width:30%;height:9px;transform:translateX(-50%);border-radius:9px;background:#14261C;z-index:1}
-.pr-phone-only{position:relative;width:min(300px,78%);margin:0 auto}
-.pr-copy h2{margin-top:14px}
-.pr-copy .intro{max-width:34em}
 .pr-lists{display:grid;gap:18px;margin-top:22px}
 .pr-lists h3{font:700 .78rem/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--role-ink);margin-bottom:8px}
 .pr-lists ul{list-style:none;display:grid;gap:8px}
@@ -1726,12 +1709,6 @@ html:not(.js) .hiw-orb{display:none}
 @media (min-width:1000px){.pr-hero .pg-hero-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}}
 @media (max-width:999.98px){.pr-fan{width:100%;max-width:520px;margin:clamp(20px,4vw,32px) auto 0}}
 @media (max-width:560px){.pr-fan{height:330px}.pr-fan .pr-phone{width:132px;padding:5px;border-radius:24px}.pr-fan .pr-phone img{border-radius:19px}.pr-fan-1{left:0}.pr-fan-3{right:0}}
-/* the path a sign-up takes, beside the form a customer sees */
-.pr-flow-wrap{display:grid;gap:clamp(28px,4vw,56px);align-items:center}
-@media (min-width:1000px){.pr-flow-wrap{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}}
-.pr-form{margin:0}
-.pr-form figcaption{margin-top:14px;text-align:center;font-size:.9rem;color:var(--ink-2)}
-.pr-phone-only{position:relative;right:auto;bottom:auto}
 .pr-note{margin-top:20px;padding:12px 14px;border-radius:12px;background:var(--role-soft);color:var(--role-ink);font-size:.92rem;line-height:1.5}
 .pr-grid-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .pr-promises{list-style:none;display:grid;gap:12px;margin-top:clamp(22px,3vw,30px)}
@@ -1739,13 +1716,9 @@ html:not(.js) .hiw-orb{display:none}
 .pr-promises li{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:.95rem;line-height:1.5;color:var(--ink-2)}
 .pr-promises b{color:var(--ink)}
 .pr-promises svg{flex:none;width:22px;height:22px;color:var(--accent)}
-.pr-copy .pr-chip{margin-bottom:2px}
 .pr-hero .pr-trio{margin-top:clamp(28px,4vw,44px)}
-/* phones: each portal shows its phone screen, centred, in place of the browser frame */
+/* phones: the who-sees-what table */
 @media (max-width:759.98px){
-  .pr-stage{padding:0}
-  .pr-stage .pt-browser{display:none}
-  .pr-stage .pr-phone{position:relative;right:auto;bottom:auto;width:min(250px,66vw);margin:0 auto}
   .pr-grid th[scope="row"]{width:40%}
   .pr-grid td{width:20%}
   .pr-grid thead th{font-size:.66rem;letter-spacing:.04em}
@@ -1908,18 +1881,9 @@ html:not(.js) .hiw-orb{display:none}
 .pgal figcaption{margin-top:12px;font-size:.95rem;line-height:1.5;color:#CFDDD3}
 .pgal figcaption strong{color:#fff}
 .pgal-phone img{max-width:340px;margin-inline:auto}
-/* /portals (December 2, 2026): the owner and runner stages hold the verified screenshots of the new portal, at any shape */
-.pr-shots{display:grid;gap:clamp(16px,2.4vw,24px);align-content:start}
-.pr-shots .pr-shot{margin:0}
-.pr-shot .pgal-who{display:inline-block;margin-bottom:8px;padding:4px 10px;border-radius:999px;background:var(--paper);color:var(--gold-sm);font:700 .74rem/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase}
-.pr-shot img{display:block;width:100%;height:auto;max-height:min(78vh,720px);object-fit:contain;border-radius:14px;border:1px solid var(--line);background:#fff;box-shadow:0 18px 40px -26px rgba(22,49,31,.5)}
-.pr-shot-phone img{width:auto;max-width:min(320px,100%);margin-inline:auto}
-.pr-shot figcaption{margin-top:10px;font-size:.95rem;line-height:1.5;color:var(--ink-2)}
 .ind-page #portal .hipaa-line{max-width:1040px;margin-inline:auto}
 
-/* Until the verified portal screenshots are imported, an empty screenshot stage takes no room, and the hero fan shows two phones, centred. */
-.pr-shots:not(:has(img)){display:none}
-@media (min-width:1000px){.pr-portal:has(>.pr-shots):not(:has(>.pr-shots img)){grid-template-columns:minmax(0,1fr);max-width:760px;margin-inline:auto}}
+/* Until the verified portal screenshots are imported, the hero fan shows two phones, centred. */
 .pr-fan{--fw:clamp(150px,17vw,200px)}
 @media (max-width:560px){.pr-fan{--fw:132px}}
 .pr-fan:not(:has(.pr-fan-3)) .pr-fan-1{left:calc(50% - var(--fw) * .85)}
@@ -2151,7 +2115,7 @@ body{background:var(--ground)}
    dentist, which are referral partners. The map keeps the same proportions at every size, so the whole ring is
    always in view. Static: no script. */
 .pr-home, .pr-social { --pr-ink:#1D221E; --pr-muted:#3B413C; --pr-paper:#FAF8F3; --pr-line:#E3DFD3; --pr-gold:#7D6028; }
-.hero-map .wrap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "actions" "stand" "hood" "film"; gap: 1.4rem; padding-block: clamp(20px, 3vw, 44px) clamp(40px, 5vw, 64px); }
+.hero-map .wrap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "how" "hood"; gap: 1.4rem; padding-block: clamp(20px, 3vw, 44px) clamp(40px, 5vw, 64px); }
 .hero-map .hero-copy { grid-area: copy; }
 .pr-home .hero-map h1 { font: 780 clamp(2.4rem, 4.4vw, 3.9rem)/1.02 var(--hero); letter-spacing: -.055em; }
 .hero-map h1 span { display: block; }
@@ -2159,9 +2123,6 @@ body{background:var(--ground)}
 .hero-map .hero-copy p { max-width: 33ch; margin-top: 1rem; color: var(--pr-muted); font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.45; text-wrap: pretty; }
 /* The referral partnership line sits right under the headline and reads as the promise. */
 .hero-map .hero-copy .hero-referral { max-width: 36ch; margin-top: 1rem; color: var(--pr-ink); font-weight: 600; }
-.hero-map .actions { grid-area: actions; margin: 0; }
-.hero-map .actions .btn { flex: 0 1 auto; }
-.hero-film { grid-area: film; max-width: 40ch; margin: 0; font-size: 1rem; line-height: 1.6; color: var(--ink-2); }
 
 .hood { --map-ground: #F4EFE4; grid-area: hood; position: relative; container: hood / inline-size; }
 .hood-map { position: relative; margin: 0; overflow: hidden; aspect-ratio: 1000 / 900; border-radius: 20px; background: var(--map-ground); box-shadow: 0 0 0 1px #E2D8C5, 0 30px 60px -40px rgba(60,48,24,.5); }
@@ -2197,22 +2158,22 @@ body{background:var(--ground)}
 .hood-you-mark path { fill: #1F4D3A; stroke: #FFFDF8; stroke-width: 1.5; }
 .hood-you-mark circle { fill: #FFFDF8; }
 .hood-you-mark .hood-you-dot { fill: #A8833A; }
-/* A host is its pin and its name, placed so the pin's tip is on the spot. Narrow maps: the pin carries a number and
-   the name stays hidden (the list under the map has it). From 520px the name sits to the right of the pin, or to the
-   left (data-side="left") where the right side is taken. */
+/* A host is its pin and its name, placed so the pin's tip is on the spot. Narrow maps: a plain pin, and the name stays
+   hidden (the list under the map has it; no numbers, the owner's ask of December 6, 2026). From 520px the name sits to
+   the right of the pin, or to the left (data-side="left") where the right side is taken. */
 .hood-hosts { position: absolute; inset: 0; pointer-events: none; }
 .hood-host { --pw: 24px; --ph: 32px; position: absolute; z-index: 1; display: flex; align-items: flex-start; transform: translate(calc(var(--pw) / -2), calc(var(--ph) * -1)); }
 .hood-host[data-side="left"] { flex-direction: row-reverse; transform: translate(calc(var(--pw) / 2 - 100%), calc(var(--ph) * -1)); }
 .hood-host-mark { position: relative; flex: none; width: var(--pw); height: var(--ph); filter: drop-shadow(0 2px 2.5px rgba(29,34,30,.3)); }
 .hood-host-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .hood-host-mark path { fill: #8A6A2C; stroke: #FFFDF8; stroke-width: 1.6; }
-.hood-host-n { position: absolute; inset: 0 0 auto; height: calc(var(--ph) * 28 / 38); display: grid; place-items: center; color: #FFFDF8; font: 750 min(.62rem, 10px)/1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.hood-host-n { position: absolute; inset: 0 0 auto; height: calc(var(--ph) * 28 / 38); }
+.hood-host-n::before { content: ""; position: absolute; inset: 0; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: #FFFDF8; }
 .hood-host-name { display: none; margin: 11px 0 0 2px; padding: 1px 4px; white-space: nowrap; color: #3F3A2E; font: 650 .78rem/1.2 var(--sans); text-shadow: 0 0 1px var(--map-ground), 0 0 2px var(--map-ground), 0 0 3px var(--map-ground), 0 0 6px var(--map-ground); }
 .hood-host[data-side="left"] .hood-host-name { margin: 11px 2px 0 0; }
 @container hood (min-width: 32.5rem) {
   .hood-host { --pw: 28px; --ph: 38px; }
-  .hood-host-n { font-size: 0; }
-  .hood-host-n::before { content: ""; position: absolute; inset: 0; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: #FFFDF8; }
+  .hood-host-n::before { width: 8px; height: 8px; }
   .hood-host-name { display: block; }
 }
 /* "10 miles" on top of the ring, and "Referral partners" on the line between the two dentists. */
@@ -2220,7 +2181,7 @@ body{background:var(--ground)}
 .hood-ring { left: 50%; background: var(--map-ground); box-shadow: 0 0 0 1px #D6BD86; color: #7D6028; font: 750 min(.68rem, 10.88px)/1.45 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
 .hood-link { background: #FFFBF0; box-shadow: 0 0 0 1.5px #8A6A2C; color: #5E4718; font: 700 min(.72rem, 11.52px)/1.45 var(--sans); }
 
-/* Small maps (numbered pins): the street names a little larger, so they stay readable. */
+/* Small maps (pins without names): the street names a little larger, so they stay readable. */
 @container hood (width < 32.5rem) {
   .m-label text { font-size: 30px; }
   .m-north text { font-size: 24px; }
@@ -2235,24 +2196,28 @@ body{background:var(--ground)}
   .m-label text { font-size: 13.5px; }
 }
 
-/* The 20 hosts by number, under the map where the map is too narrow for names (on wider maps the names are on the
-   map, and the list is still there for screen readers). Read down the first column, then the second. */
-.hood-list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(10, auto); grid-auto-flow: column; gap: .3rem 1rem; margin: 12px 0 0; padding: 0; color: var(--ink-2); font: 500 .86rem/1.3 var(--sans); counter-reset: host; }
-.hood-list li { display: flex; align-items: flex-start; gap: .45rem; min-width: 0; overflow-wrap: anywhere; counter-increment: host; }
-@container hood (width < 15.5rem) {
-  .hood-list { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
-}
-.hood-list li::before { content: counter(host); flex: none; width: 1.3rem; height: 1.3rem; margin-top: -.05rem; border-radius: 50%; background: #8A6A2C; color: #FFFDF8; font: 750 .64rem/1.3rem var(--sans); font-variant-numeric: tabular-nums; text-align: center; }
+/* The 20 hosts, under the map where the map is too narrow for names (on wider maps the names are on the map, and the
+   list is still there for screen readers). No numbers: a small pin-coloured dot before each name. */
+.hood-list { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: 12px 0 0; padding: 0; color: var(--ink-2); font: 500 .86rem/1.3 var(--sans); }
+.hood-list li { display: flex; align-items: center; gap: .4rem; min-width: 0; overflow-wrap: anywhere; }
+.hood-list li::before { content: ""; flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: #8A6A2C; }
 @container hood (min-width: 32.5rem) {
   .hood .hood-list { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 }
 
-/* The stands we design: a product photo with a short caption beside it (under it when the text is too large to fit). */
-.hero-stand { grid-area: stand; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; max-width: 30rem; margin: 0; }
-.hero-stand picture { flex: none; width: clamp(120px, 44%, 220px); }
-.hero-stand img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px rgba(29,34,30,.08), 0 16px 30px -20px rgba(29,34,30,.6); }
-.hero-stand figcaption { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; color: var(--ink-2); font-size: .92rem; line-height: 1.45; text-wrap: pretty; }
-.hero-stand figcaption strong { display: block; margin-bottom: .15rem; color: var(--ink); font: 760 1.04rem/1.25 var(--hero); letter-spacing: -.015em; }
+/* December 6, 2026: why a host's staff would mention you, right in the hero. Two cards: the stands we design with you, and
+   the monthly visit with treats for the staff (the relationship). Phones: picture beside the words; wider: side by side. */
+.hero-how { grid-area: how; display: grid; gap: 14px; max-width: 34rem; }
+.hero-card { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); align-items: center; gap: 10px 14px; margin: 0; }
+.hero-card picture { display: block; }
+.hero-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: #F6F4EE; box-shadow: 0 0 0 1px rgba(29,34,30,.08), 0 16px 30px -20px rgba(29,34,30,.6); }
+.hero-visit img { object-position: 50% 22%; }
+.hero-card figcaption { min-width: 0; overflow-wrap: anywhere; color: var(--ink-2); font-size: .92rem; line-height: 1.45; text-wrap: pretty; }
+.hero-card figcaption strong { display: block; margin-bottom: .15rem; color: var(--ink); font: 760 1.04rem/1.25 var(--hero); letter-spacing: -.015em; }
+@media (min-width: 640px) {
+  .hero-how { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 40rem; }
+  .hero-card { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
+}
 
 /* Phones: the same map, edge to edge so the pins have room (the list keeps the page margin). */
 @media (max-width: 639.98px) {
@@ -2263,76 +2228,118 @@ body{background:var(--ground)}
 /* Below 320px the map is too small for full-size pins: smaller pins and names keep every one whole and clear. */
 @media (max-width: 319.98px) {
   .hood-host { --pw: 22px; --ph: 30px; }
-  .hood-host-n { font-size: min(.58rem, 9.3px); }
-  .hero-stand figcaption { font-size: .86rem; }
+  .hero-card figcaption { font-size: .86rem; }
   .hood-you-mark { left: -15px; top: -41px; width: 30px; height: 41px; }
   .hood-ring, .hood-link { font-size: min(.64rem, 10.24px); }
   .hood-link { transform: translate(-42%, -50%); }
 }
-/* Desktop: the copy on the left, the map on the right; the call button, the stands and the filming links under the copy. */
+/* Desktop: the copy on the left with the two cards under it, the map on the right. */
 @media (min-width: 1024px) {
-  .hero-map .wrap { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-rows: 1fr auto auto auto auto 1fr; grid-template-areas: ". hood" "copy hood" "actions hood" "stand hood" "film hood" ". hood"; column-gap: clamp(36px, 4.2vw, 60px); row-gap: 1.4rem; }
+  .hero-map .wrap { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-rows: 1fr auto auto 1fr; grid-template-areas: ". hood" "copy hood" "how hood" ". hood"; column-gap: clamp(36px, 4.2vw, 60px); row-gap: 1.6rem; }
   .hood { align-self: center; }
-  .hero-stand picture { width: clamp(170px, 48%, 250px); }
 }
 
-/* ---------- home: the featured placement, the filming work, the path to the front desk ---------- */
-.home-placement, .home-filming, .home-path { padding-block: clamp(56px, 8vw, 104px); }
-.home-placement, .home-path { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.pr-home .home-placement h2, .pr-home .home-filming h2, .pr-home .home-path h2 { font: 740 clamp(1.85rem, 3.3vw, 2.75rem)/1.1 var(--hero); letter-spacing: -.035em; text-wrap: balance; }
-.placement-layout { display: grid; gap: clamp(32px, 5vw, 72px); align-items: center; }
+/* ---------- home, December 6, 2026: local community marketing first, then the services. The stands we design with
+   you, boots on the ground, everything tracked (tap, form, front desk), the three portals, then the services. ---------- */
+.home-design, .home-placement, .home-tracked, .home-portals, .home-services { padding-block: clamp(56px, 8vw, 104px); }
+.home-design, .home-tracked, .home-services { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pr-home .home-design h2, .pr-home .home-placement h2, .pr-home .home-tracked h2, .pr-home .home-portals h2, .pr-home .home-services h2 { font: 740 clamp(1.85rem, 3.3vw, 2.75rem)/1.1 var(--hero); letter-spacing: -.035em; text-wrap: balance; }
+
+/* the stands: three numbered points, and the same numbers on the photo */
+.design-layout, .placement-layout { display: grid; gap: clamp(32px, 5vw, 72px); align-items: center; }
+.pr-home .design-copy h2 { max-width: 15ch; }
+.design-points { list-style: none; display: grid; gap: 1.1rem; margin-top: 1.6rem; }
+.design-points li { position: relative; padding-left: 1.15rem; color: var(--ink-2); font-size: 1.05rem; line-height: 1.55; }
+.design-points li::before { content: ""; position: absolute; left: 0; top: .3rem; bottom: .3rem; width: 3px; border-radius: 2px; background: var(--accent); }
+.design-points strong { display: block; margin-bottom: .1rem; color: var(--ink); font-weight: 700; }
+.design-photo { margin: 0; }
+.design-frame { position: relative; }
+.design-frame img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 1px 2px rgba(29,34,30,.08), 0 24px 48px -30px rgba(29,34,30,.55); }
+.design-photo figcaption { margin-top: .6rem; font-size: .88rem; line-height: 1.45; color: var(--ink-3); }
+
+/* boots on the ground: the steps, and the team arriving with treats */
 .pr-home .placement-copy h2 { max-width: 16ch; }
 .placement-lead { max-width: 40ch; margin-top: .9rem; font-size: 1.1rem; line-height: 1.55; color: var(--ink-2); }
-.placement-steps { list-style: none; counter-reset: placement; display: grid; gap: 1.05rem; margin: 1.6rem 0 .4rem; }
-.placement-steps li { position: relative; padding-left: 2.75rem; color: var(--ink-2); line-height: 1.55; }
-.placement-steps li::before { counter-increment: placement; content: counter(placement); position: absolute; left: 0; top: .1rem; width: 1.85rem; height: 1.85rem; border-radius: 50%; background: var(--accent); color: #fff; font: 700 .86rem/1.85rem var(--sans); text-align: center; }
+.placement-steps { list-style: none; display: grid; gap: 1.05rem; margin: 1.6rem 0 .4rem; }
+.placement-steps li { position: relative; padding-left: 1.15rem; color: var(--ink-2); line-height: 1.55; }
+.placement-steps li::before { content: ""; position: absolute; left: 0; top: .3rem; bottom: .3rem; width: 3px; border-radius: 2px; background: var(--accent); }
 .placement-steps strong { display: block; margin-bottom: .1rem; color: var(--ink); font-weight: 700; }
-/* The real Glow sign on the dental counter, then the front desk entry it leads to (fictional names, Demo). */
-.placement-proof { display: grid; gap: 1.6rem; }
-.proof-photo, .proof-receipt { margin: 0; }
-.proof-photo img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 1px 2px rgba(29,34,30,.08), 0 24px 48px -30px rgba(29,34,30,.55); }
-.proof-receipt { position: relative; }
-.proof-receipt picture { display: block; }
-.proof-receipt img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 0 0 1px rgba(29,34,30,.1), 0 22px 44px -26px rgba(29,34,30,.6); }
-.proof-photo figcaption { margin-top: .6rem; font-size: .88rem; line-height: 1.45; color: var(--ink-3); }
-.proof-demo { position: absolute; z-index: 2; top: -.72rem; right: .9rem; padding: .1rem .55rem; border: 1px solid #C9AE76; border-radius: 999px; background: var(--ground); color: #7D6028; font: 700 .7rem/1.45 var(--sans); letter-spacing: .09em; text-transform: uppercase; }
-@media (min-width: 640px) and (max-width: 1023.98px) {
-  .placement-proof { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: end; }
-}
-/* Desktop: the copy on the left; on the right the photo, with the front desk entry overlapping its lower right. */
+.placement-art { margin: 0; }
+.placement-art img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
 @media (min-width: 1024px) {
-  .placement-layout { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); }
-  .placement-proof { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0; }
-  .proof-photo { grid-column: 1 / 11; grid-row: 1; }
-  .proof-photo figcaption { max-width: 32%; }
-  .proof-receipt { grid-column: 5 / 13; grid-row: 2; margin-top: -92px; }
+  .design-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .placement-layout { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
 }
 
-.filming-head, .path-head { max-width: 42rem; margin-bottom: clamp(24px, 3vw, 40px); }
-.filming-head p { margin-top: .7rem; font-size: 1.08rem; line-height: 1.55; color: var(--ink-2); }
-.film-grid { list-style: none; display: grid; gap: clamp(22px, 2.6vw, 32px); }
-.film-card { display: flex; flex-direction: column; gap: .3rem; border-radius: 16px; color: var(--ink); }
-.film-card picture { display: block; margin-bottom: .75rem; }
-.film-card img { width: 100%; height: auto; aspect-ratio: 720 / 686; object-fit: cover; border-radius: 16px; transition: box-shadow .15s ease; }
-.film-grid li:first-child .film-card img { object-position: 50% 72%; }
-.film-name { font: 700 1.22rem/1.3 var(--hero); letter-spacing: -.015em; transition: color .15s ease; }
-.film-what { max-width: 44ch; color: var(--ink-2); line-height: 1.55; }
-.film-card:hover .film-name { color: var(--accent); }
-.film-card:hover img { box-shadow: 0 0 0 2px var(--accent); }
-.film-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
-@media (min-width: 780px) { .film-grid { grid-template-columns: 1fr 1fr; } }
+/* everything tracked: the stand, the customer's form, your front desk; a dashed line and a dot carry the request along */
+.tracked-head { max-width: 44rem; margin-bottom: clamp(28px, 4vw, 52px); }
+.tracked-head p { margin-top: .8rem; font-size: 1.1rem; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.flow { --flow-line: #B08D45; position: relative; list-style: none; display: grid; gap: 34px; }
+.flow::before { content: ""; position: absolute; z-index: 0; left: 50%; top: 40px; bottom: 140px; border-left: 2px dashed var(--flow-line); }
+.flow::after { content: ""; position: absolute; z-index: 0; left: 50%; top: 40px; width: 12px; height: 12px; margin-left: -5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(31,77,58,.18); animation: flow-down 5s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes flow-down { 0% { top: 40px; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { top: calc(100% - 140px); opacity: 0; } }
+.flow-step { position: relative; z-index: 1; display: grid; justify-items: center; gap: 14px; text-align: center; }
+.flow-art { position: relative; display: flex; align-items: center; justify-content: center; }
+.flow-step p { max-width: 24rem; padding: 4px 8px; background: var(--paper); color: var(--ink-2); line-height: 1.5; text-wrap: pretty; }
+.flow-step p strong { display: block; margin-bottom: .15rem; color: var(--ink); font: 700 1.12rem/1.3 var(--hero); letter-spacing: -.015em; }
+.flow-tap picture { display: block; width: 150px; }
+.flow-tap img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px rgba(29,34,30,.08), 0 20px 36px -22px rgba(29,34,30,.6); }
+/* the Tap here circle on the stand pulses */
+.flow-tap-ring { position: absolute; left: 33.1%; top: 62.9%; width: 44%; aspect-ratio: 1; border: 3px solid var(--accent); border-radius: 50%; transform: translate(-50%, -50%); animation: flow-tap 2.4s ease-out infinite; }
+@keyframes flow-tap { 0% { transform: translate(-50%, -50%) scale(.7); opacity: .95; } 70% { opacity: .15; } 100% { transform: translate(-50%, -50%) scale(1.35); opacity: 0; } }
+.flow-phone { position: relative; width: 150px; padding: 6px; border-radius: 26px; background: #1D221E; box-shadow: 0 22px 40px -24px rgba(29,34,30,.7); }
+.flow-phone picture, .flow-monitor picture { display: block; overflow: hidden; }
+.flow-phone picture { border-radius: 20px; background: #fff; }
+.flow-phone img, .flow-monitor img { display: block; width: 100%; height: auto; }
+/* your front desk: the Callbacks screen on a monitor, on a reception counter */
+.flow-desk-scene { position: relative; width: min(360px, calc(100vw - 2 * var(--gutter) - 24px)); padding: 0 18px 78px; }
+.flow-monitor { position: relative; z-index: 2; padding: 6px; border-radius: 12px; background: #232823; box-shadow: 0 22px 40px -26px rgba(29,34,30,.75); }
+.flow-monitor picture { border-radius: 6px; }
+.flow-monitor::after { content: ""; position: absolute; left: 50%; top: 100%; width: 26%; height: 22px; transform: translateX(-50%); background: linear-gradient(#3A403A, #1D221E); clip-path: polygon(32% 0, 68% 0, 100% 100%, 0 100%); }
+.flow-counter { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 56px; border-radius: 10px 10px 6px 6px; border-top: 10px solid #EFE8DA; background: repeating-linear-gradient(90deg, #7F9B83 0 15px, #728E76 15px 17px); box-shadow: inset 0 -5px 0 #B08D45, 0 18px 30px -20px rgba(29,34,30,.55); }
+@media (min-width: 860px) {
+  .flow { grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.4fr); gap: clamp(20px, 3vw, 44px); align-items: start; }
+  .flow::before { left: 12%; right: 16%; top: 170px; bottom: auto; border-left: 0; border-top: 2px dashed var(--flow-line); }
+  .flow::after { top: 165px; left: 12%; margin-left: 0; animation-name: flow-across; }
+  @keyframes flow-across { 0% { left: 12%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 84%; opacity: 0; } }
+  .flow-art { height: 340px; }
+  .flow-tap picture { width: 196px; }
+  .flow-phone { width: 158px; }
+  .flow-desk-scene { width: min(400px, 100%); }
+  .flow-step p { background: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow::after { display: none; }
+  .flow-tap-ring { animation: none; transform: translate(-50%, -50%); opacity: .8; }
+}
 
-.screens { display: grid; gap: clamp(32px, 4vw, 52px); align-items: end; }
-.screen { margin: 0; }
-.screen-shot { overflow: hidden; background: #2B2F27; box-shadow: 0 0 0 1px rgba(29,34,30,.1), 0 26px 50px -30px rgba(29,34,30,.6); }
-.screen-shot img { display: block; width: 100%; height: auto; }
-.screen-phone { width: min(260px, 70vw); margin-inline: auto; border: 7px solid #1D221E; border-radius: 34px; background: #fff; }
-.screen-wide { border-radius: 18px; }
-.screen figcaption { max-width: 34rem; margin-top: 1rem; color: var(--ink-2); line-height: 1.55; }
-.screen figcaption strong { display: block; margin-bottom: .15rem; color: var(--ink); font: 700 1.1rem/1.3 var(--hero); letter-spacing: -.015em; }
-.screen-form figcaption { max-width: 20rem; margin-inline: auto; }
-@media (min-width: 780px) { .screens { grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); } }
-.path-note { margin-top: clamp(20px, 2.4vw, 28px); font-size: .9rem; color: var(--ink-3); }
+/* the three portals */
+.portals-head { max-width: 42rem; margin-bottom: clamp(24px, 3vw, 40px); }
+.portal-cards { list-style: none; display: grid; gap: clamp(26px, 2.6vw, 32px); }
+.portal-card { display: flex; flex-direction: column; gap: .3rem; height: 100%; border-radius: 16px; color: var(--ink); text-decoration: none; }
+.portal-shot { display: block; margin-bottom: .75rem; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 14px; background: #2B2F27; box-shadow: 0 0 0 1px rgba(29,34,30,.1), 0 22px 44px -28px rgba(29,34,30,.6); transition: box-shadow .15s ease; }
+.portal-shot picture { display: block; height: 100%; }
+.portal-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.portal-name { font: 700 1.22rem/1.3 var(--hero); letter-spacing: -.015em; transition: color .15s ease; }
+.portal-what { max-width: 40ch; color: var(--ink-2); line-height: 1.55; }
+.portal-card:hover .portal-name { color: var(--accent); }
+.portal-card:hover .portal-shot { box-shadow: 0 0 0 2px var(--accent), 0 22px 44px -28px rgba(29,34,30,.6); }
+.portal-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+@media (min-width: 700px) { .portal-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .portal-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* our services */
+.svc-cards { list-style: none; display: grid; gap: 14px; margin-top: clamp(20px, 2.6vw, 32px); }
+.svc-card { display: flex; flex-direction: column; gap: .45rem; height: 100%; padding: 22px 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); text-decoration: none; transition: border-color .15s ease, box-shadow .15s ease; }
+.svc-name { font: 700 1.16rem/1.3 var(--hero); letter-spacing: -.015em; }
+.svc-what { color: var(--ink-2); line-height: 1.55; }
+.svc-card:hover { border-color: var(--accent); box-shadow: 0 14px 30px -22px rgba(29,34,30,.5); }
+.svc-card:hover .svc-name { color: var(--accent); }
+.svc-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.svc-addons { margin-top: 1.3rem; color: var(--ink-2); line-height: 1.6; }
+.svc-addons a { color: var(--accent); font-weight: 650; }
+@media (min-width: 860px) { .svc-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
 .path-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 2rem; margin-top: .6rem; }
 .path-foot .hipaa-line { margin: 0; color: var(--ink); }
 .path-foot .pr-link { margin: 0; }
@@ -2345,31 +2352,44 @@ body{background:var(--ground)}
   .hood-list { column-gap: .7rem; font-size: .8rem; }
 }
 
-/* ---------- /portals front desk (December 5, 2026) ---------- */
-/* The current Front Desk: Callbacks in the browser frame, Walk-ins in the phone. Desktop and tablet: the phone stands at
-   the browser's right edge and overlaps it only slightly, so the statuses and the Mark as called button stay in view.
-   Below 760px: the browser frame becomes a second phone showing the Callbacks phone capture (its <picture> swaps
-   sources). From 560px the two phones sit side by side, Walk-ins a step lower; below 560px they stack, one under the
-   other, so each screen is wide enough to read. */
-.pr-demo{margin-top:14px;font-size:.86rem;line-height:1.45;color:var(--ink-3)}
-@media (min-width:760px){
-  .pr-desk .pr-stage{--pr-pw:min(27%,210px);padding-right:calc(var(--pr-pw) - 18px)}
-  .pr-desk .pr-stage .pr-phone{right:0;width:var(--pr-pw)}
+/* =====================================================================================================
+   December 6, 2026: /portals as a walkthrough. Each screen gets what it does on the left and the screen on the right
+   (phones: the screen first, then the steps). No numbers and no Demo labels (the owner's ask). The owner and runner
+   screens are cropped to the part of the window that holds the portal (--cx/--cy where the crop starts, --cw/--ch how
+   much of the image it keeps, --ar the crop's shape); the full screen opens on click.
+   ===================================================================================================== */
+.pr-flow .flow { margin-top: clamp(8px, 2vw, 20px); }
+.pr-flow .wt-panel { margin-top: clamp(56px, 8vw, 104px); }
+.wt-head { display: grid; justify-items: start; gap: 12px; margin-bottom: clamp(26px, 3.6vw, 48px); }
+.wt-panel { display: grid; gap: 22px clamp(28px, 4vw, 64px); align-items: center; }
+.wt-panel + .wt-panel { margin-top: clamp(56px, 8vw, 104px); }
+.wt-title { color: var(--ink); font: 740 clamp(1.35rem, 2.1vw, 1.7rem)/1.2 var(--hero); letter-spacing: -.02em; }
+.wt-list { list-style: none; display: grid; gap: 1.15rem; margin-top: 1.1rem; }
+.wt-list li { position: relative; padding-left: 1.15rem; color: var(--ink-2); line-height: 1.55; text-wrap: pretty; }
+.wt-list li::before { content: ""; position: absolute; left: 0; top: .3rem; bottom: .3rem; width: 3px; border-radius: 2px; background: var(--role, var(--accent)); }
+.wt-list strong { display: block; margin-bottom: .1rem; color: var(--ink); font-weight: 700; }
+.wt-shot { margin: 0; }
+.wt-frame { position: relative; }
+.wt-frame .managed-photo { display: block; overflow: hidden; }
+.wt-frame picture, .wt-frame img { display: block; width: 100%; height: auto; }
+.wt-wide .wt-device { border-radius: 14px; box-shadow: 0 0 0 1px rgba(29,34,30,.12), 0 28px 54px -32px rgba(29,34,30,.65); }
+.wt-wide .managed-photo { border-radius: 14px; background: #2B2F27; }
+.wt-crop { position: relative; overflow: hidden; aspect-ratio: var(--ar); background: #2B2F27; }
+.wt-crop .wt-frame { position: absolute; width: calc(100% / var(--cw)); left: calc(-100% * var(--cx) / var(--cw)); top: calc(-100% * var(--cy) / var(--ch)); }
+.wt-crop .managed-photo { border-radius: 0; }
+.wt-phone .wt-device { width: min(300px, 78vw); margin-inline: auto; padding: 8px; border-radius: 40px; background: #1D221E; box-shadow: 0 28px 54px -30px rgba(29,34,30,.7); }
+.wt-phone .managed-photo { border-radius: 32px; background: #fff; }
+@media (max-width: 999.98px) {
+  /* phones and tablets: the title, then the screen, then the steps */
+  .wt-steps { display: contents; }
+  .wt-title { order: 0; }
+  .wt-shot { order: 1; }
+  .wt-list { order: 2; margin-top: 0; }
 }
-@media (min-width:1000px){
-  .pr-desk .pr-portal.pr-flip{grid-template-columns:minmax(0,.82fr) minmax(0,1.4fr)}
-}
-@media (max-width:759.98px){
-  .pr-desk .pr-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;width:min(100%,420px);margin-inline:auto}
-  .pr-desk .pr-stage .pt-browser{display:block;position:relative;padding:5px;border:0;border-radius:24px;background:#14261C;box-shadow:0 26px 50px -24px rgba(10,24,16,.7)}
-  .pr-desk .pr-stage .pt-browser::before{content:"";position:absolute;top:10px;left:50%;width:30%;height:7px;transform:translateX(-50%);border-radius:7px;background:#14261C;z-index:1}
-  .pr-desk .pr-stage .pt-bar{display:none}
-  .pr-desk .pr-stage .pt-browser img{border-radius:19px}
-  .pr-desk .pr-stage .pr-phone{width:auto;margin:44px 0 0;padding:5px;border-radius:24px}
-  .pr-desk .pr-stage .pr-phone::before{top:10px;height:7px}
-  .pr-desk .pr-stage .pr-phone img{border-radius:19px}
-}
-@media (max-width:559.98px){
-  .pr-desk .pr-stage{grid-template-columns:minmax(0,1fr);width:min(250px,66vw);gap:22px}
-  .pr-desk .pr-stage .pr-phone{margin-top:0}
+/* Callbacks: the desktop capture from 760px, the phone capture below it, where the desktop one would be too small to read */
+@media (max-width: 759.98px) { .wt-only-wide { display: none; } }
+@media (min-width: 760px) { .wt-only-narrow { display: none; } }
+@media (min-width: 1000px) {
+  .wt-panel { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
+  .wt-panel:has(.wt-phone:not(.wt-only-narrow)) { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); }
 }

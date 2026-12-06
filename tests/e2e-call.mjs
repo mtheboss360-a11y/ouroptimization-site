@@ -516,7 +516,7 @@ async function mapLayout(page) {
     };
   });
 }
-const ONE_TO_20 = Array.from({ length: 20 }, (_, i) => i + 1).join(',');
+const NO_NUMBERS = Array(20).fill('-').join(',');
 
 await scenario('the homepage hero: the headline, the referral line, the stands we design and an example area map with 20 named hosts within 10 miles', async () => {
   // phone sizes include real browser heights once the address and tool bars are counted
@@ -530,14 +530,21 @@ await scenario('the homepage hero: the headline, the referral line, the stands w
     const fold = tabbar && tabbar.y > 0 && tabbar.y < height ? tabbar.y : height;
     const line = await main.locator('.hero-referral').boundingBox();
     assert.ok(line.y >= 0 && line.y + line.height <= fold, `${width}x${height}: the referral partnership line is visible on entry`);
-    // the stands we design: a real photo, loaded, right under the call button
+    // December 6, 2026: no call button or film links in the hero; two cards say why a host's staff mention you
+    assert.equal(await main.locator('#home-hero a, #home-hero .btn').count(), 0, `${width}px: nothing to click in the hero`);
     const stand = main.locator('.hero-stand');
-    assert.equal(await stand.locator('strong').innerText(), 'We design your stands.');
-    assert.equal((await stand.locator('figcaption').innerText()).replace(/\s+/g, ' ').trim(), 'We design your stands. Customers tap or scan to ask you for a call.');
-    assert.equal((await main.locator('.hero-film').innerText()).trim(), 'Meet the Owner interviews and social media videos.');
-    assert.ok(await stand.locator('img').evaluate((img) => img.decode().then(() => img.naturalWidth > 0 && /\/assets\/img\/stand-pair-\d+\.(avif|webp|jpg)$/.test(img.currentSrc), () => false)), `${width}px: the stand photo loads`);
-    const [button, standBox] = [await main.locator('#home-hero .actions .btn').boundingBox(), await stand.locator('img').boundingBox()];
-    assert.ok(standBox.y > button.y && standBox.width >= 118, `${width}px: the stand photo sits under the call button at a readable size`);
+    const visit = main.locator('.hero-visit');
+    assert.equal(await stand.locator('strong').innerText(), 'We work with you to design your stands.');
+    assert.equal(await visit.locator('strong').innerText(), 'We build the relationships.');
+    assert.match((await visit.locator('figcaption').innerText()).replace(/\s+/g, ' '), /Every month we visit each business that hosts your stand, with treats for the staff\.$/);
+    for (const [card, pic] of [[stand, /\/assets\/img\/stand-pair-\d+\.(avif|webp|jpg)$/], [visit, /\/assets\/img\/visit-chat-\d+\.(avif|webp|jpg)$/]]) {
+      assert.ok(await card.locator('img').evaluate((img, re) => img.decode().then(() => img.naturalWidth > 0 && new RegExp(re).test(img.currentSrc), () => false), pic.source), `${width}px: ${pic} loads`);
+      const box = await card.locator('img').boundingBox();
+      assert.ok(box.width >= 118, `${width}px: ${pic} at a readable size`);
+    }
+    const [copyBox, standBox, visitBox, hoodTop] = [await main.locator('.hero-copy').boundingBox(), await stand.boundingBox(), await visit.boundingBox(), await main.locator('.hood').boundingBox()];
+    assert.ok(standBox.y >= copyBox.y + copyBox.height - 1 && visitBox.y >= standBox.y, `${width}px: the cards come after the words`);
+    if (width < 1024) assert.ok(hoodTop.y >= Math.max(standBox.y + standBox.height, visitBox.y + visitBox.height) - 1, `${width}px: then the map`);
     // no legend above the map, no label beside the center pin, no eyebrow on the map; the caption is for screen readers
     assert.equal(await main.locator('.hood-key, .hood-you-name, .hood-cap').count(), 0);
     assert.equal(await main.locator('.hood-you').innerText(), '', 'the center pin carries no visible label');
@@ -562,9 +569,10 @@ await scenario('the homepage hero: the headline, the referral line, the stands w
       assert.ok(layout.nameFont >= 12, 'the host names keep a readable size');
       assert.equal(layout.listShown, false);
     } else {
-      // phones: numbered pins, and the 20 names in a list under the map
+      // phones: plain pins with no numbers (December 6, 2026), and the 20 names in a list under the map
       assert.equal(layout.names, 0);
-      assert.equal(layout.numbers, ONE_TO_20, `${width}px: every pin shows its number`);
+      assert.equal(layout.numbers, NO_NUMBERS, `${width}px: no numbers on the pins`);
+      assert.equal(layout.dots, true, `${width}px: a dot in each pin`);
       assert.equal(layout.listShown, true, `${width}px: the list of hosts shows under the map`);
       assert.deepEqual(layout.listOverlaps, [], `${width}px: list names run into each other`);
       assert.ok(layout.listFont >= 12.8);
@@ -578,7 +586,7 @@ await scenario('the homepage hero: the headline, the referral line, the stands w
   }
 });
 
-await scenario('with larger browser text the map falls back to numbered pins and the list, and nothing on it breaks', async () => {
+await scenario('with larger browser text the map falls back to plain pins and the list, and nothing on it breaks', async () => {
   for (const [width, height, size] of [[520, 800, '125%'], [1024, 768, '150%'], [1280, 800, '200%'], [390, 844, '200%'], [414, 896, '200%'], [320, 568, '125%'], [320, 568, '150%'], [280, 653, '125%'], [280, 653, '200%']]) {
     const s = await open({ path: '/', width, height });
     await s.page.addStyleTag({ content: `html{font-size:${size}}` });
@@ -588,7 +596,7 @@ await scenario('with larger browser text the map falls back to numbered pins and
     assert.equal(layout.listShown, true, `${width}px at ${size}: the list carries the names`);
     assert.deepEqual(layout.listOverlaps, [], `${width}px at ${size}: list names run into each other`);
     assert.deepEqual(layout.heroOverflow, [], `${width}px at ${size}: something in the hero runs past the screen`);
-    assert.equal(layout.numbers, ONE_TO_20);
+    assert.equal(layout.numbers, NO_NUMBERS);
     assert.deepEqual(layout.outside, [], `${width}px at ${size}: cut off by the map's edge`);
     assert.deepEqual(layout.overlaps, [], `${width}px at ${size}: covering each other`);
     await s.close();
@@ -653,6 +661,7 @@ await scenario('the homepage map needs no JavaScript: all 20 hosts, the list and
   assert.equal(await main.locator('.hood-list').isVisible(), true);
   assert.equal(await main.locator('.hood-link').isVisible(), true);
   assert.equal(await main.locator('.hero-stand img').isVisible(), true);
+  assert.equal(await main.locator('.hero-visit img').isVisible(), true);
   assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual([...s.missing, ...s.outside], []);
   await s.close();
@@ -661,11 +670,12 @@ await scenario('the homepage map needs no JavaScript: all 20 hosts, the list and
 await scenario('fresh navigation starts at the top and Back restores the previous reading position', async () => {
   for (const width of [390, 1280]) {
     const s = await open({ path: '/', width });
-    await s.page.locator('#services').evaluate((link) => link.scrollIntoView({ block: 'start' }));
+    const link = s.page.locator('#services a[href="/field-team"]');
+    await link.evaluate((el) => el.scrollIntoView({ block: 'start' }));
     const before = await s.page.evaluate(() => scrollY);
     assert.ok(before > 100);
-    const next = await s.page.locator('#services').getAttribute('href');
-    await s.page.locator('#services').click();
+    const next = await link.getAttribute('href');
+    await link.click();
     await s.page.waitForURL('**' + next);
     assert.equal(await s.page.evaluate(() => scrollY), 0);
     await s.page.goBack();
@@ -689,7 +699,7 @@ await scenario('old service and video bookmarks open the right page with their q
 await scenario('the video offer opens the correct booking form and carries its topic through submission', async () => {
   const s = await open({ width: 390 });
   await s.page.goto(BASE + '/');
-  await s.page.locator('.hero-film').getByRole('link', { name: 'Meet the Owner interviews', exact: true }).click();
+  await s.page.locator('#services a[href="/owner-interview"]').click();
   assert.equal(new URL(s.page.url()).pathname, '/owner-interview');
   assert.equal(new URL(s.page.url()).hash, '');
   const main = s.page.locator('main');
@@ -765,16 +775,26 @@ await scenario('the portal tour displays the front desk, form and verified owner
       await i.scrollIntoViewIfNeeded();
       await s.page.waitForFunction((el) => el.complete && el.naturalWidth > 0, await i.elementHandle());
     }
-    /* the front desk section shows both lists at every size: below 760px the Callbacks frame turns into a phone and loads
-       the phone capture, beside the Walk-ins phone, and below 560px the two phones stack so each screen stays readable
-       (at least 200px wide); wider, the browser frame shows the desktop capture */
-    const desk = await s.page.$$eval('#front-desk img', (l) => l.map((i) => { const r = i.getBoundingClientRect(); return { cur: i.currentSrc, w: Math.round(r.width), h: Math.round(r.height) }; }));
+    /* the front desk walkthrough shows both lists at every size: below 760px Callbacks is the phone capture in a phone,
+       from 760px the desktop capture; Walk-ins is always a phone. Each screen at least 200px wide (December 6, 2026) */
+    const desk = await s.page.$$eval('#front-desk img', (l) => l.filter((i) => i.offsetParent).map((i) => { const r = i.getBoundingClientRect(); return { cur: i.currentSrc, w: Math.round(r.width), h: Math.round(r.height) }; }));
     assert.equal(desk.length, 2, `${width}px: Callbacks and Walk-ins`);
-    assert.ok(desk.every((d) => d.w >= (width < 560 ? 200 : 120) && d.h > 0), `${width}px: both shown, wide enough to read, ${JSON.stringify(desk)}`);
+    assert.ok(desk.every((d) => d.w >= 200 && d.h > 0), `${width}px: both shown, wide enough to read, ${JSON.stringify(desk)}`);
     assert.match(desk[0].cur, width < 760 ? /fd-callbacks-phone-/ : /fd-callbacks-desktop-/, `${width}px: the Callbacks capture for this size`);
     assert.match(desk[1].cur, /fd-walkins-phone-/, `${width}px: Walk-ins`);
     if (!LOCKED) assert.equal(await s.page.locator('#owner img, #runner img').count(), 0, 'the owner and runner slots stay empty');
     else assert.ok(await s.page.locator('#owner img[src*="/managed-owner-"]').count() >= 2 && await s.page.locator('#runner img[src*="/managed-runner-"]').count() >= 1, 'the verified screenshots');
+    /* December 6, 2026: the steps sit beside each screen with no numbers on either; the screens are on the right from 1000px;
+       the owner screens are cropped to the portal itself, so it fills most of the frame */
+    assert.equal(await s.page.locator('main .wt-pin, main [data-step], main .flow-demo, main .pr-demo').count(), 0, 'no numbered pins and no Demo labels');
+    assert.doesNotMatch(await s.page.locator('main').innerText(), /\bdemo\b/i);
+    for (const panel of await s.page.locator('main .wt-panel').all()) {
+      const [steps, shot] = [await panel.locator('.wt-list').boundingBox(), await panel.locator('.wt-shot:visible').boundingBox()];
+      if (width >= 1000) assert.ok(shot.x > steps.x + steps.width - 1, `${width}px: the screen is to the right of the steps`);
+      else assert.ok(steps.y >= shot.y + shot.height - 1, `${width}px: the screen comes before the steps`);
+    }
+    const crop = await s.page.$eval('#owner .wt-crop', (d) => { const f = d.querySelector('img').getBoundingClientRect(), r = d.getBoundingClientRect(); return { zoom: f.width / r.width, inside: f.left <= r.left + 1 && f.right >= r.right - 1 && f.top <= r.top + 1 && f.bottom >= r.bottom - 1 }; });
+    assert.ok(crop.zoom > 1.4 && crop.inside, `${width}px: the owner screen is cropped to the portal ${JSON.stringify(crop)}`);
     assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px: no sideways scroll`);
     assert.deepEqual(s.outside, [], 'no requests to other sites');
     assert.deepEqual(s.jsErrors, []);
