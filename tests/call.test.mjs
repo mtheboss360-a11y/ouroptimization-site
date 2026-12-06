@@ -22,7 +22,7 @@ describe('/contact: the call form', () => {
     }
     assert.match(byId(html, 'call'), /<form name="dinner-call"/);
     assert.match(html, /<script src="\/assets\/call\.js" defer><\/script>/);
-    assert.equal(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)[1], 'Book a <em class="dn-keep">15-minute call.</em>');
+    assert.equal(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)[1], 'Request a <em class="dn-keep">15-minute call.</em>');
   });
 
   test('Netlify form: name, method, action, detection and honeypot', () => {
@@ -87,7 +87,7 @@ describe('/contact: the call form', () => {
     assert.doesNotMatch(form, /call-message-note/);
     assert.match(form, /<p class="help" id="call-message-help">Anything you&rsquo;d like us to know before the call\. Please don&rsquo;t include any health or patient information\.<\/p>/);
     assert.match(form, /aria-describedby="call-message-help call-message-err"/);
-    assert.match(form, /<button class="btn btn-primary" type="submit">Book my 15-minute call<\/button>/);
+    assert.match(form, /<button class="btn btn-primary" type="submit">Request my 15-minute call<\/button>/);
     assert.match(t, /Prefer to talk now\? Call or text 331-271-6851\./);
     assert.match(t, /We use these details to call you back about your request\./);
     assert.match(t, /Where we could introduce your business/);
@@ -238,15 +238,15 @@ describe('call.js: ?about= prefill', () => {
     'owner-interview': "I'd like to plan a relaxed YouTube interview at my business.",
     'social-media': "I'd like to talk about the 15-video package for TikTok and YouTube Shorts.",
     'monthly-videos': "I'd like to talk about the 15-video package for TikTok and YouTube Shorts.",
-    'pricing': "I'd like to book a call.",
+    'pricing': "I'd like to request a call.",
     'referral-network': "I'm asking about referral routes.",
     'flyer-network': "I'm asking about referral routes.",
-    'patient-network': "I'd like to book a call.",
+    'patient-network': "I'd like to request a call.",
     'online-search-network': "I'm asking about Google Ads in my own account.",
     'review-tags': "I'm asking about review tags.",
     'website-design': "I'm asking about a website redesign.",
     'sample-contract': "I'm asking about the host agreement.",
-    'patient-dinners': "I'd like to book a call.",
+    'patient-dinners': "I'd like to request a call.",
     'flyer-drops': "I'm asking about referral routes.",
     'google-ads': "I'm asking about Google Ads in my own account.",
     // November 20, 2026: the Field Team page and the eight industry pages (the industry keys and messages come from tools/industries/*.json)

@@ -134,7 +134,7 @@ function main(d) {
       <h1 id="pg-h">${esc(d.h1)} <em class="dn-line">${esc(d.h1Em)}</em></h1>
       <p class="intro">${esc(d.intro)}</p>
       <div class="actions">
-        <a class="btn btn-primary" href="/contact?about=${key}">Book a 15-minute call</a>
+        <a class="btn btn-primary" href="/contact?about=${key}">Request a 15-minute call</a>
       </div>
     </div>
   </div>
@@ -208,7 +208,7 @@ ${d.faq.map((q) => {
   <div class="wrap">
     <div class="cta-inner reveal">
       <h2 id="cta-h">See the businesses we would visit <em class="dn-line">around your ${noun}.</em></h2>
-      <div class="actions"><a class="btn btn-light" href="/contact?about=${key}">Book a 15-minute call</a></div>
+      <div class="actions"><a class="btn btn-light" href="/contact?about=${key}">Request a 15-minute call</a></div>
     </div>
   </div>
 </section>

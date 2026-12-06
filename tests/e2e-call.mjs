@@ -233,9 +233,9 @@ await scenario('every service page key prefills on /contact, and the keys from b
     ['owner-interview', "I'd like to plan a relaxed YouTube interview at my business."],
     ['social-media', "I'd like to talk about the 15-video package for TikTok and YouTube Shorts."],
     ['referral-network', "I'm asking about referral routes."], ['flyer-network', "I'm asking about referral routes."],
-    ['patient-network', "I'd like to book a call."], ['online-search-network', "I'm asking about Google Ads in my own account."],
-    ['pricing', "I'd like to book a call."], ['sample-contract', "I'm asking about the host agreement."],
-    ['patient-dinners', "I'd like to book a call."], ['flyer-drops', "I'm asking about referral routes."], ['google-ads', "I'm asking about Google Ads in my own account."],
+    ['patient-network', "I'd like to request a call."], ['online-search-network', "I'm asking about Google Ads in my own account."],
+    ['pricing', "I'd like to request a call."], ['sample-contract', "I'm asking about the host agreement."],
+    ['patient-dinners', "I'd like to request a call."], ['flyer-drops', "I'm asking about referral routes."], ['google-ads', "I'm asking about Google Ads in my own account."],
     // Existing printed links continue to open the matching conversation.
     ['managed', "I'm interested in the local visits service."], ['software-only', "I'm asking about software only, with my own team visiting."],
     ['level-1', "I'm asking about software only, with my own team visiting."], ['level-2', "I'm interested in the local visits service."]
