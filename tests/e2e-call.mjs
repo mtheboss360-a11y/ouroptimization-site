@@ -653,6 +653,30 @@ await scenario('no text is underlined; links in sentences stand out by colour an
   }
 });
 
+await scenario('the coffee scene has no outline; the tracked flow does not move; the front desk screen is large (December 6, 2026)', async () => {
+  for (const [path, width] of [['/', 1440], ['/', 390], ['/portals', 1440]]) {
+    const s = await open({ path, width, height: 900, motion: 'no-preference' });
+    const r = await s.page.evaluate(async () => {
+      const flow = document.querySelector('.flow');
+      flow.scrollIntoView(); await new Promise((res) => setTimeout(res, 300));
+      const moving = document.getAnimations().filter((a) => a.effect && a.effect.target && flow.contains(a.effect.target)).length;
+      const pseudo = getComputedStyle(flow, '::after').content;
+      const mon = document.querySelector('.flow-monitor').getBoundingClientRect();
+      const visit = document.querySelector('.hero-visit img');
+      const cs = visit && getComputedStyle(visit);
+      return { moving, pseudo, counter: document.querySelectorAll('.flow-counter, .flow-tap-ring').length, monitor: mon.width, column: document.querySelector('.flow-desk').getBoundingClientRect().width,
+        visit: cs && { shadow: cs.boxShadow, border: cs.borderStyle, blend: cs.mixBlendMode, fit: cs.objectFit } };
+    });
+    assert.equal(r.moving, 0, `${path} ${width}px: nothing in the flow animates`);
+    assert.ok(r.pseudo === 'none' || r.pseudo === 'normal', `${path} ${width}px: no moving dot`);
+    assert.equal(r.counter, 0, `${path} ${width}px: no reception counter and no tap ring`);
+    assert.ok(r.monitor >= Math.min(520, r.column) - 1, `${path} ${width}px: the screen fills its column (${r.monitor} of ${r.column})`);
+    if (width >= 1440) assert.ok(r.monitor >= 540, `${path}: the front desk screen is large (${r.monitor}px)`);
+    if (r.visit) assert.deepEqual(r.visit, { shadow: 'none', border: 'none', blend: 'multiply', fit: 'contain' }, `${width}px: the coffee scene has no outline and shows whole`);
+    await s.close();
+  }
+});
+
 await scenario('the homepage map needs no JavaScript: all 20 hosts, the list and the dentist line', async () => {
   const s = await open({ path: '/', width: 390, height: 844, js: false });
   const main = s.page.locator('main');

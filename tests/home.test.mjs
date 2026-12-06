@@ -251,6 +251,13 @@ test('the homepage shows the path from a tap to your front desk, then the three 
   assert.deepEqual(steps.map((m) => attr(tags(m[2], 'img')[0], 'src')), ['/assets/img/stand-tap-300.jpg', '/assets/img/fd-form-phone-390.jpg', '/assets/img/fd-callbacks-desktop-910.jpg']);
   assert.deepEqual(steps.map((m) => /<strong>([^<]+)<\/strong>/.exec(m[2])[1]), ['A customer taps your stand.', 'They ask you for a call.', 'Your front desk calls them back.']);
   assert.match(text(tracked), /It asks no health questions and books nothing\./);
+  // December 6, 2026, the owner's ask: the flow is static (no moving dot, no pulsing ring on the stand) and the front desk is
+  // a large screen on a monitor stand, with no reception counter; the same on /portals
+  const portalsPage = readFileSync(new URL('../portals.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../assets/site.css', import.meta.url), 'utf8');
+  for (const src of [home, portalsPage]) assert.doesNotMatch(src, /flow-tap-ring|flow-counter/);
+  assert.doesNotMatch(css, /\.flow::after|\.flow-tap-ring|\.flow-counter|@keyframes flow-/);
+  assert.doesNotMatch(/\.flow\b[^{]*\{[^}]*\}/.exec(css)[0], /animation/);
   for (const tag of tags(tracked, 'img').filter((t) => /\/fd-/.test(attr(t, 'src')))) assert.match(attr(tag, 'alt'), /Fictional names\.$/);
   for (const f of ['stand-tap-300.avif', 'stand-tap-600.avif', 'stand-tap-300.webp', 'stand-tap-600.webp', 'stand-tap-300.jpg', 'stand-tap-600.jpg']) {
     assert.ok(readFileSync(new URL('../assets/img/' + f, import.meta.url)).length > 3000, f);
