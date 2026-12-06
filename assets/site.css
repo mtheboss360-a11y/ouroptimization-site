@@ -1767,6 +1767,17 @@ html:not(.js) .hiw-orb{display:none}
 @media (max-width:759.98px){
   .js .btn-head{padding:0 13px;font-size:.8rem;min-height:42px}
   .js .header-row{gap:8px}
+  /* December 6, 2026: larger browser text. When the logo and the header buttons no longer fit on one row,
+     Portal and Request a call move together to a second row under the logo, on the right, and nothing runs
+     past the screen. The row fills from the right (row-reverse) taking Request a call, then Portal, then the
+     logo, so the logo is the item that wraps, and wrap-reverse puts its row on top. At the default text size
+     the header looks as before. On screen and for the keyboard the order stays logo, Portal, Request a call. */
+  .js .header-row{flex-flow:row-reverse wrap-reverse;padding-block:5px}
+  .js .header-row .btn-book{order:-2}
+  .js .header-row .btn-portal{order:-1}
+  /* the two-row header is about 116px tall, so links to a section keep its heading clear of it: 84px at the
+     default text size, growing with the text to 136px */
+  html.js{scroll-padding-top:clamp(84px,calc(10.25rem - 80px),136px)}
   /* "Client Portal" reads "Portal" on phones; screen readers still hear the whole name */
   .bh-client{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
@@ -2069,6 +2080,8 @@ html:not(.js) .hiw-orb{display:none}
 .pr-close p { margin-top: 14px; max-width: 47ch; color: #e2e5df; }
 .pr-close .actions { align-items: center; margin-top: 20px; }
 .pr-phone-link { color: #f0dfb6; padding: 9px 4px; }
+/* with larger browser text "Call or text" may sit above the number; the number itself stays on one line */
+.pr-close .pr-phone-link { white-space: normal; }
 @media (min-width: 760px) {
   .pr-lead-grid { grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); }
   .pr-shoot-photo img { aspect-ratio: 1.3; }
