@@ -1566,7 +1566,8 @@ html:not(.js) .ptour-panel[hidden]{display:block}
 
 /* ==========================================================================================================
    November 21, 2026: the full site again, without pricing. "Boots on the ground for your local business."
-   The home hero carries the owner's orb again (assets/home-orb.js), and How It Works its matching orb (match-orb.js).
+   The home hero carried the owner's orb again (assets/home-orb.js, replaced by the example area map on December 5, 2026),
+   and How It Works its matching orb (match-orb.js).
    ========================================================================================================== */
 /* How It Works' matching orb: gold at the centre too */
 .hiw-orb{--rose:var(--gold)}
@@ -1642,7 +1643,7 @@ html:not(.js) .hiw-orb{display:none}
 .lv-note{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);font-size:.9rem;line-height:1.5;color:var(--ink-2)}
 .lv-more{display:flex;justify-content:center}
 /* the owner's three counter display photos in the home hero (November 23, 2026): a row of three under the
-   line on wider screens, a swipeable row on phones. Each opens the full-size photo. */
+   line on wider screens, a swipeable row on phones. */
 .hero-displays{margin:28px 0 0;max-width:700px}
 .hero-displays ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .hero-displays li{min-width:0}
@@ -1678,26 +1679,9 @@ html:not(.js) .hiw-orb{display:none}
 .pr-trio b{font-family:var(--hero);font-weight:750;font-size:1.25rem;line-height:1.2}
 .pr-trio span.pr-trio-t{font-size:.95rem;line-height:1.5;color:var(--ink-2)}
 .pr-trio .pr-go{margin-top:auto;font:650 .88rem/1 var(--sans);color:var(--role-ink)}
-/* the path a sign-up takes */
-.pr-flow{list-style:none;display:grid;gap:12px;margin-top:clamp(28px,4vw,44px);counter-reset:prf}
-.pr-flow li{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:14px;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid var(--line);counter-increment:prf}
-.pr-flow li::before{content:counter(prf);grid-row:1 / span 3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--role-ink);color:#fff;font:700 .88rem/1 var(--sans)}
-.pr-flow li:not(:last-child)::after{content:"";position:absolute;left:34px;bottom:-13px;width:2px;height:12px;background:#C9D6CB}
-.pr-flow b{display:block;font-family:var(--hero);font-weight:750;font-size:1.02rem;line-height:1.25;margin-bottom:4px}
-.pr-flow span{display:block;font-size:.9rem;line-height:1.45;color:var(--ink-2)}
-.pr-flow .pr-who{margin-top:10px;font:700 .7rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--role-ink)}
-/* one portal: the screens on one side, what it does on the other */
-.pr-portal{display:grid;gap:clamp(28px,4vw,56px);align-items:center}
-@media (min-width:1000px){.pr-portal{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.pr-portal.pr-flip{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.pr-portal.pr-flip>.pr-stage{order:2}}
-.pr-stage{position:relative;padding:0 0 clamp(36px,6vw,64px)}
-.pr-stage .pt-browser{border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 30px 60px -36px rgba(22,49,31,.55)}
-.pr-stage .pt-browser img{display:block;width:100%;height:auto}
 .pr-phone{position:absolute;right:-6px;bottom:0;width:clamp(132px,29%,210px);padding:7px;border-radius:30px;background:#14261C;box-shadow:0 26px 50px -24px rgba(10,24,16,.7)}
 .pr-phone img{display:block;width:100%;height:auto;border-radius:24px}
 .pr-phone::before{content:"";position:absolute;top:13px;left:50%;width:30%;height:9px;transform:translateX(-50%);border-radius:9px;background:#14261C;z-index:1}
-.pr-phone-only{position:relative;width:min(300px,78%);margin:0 auto}
-.pr-copy h2{margin-top:14px}
-.pr-copy .intro{max-width:34em}
 .pr-lists{display:grid;gap:18px;margin-top:22px}
 .pr-lists h3{font:700 .78rem/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--role-ink);margin-bottom:8px}
 .pr-lists ul{list-style:none;display:grid;gap:8px}
@@ -1725,12 +1709,6 @@ html:not(.js) .hiw-orb{display:none}
 @media (min-width:1000px){.pr-hero .pg-hero-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}}
 @media (max-width:999.98px){.pr-fan{width:100%;max-width:520px;margin:clamp(20px,4vw,32px) auto 0}}
 @media (max-width:560px){.pr-fan{height:330px}.pr-fan .pr-phone{width:132px;padding:5px;border-radius:24px}.pr-fan .pr-phone img{border-radius:19px}.pr-fan-1{left:0}.pr-fan-3{right:0}}
-/* the path a sign-up takes, beside the form a customer sees */
-.pr-flow-wrap{display:grid;gap:clamp(28px,4vw,56px);align-items:center}
-@media (min-width:1000px){.pr-flow-wrap{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}}
-.pr-form{margin:0}
-.pr-form figcaption{margin-top:14px;text-align:center;font-size:.9rem;color:var(--ink-2)}
-.pr-phone-only{position:relative;right:auto;bottom:auto}
 .pr-note{margin-top:20px;padding:12px 14px;border-radius:12px;background:var(--role-soft);color:var(--role-ink);font-size:.92rem;line-height:1.5}
 .pr-grid-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .pr-promises{list-style:none;display:grid;gap:12px;margin-top:clamp(22px,3vw,30px)}
@@ -1738,46 +1716,52 @@ html:not(.js) .hiw-orb{display:none}
 .pr-promises li{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:.95rem;line-height:1.5;color:var(--ink-2)}
 .pr-promises b{color:var(--ink)}
 .pr-promises svg{flex:none;width:22px;height:22px;color:var(--accent)}
-.pr-copy .pr-chip{margin-bottom:2px}
 .pr-hero .pr-trio{margin-top:clamp(28px,4vw,44px)}
-/* phones: each portal shows its phone screen, centred, in place of the browser frame */
+/* phones: the who-sees-what table */
 @media (max-width:759.98px){
-  .pr-stage{padding:0}
-  .pr-stage .pt-browser{display:none}
-  .pr-stage .pr-phone{position:relative;right:auto;bottom:auto;width:min(250px,66vw);margin:0 auto}
   .pr-grid th[scope="row"]{width:40%}
   .pr-grid td{width:20%}
   .pr-grid thead th{font-size:.66rem;letter-spacing:.04em}
 }
 
 /* =====================================================================================================
-   November 23, 2026: "Book a call" in the header of every page, the main action; Client Portal beside it,
-   quieter. Phones keep both until the screen is too narrow, then Client Portal sits under More. Also the
-   label on the demo figures, and the (hidden) testimonial.
+   December 6, 2026: the header's one action is Client Portal, and right beside it a "HIPAA compliant" badge (the
+   owner's direction; Request a call left the header, and the call request stays on the home page's closing band
+   and /contact). The badge is a label, not a link. Its words come from assets/site-config.js, so the same switch
+   that hides the portal statement hides the badge. Phones read "Portal" and set the badge on two short lines.
    ===================================================================================================== */
-.btn-head.btn-portal{gap:0;background:#fff;border-color:var(--line-2,#C9D6CB);color:var(--ink)}
-.btn-head.btn-portal:hover{background:var(--paper);border-color:#8A9687;color:var(--ink)}
-@media (min-width:1000px){
-  /* the top row scrolls away and the menu row stays pinned, so Book a call sits at the end of the menu row */
-  .site-nav{grid-column:1/4}
-  .btn-head.btn-book{grid-row:2;grid-column:4;min-height:40px}
-  .btn-head.btn-portal{grid-row:1;grid-column:3/5;justify-self:end;margin-left:0}
-}
+.btn-head.btn-portal{gap:0}
+@media (min-width:760px){.head-hipaa{margin-left:-6px}}
+.head-hipaa{order:3;display:inline-flex;align-items:center;gap:6px;flex:none;min-height:34px;padding:0 12px 0 9px;border:1px solid #CADDCF;border-radius:999px;background:#EDF5EF;color:#1F4D3A;font:700 .78rem/1.1 var(--sans);letter-spacing:.01em;white-space:nowrap}
+.head-hipaa[hidden]{display:none}
+.head-hipaa svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:759.98px){
-  .js .btn-head{padding:0 13px;font-size:.8rem;min-height:42px}
+  .js .btn-head{padding:0 14px;font-size:.8rem;min-height:42px}
   .js .header-row{gap:8px}
   /* "Client Portal" reads "Portal" on phones; screen readers still hear the whole name */
   .bh-client{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .head-hipaa{min-height:40px;padding:0 10px 0 7px;gap:5px;font-size:.68rem;line-height:1.08;white-space:normal}
+  .head-hipaa span{max-width:5.4em}
+  .head-hipaa svg{width:16px;height:16px}
 }
-@media (max-width:379.98px){
-  .js .btn-head.btn-portal{display:none}
-  .js .site-nav .nav-cta{display:list-item}
-  .js .site-nav .nav-cta a{font-weight:600;color:var(--gold-sm)}
+@media (max-width:389.98px){
+  /* the logo gives up a little width so the portal button and the badge stay on the row */
+  .brand img{width:clamp(112px,calc(100vw - 210px),148px)}
+}
+@media (max-width:339.98px){
+  .head-hipaa{padding:0 8px}
+  .head-hipaa svg{display:none}
+}
+@media (max-width:309.98px){
+  /* the narrowest phones (280px folded screens): a little less padding everywhere, never a sideways scroll */
+  .js .header-row{gap:6px}
+  .js .btn-head{padding:0 11px}
+  .head-hipaa{padding:0 7px}
+  .brand img{width:clamp(84px,calc(100vw - 186px),112px)}
 }
 @media (max-width:559.98px){
-  /* without JavaScript (or before it loads) phones still get Book a call, and Client Portal in the menu */
-  html:not(.js) .btn-head.btn-book{display:inline-flex}
-  html:not(.js) .site-nav .nav-cta{display:list-item}
+  /* without JavaScript (or before it loads) phones still get Client Portal in the header */
+  html:not(.js) .btn-head.btn-portal{display:inline-flex}
 }
 @media (min-width:900px){.ind-portal.ind-portal-solo{grid-template-columns:minmax(0,1fr);max-width:760px;text-align:center}}
 .own-stats-note{margin:clamp(36px,4.6vw,56px) 0 0;text-align:center;font-size:.86rem;letter-spacing:.02em;color:var(--ink-2)}
@@ -1890,25 +1874,15 @@ html:not(.js) .hiw-orb{display:none}
 .pgal{list-style:none;display:grid;gap:clamp(18px,2.6vw,28px);max-width:1120px;margin:clamp(26px,3.6vw,40px) auto 0;padding:0}
 @media (min-width:900px){.pgal{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.pgal>li:last-child:nth-child(odd){grid-column:1 / -1}}
 .pgal figure{margin:0}
-.managed-photo{display:block;border-radius:14px;cursor:zoom-in}
-.managed-photo:focus-visible{outline:3px solid var(--gold-bright,#E2C47B);outline-offset:4px}
+.managed-photo{display:block;border-radius:14px}
 .pgal .pgal-who{display:inline-block;margin-bottom:10px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:var(--gold-bright,#E2C47B);font:700 .78rem/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase}
 .pgal img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:#fff;box-shadow:0 18px 40px -24px rgba(0,0,0,.6)}
 .pgal figcaption{margin-top:12px;font-size:.95rem;line-height:1.5;color:#CFDDD3}
 .pgal figcaption strong{color:#fff}
 .pgal-phone img{max-width:340px;margin-inline:auto}
-/* /portals (December 2, 2026): the owner and runner stages hold the verified screenshots of the new portal, at any shape */
-.pr-shots{display:grid;gap:clamp(16px,2.4vw,24px);align-content:start}
-.pr-shots .pr-shot{margin:0}
-.pr-shot .pgal-who{display:inline-block;margin-bottom:8px;padding:4px 10px;border-radius:999px;background:var(--paper);color:var(--gold-sm);font:700 .74rem/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase}
-.pr-shot img{display:block;width:100%;height:auto;max-height:min(78vh,720px);object-fit:contain;border-radius:14px;border:1px solid var(--line);background:#fff;box-shadow:0 18px 40px -26px rgba(22,49,31,.5)}
-.pr-shot-phone img{width:auto;max-width:min(320px,100%);margin-inline:auto}
-.pr-shot figcaption{margin-top:10px;font-size:.95rem;line-height:1.5;color:var(--ink-2)}
 .ind-page #portal .hipaa-line{max-width:1040px;margin-inline:auto}
 
-/* Until the verified portal screenshots are imported, an empty screenshot stage takes no room, and the hero fan shows two phones, centred. */
-.pr-shots:not(:has(img)){display:none}
-@media (min-width:1000px){.pr-portal:has(>.pr-shots):not(:has(>.pr-shots img)){grid-template-columns:minmax(0,1fr);max-width:760px;margin-inline:auto}}
+/* Until the verified portal screenshots are imported, the hero fan shows two phones, centred. */
 .pr-fan{--fw:clamp(150px,17vw,200px)}
 @media (max-width:560px){.pr-fan{--fw:132px}}
 .pr-fan:not(:has(.pr-fan-3)) .pr-fan-1{left:calc(50% - var(--fw) * .85)}
@@ -1931,230 +1905,6 @@ html:not(.js) .hiw-orb{display:none}
   letter-spacing: -.045em;
 }
 .pr-lead { background: var(--pr-paper); }
-/* The glass neighborhood centers the hosts and the three service photos on one network. */
-.hero-orb .wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(16px, 3vw, 42px);
-  padding-block: clamp(28px, 4.5vw, 64px);
-}
-.pr-home .hero-orb h1 {
-  max-width: 100%;
-  font: 780 clamp(2.55rem, 5.1vw, 4.5rem)/1.02 var(--hero);
-  letter-spacing: -.055em;
-}
-.hero-orb h1 span { display: block; }
-.pr-home .hero-orb h1 em { display: inline-block; color: var(--pr-gold); }
-.hero-copy p { max-width: 33ch; margin-top: 1rem; color: var(--pr-muted); font-size: clamp(1.05rem, 1.55vw, 1.25rem); line-height: 1.45; text-wrap: pretty; }
-/* The referral partnership line sits right under the community line and reads as the promise. */
-.hero-copy .hero-referral { max-width: 36ch; margin-top: .55rem; color: var(--pr-ink); font-weight: 600; }
-.hero-orb .actions { margin-top: 1.45rem; }
-.hero-orb .actions .btn { flex: 0 1 auto; }
-
-/* The green dotted half orb from commit 1e85179, drawn by assets/home-orb.js: your business at its gold centre,
-   the kinds of nearby host businesses around it, and the same lines running on to the three service photos.
-   The canvas covers the whole figure, so the network and its branches are one drawing. */
-.service-orb {
-  --network-gold: #a58651;
-  --orb-dot: #123F31;
-  --orb-line: #1F6A52;
-  --orb-gold: #B8903F;
-  --orb-ink: #1C3A2C;
-  --orb-chip: #fff;
-  --orb-rule: #D5E0D5;
-  position: relative;
-  width: min(100%, 28.5rem);
-  min-width: 0;
-  margin: 0;
-  justify-self: center;
-  container-type: inline-size;
-}
-.orb-canvas { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
-.orb-network, .orb-service-key, .orb-services { position: relative; z-index: 1; }
-.orb-network { width: 100%; aspect-ratio: 520 / 200; -webkit-tap-highlight-color: transparent; }
-/* The orb's radius is 27% of the figure's width (assets/home-orb.js), so the network is a little taller than
-   that, with room above for the top names. Browsers without container units keep the aspect ratio. */
-.orb-network { height: calc(25cqi + 2.9rem); }
-@media (max-width: 479.98px) {
-  .orb-network { height: calc(25cqi + 3.4rem); }  /* room above a narrow orb for its top names */
-  .hero-orb .wrap { padding-top: 1.1rem; }
-}
-/* The canvas draws the hub and host labels; the list stays as their text for no-JS visitors and for the label. */
-.js .orb-hub-label, .js .orb-hosts {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.orb-hosts { list-style: none; margin: 0; padding: 0; }
-html:not(.js) .orb-canvas { display: none; }
-html:not(.js) .orb-network { display: grid; justify-items: center; gap: .7rem; height: auto; aspect-ratio: auto; padding-block: .4rem 1rem; }
-html:not(.js) .orb-hub-label { display: inline-flex; align-items: center; gap: .45rem; padding: .32rem .8rem; border-radius: 999px; background: var(--orb-ink); color: #fff; font: 700 .86rem/1.2 var(--sans); }
-html:not(.js) .orb-hub-label::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--orb-gold); }
-html:not(.js) .orb-hosts { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
-html:not(.js) .orb-hosts li { padding: .28rem .7rem; border: 1px solid var(--orb-rule); border-radius: 999px; background: var(--orb-chip); color: var(--orb-ink); font: 600 .82rem/1.2 var(--sans); }
-/* Without the drawing there is no stem to sit beside and no branch for the photo dots to end. */
-html:not(.js) .orb-service-key { justify-content: center; padding-left: 0; }
-html:not(.js) .orb-thumb::before { display: none; }
-@media (max-width: 379.98px) {
-  html:not(.js) .orb-hosts { gap: .3rem; }
-  html:not(.js) .orb-hosts li { padding: .24rem .55rem; }
-}
-.orb-service-key {
-  display: flex;
-  align-items: center;
-  height: 1.35rem;
-  padding-left: calc(50% + .65rem);
-  color: #665331;
-  font: 650 .85rem/1.2 var(--sans);
-}
-.orb-services {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0,1fr));
-  margin: clamp(20px, 2.4vw, 28px) 0 0;
-  list-style: none;
-}
-.orb-node {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.orb-thumb {
-  display: block;
-  position: relative;
-  width: min(84%, 5.8rem);
-  min-height: 44px;
-  border-radius: 9px;
-  cursor: zoom-in;
-}
-.orb-thumb::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: var(--orb-gold);
-  box-shadow: 0 0 0 2px #fff;
-}
-.orb-thumb picture {
-  display: block;
-  position: relative;
-  width: 100%;
-  border: 2px solid #fff;
-  border-radius: inherit;
-  box-shadow: 0 0 0 1px #c7c3b4, 0 3px 7px #253e2a16;
-}
-.orb-thumb img { display: block; width: 100%; border-radius: 7px; }
-.orb-thumb picture::after {
-  content: "";
-  position: absolute;
-  right: -.45rem;
-  bottom: -.45rem;
-  width: 1.6rem;
-  height: 1.6rem;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #233f31 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9'/%3E%3C/svg%3E") center / .78rem no-repeat;
-  box-shadow: 0 2px 6px #13251e40;
-}
-.orb-service-link {
-  display: grid;
-  place-content: center;
-  flex: 1;
-  width: min(100%, 15ch);
-  min-height: 42px;
-  padding: .36rem .08rem;
-  border-radius: 4px;
-  color: #223e30;
-  font: 650 clamp(.875rem, 1.15vw, 1rem)/1.25 var(--sans);
-  text-wrap: balance;
-}
-.orb-node:nth-child(2) .orb-service-link { width: min(calc(100% + .4rem), 15ch); }
-.orb-service-link:hover { color: var(--pr-gold); }
-.orb-thumb:focus-visible, .orb-service-link:focus-visible { outline: 3px solid var(--pr-gold); outline-offset: 3px; }
-@media (hover: hover) {
-  .orb-thumb:hover picture { box-shadow: 0 0 0 2px var(--pr-gold); }
-}
-/* Two columns: the copy and the booking button on the left, the orb on the right. The button follows the orb
-   in the page, so keyboard and screen reader order matches the one-column order below. */
-@media (min-width: 780px) {
-  .hero-orb .wrap { grid-template-columns: minmax(0,.91fr) minmax(0,1.09fr); grid-template-areas: "copy orb" "booking orb"; row-gap: 0; }
-  .hero-orb .hero-copy { grid-area: copy; align-self: end; }
-  .service-orb { grid-area: orb; align-self: center; }
-  .hero-orb .actions { grid-area: booking; align-self: start; }
-}
-/* One column (phones and small tablets): the headline and both lines, then the orb with all three services,
-   then the booking button (the header keeps its own Book a call), so the services are on screen at once. */
-@media (max-width: 779.98px) {
-  .hero-orb .wrap { grid-template-areas: "headline" "intro" "referral" "network" "booking"; gap: .75rem; padding-bottom: 1rem; }
-  .hero-orb .hero-copy { display: contents; }
-  .pr-home .hero-orb h1 { grid-area: headline; max-width: 15ch; }
-  .hero-copy p { grid-area: intro; margin: 0; }
-  .hero-copy .hero-referral { grid-area: referral; margin: 0; }
-  .service-orb { grid-area: network; }
-  .hero-orb .actions { grid-area: booking; margin: .25rem 0 0; }
-}
-@media (max-width: 479.98px) {
-  .orb-services { margin-top: 14px; }
-  .pr-home .hero-orb h1 { font-size: clamp(2rem, 9vw, 2.4rem); }
-}
-/* Short screens (most phones once the browser bars are counted): a smaller headline and tighter spacing. */
-@media (max-width: 779.98px) and (max-height: 760px) {
-  .hero-orb .wrap { padding-top: 1rem; gap: .4rem; }
-  .pr-home .hero-orb h1 { max-width: 100%; font-size: clamp(1.7rem, 7vw, 2.2rem); }
-  .hero-copy p { max-width: 38ch; font-size: 1rem; line-height: 1.4; }
-  .orb-service-key { height: 1rem; }
-}
-@media (min-width: 340px) and (max-width: 479.98px) and (max-height: 760px) { .orb-network { height: calc(25cqi + 3rem); } }
-/* The narrowest phones: the drawing borrows a little of the page margin so the side names keep their full size. */
-@media (max-width: 359.98px) { .service-orb { width: calc(100% + 1.25rem); margin-inline: -.625rem; justify-self: start; } }
-@media (max-width: 299.98px) { .service-orb { width: calc(100% + 2rem); margin-inline: -1rem; } }
-
-.orb-preview {
-  box-sizing: border-box;
-  position: fixed;
-  width: min(35rem, calc(100% - 1.5rem));
-  max-width: none;
-  max-height: calc(100% - 1.5rem);
-  max-height: calc(100dvh - 1.5rem);
-  margin: auto;
-  padding: clamp(.8rem, 2vw, 1.4rem);
-  border: 1px solid #d4d1c4;
-  border-radius: 18px;
-  background: #faf9f5;
-  color: #20372c;
-  box-shadow: 0 20px 70px #13251e40;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.orb-preview:not([open]) { display: none; }
-.orb-preview::backdrop { background: rgba(18,31,25,.74); }
-html:has(.orb-preview[open]) { overflow: hidden; }
-.orb-preview-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .65rem; }
-.pr-home .orb-preview h2 { font: 700 clamp(1.12rem, 2.3vw, 1.5rem)/1.2 var(--display); }
-.orb-close {
-  flex: none;
-  min-height: 44px;
-  padding: .35rem .95rem;
-  color: #284334;
-  border: 1px solid #a0afa2;
-  border-radius: 999px;
-  background: #fff;
-  cursor: pointer;
-  font: 650 .9rem/1.2 var(--sans);
-}
-.orb-preview-image { display: grid; place-items: center; overflow: hidden; border-radius: 9px; background: #eae8df; }
-.orb-preview-image img { width: 100%; height: min(64vh, 40rem); height: min(64dvh, 40rem); object-fit: contain; }
-.orb-preview-service { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .35rem; color: #365340; font-weight: 650; }
 .pr-lead-grid {
   display: grid;
   align-items: center;
@@ -2212,8 +1962,6 @@ html:has(.orb-preview[open]) { overflow: hidden; }
   border-radius: 8px;
   background: #e3e1d6;
 }
-.service-stand { cursor: zoom-in; }
-.service-stand:focus-visible { outline: 3px solid var(--pr-gold); outline-offset: 3px; }
 .service-stand picture, .service-stand img, .service-shoot img { display: block; width: 100%; height: 100%; }
 .service-stand img { object-fit: cover; object-position: 50% 20%; }
 .service-shoot img { object-fit: cover; object-position: 50% 60%; }
@@ -2310,3 +2058,335 @@ html:has(.orb-preview[open]) { overflow: hidden; }
 :is(#main, main) :is(p, dd, figcaption, td) a:not([class]):hover { color: #202520; }
 :is(#main, main) :is(.bg-ink, .dn-price, .lv-full, .portal-feature) :is(p, dd, figcaption, td) a:not([class]) { color: #eed8a7; }
 :is(#main, main) :is(.bg-ink, .dn-price, .lv-full, .portal-feature) :is(p, dd, figcaption, td) a:not([class]):hover { color: #fff; }
+
+/* =====================================================================================================
+   December 5, 2026 redesign ("Boots on the ground"). Warm white pages, near-black text, deep green actions,
+   antique gold used sparingly. One header row on desktop: the logo, the menu, a quiet Client Portal link and
+   one call action. The home hero: one headline, the referral promise, one short explanation, one action,
+   and the orb with "Your business" at its centre and three straight branches to the services.
+   ===================================================================================================== */
+:root{
+  --ground:#FAF8F3;
+  --paper:#F3F0E7;
+  --stone:#F3F0E7;
+  --slate-wash:#F3F0E7;
+  --cream:#F3F0E7;
+  --line:#E3DFD3;
+  --line-soft:#ECE9DF;
+  --line-2:#D2CDBF;
+  --ink:#1D221E;
+  --ink-2:#3B413C;
+  --ink-3:#575E58;
+  --accent:#1F4D3A;
+  --accent-hover:#173D2E;
+  --accent-soft:#E9EFEA;
+  --gold:#A8833A;
+  --gold-lg:#7D6028;
+  --gold-sm:#7D6028;
+  --gold-line:#DCCB9F;
+  --blush:#F8F3E6;
+  --focus:#1F4D3A;
+}
+body{background:var(--ground)}
+.site-header{background:rgba(250,248,243,.94)}
+@media (max-width:759.98px){ .js .site-header{background:#FAF8F3} }
+
+/* one header row on desktop; the logo is the way home, so the Home item stays for phones and the menu sheet */
+@media (min-width:1000px){
+  html{scroll-padding-top:86px}
+  .site-header{top:0}
+  .header-row{display:flex;align-items:center;gap:0 clamp(10px,1.4vw,22px);min-height:74px}
+  .brand{margin-right:0}
+  .site-nav{flex:1 1 auto;min-width:0;border-top:0}
+  .site-nav ul{flex-wrap:nowrap;justify-content:center;gap:0 clamp(0px,.5vw,8px)}
+  .site-nav .nav-home{display:none}
+  .site-nav a{font-size:.9rem;letter-spacing:0}
+  .btn-head.btn-portal{min-height:44px;padding:0 20px}
+}
+
+/* ---------- home hero: your local public relations team, on an example area map ----------
+   The headline block is the live site's. The artwork is a warm map of an example area, drawn as inline SVG: your
+   business is the deep green pin in the middle, the dashed gold ring is 10 miles out, and 20 host pins sit inside
+   it, each one a kind of business. Where the map is at least 32.5rem wide (520px at the default text size) each pin
+   carries its name; narrower, or with larger text, the pins are plain and the names are listed under the map. One line joins the general dentist and the specialty
+   dentist, which are referral partners. The map keeps the same proportions at every size, so the whole ring is
+   always in view. Static: no script. */
+.pr-home, .pr-social { --pr-ink:#1D221E; --pr-muted:#3B413C; --pr-paper:#FAF8F3; --pr-line:#E3DFD3; --pr-gold:#7D6028; }
+.hero-map .wrap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "how" "hood"; gap: 1.4rem; padding-block: clamp(20px, 3vw, 44px) clamp(40px, 5vw, 64px); }
+.hero-map .hero-copy { grid-area: copy; }
+.pr-home .hero-map h1 { font: 780 clamp(2.4rem, 4.4vw, 3.9rem)/1.02 var(--hero); letter-spacing: -.055em; }
+.hero-map h1 span { display: block; }
+.pr-home .hero-map h1 em { display: inline-block; color: var(--pr-gold); }
+.hero-map .hero-copy p { max-width: 33ch; margin-top: 1rem; color: var(--pr-muted); font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.45; text-wrap: pretty; }
+/* The referral partnership line sits right under the headline and reads as the promise. */
+.hero-map .hero-copy .hero-referral { max-width: 36ch; margin-top: 1rem; color: var(--pr-ink); font-weight: 600; }
+
+.hood { --map-ground: #F4EFE4; grid-area: hood; position: relative; container: hood / inline-size; }
+.hood-map { position: relative; margin: 0; overflow: hidden; aspect-ratio: 1000 / 900; border-radius: 20px; background: var(--map-ground); box-shadow: 0 0 0 1px #E2D8C5, 0 30px 60px -40px rgba(60,48,24,.5); }
+.hood-canvas { position: absolute; inset: 0; }
+.hood-art { display: block; width: 100%; height: 100%; }
+.m-ground { fill: var(--map-ground); }
+.m-towns path:not(.m-texture) { fill: #EAE1CE; }
+.m-preserve-band { fill: none; stroke: #DCE4CA; stroke-width: 46; stroke-linecap: round; }
+.m-preserve { fill: #DCE4CA; }
+.m-creek { fill: none; stroke: #BCD4D6; stroke-width: 4; stroke-linecap: round; }
+.m-lake { fill: #CFE0E1; stroke: #BBD0D3; stroke-width: 1.2; }
+.m-road-case { fill: none; stroke: #E0D4BE; stroke-width: 5; }
+.m-road { fill: none; stroke: #FFFDF8; stroke-width: 3; }
+.m-main-case { fill: none; stroke: #DFC892; stroke-width: 8.5; }
+.m-main { fill: none; stroke: #FBEFD2; stroke-width: 5.5; }
+.m-rail { fill: none; stroke: #C4B79E; stroke-width: 2; }
+.m-rail-ties { fill: none; stroke: #C4B79E; stroke-width: 7; stroke-dasharray: 1.5 9; }
+.m-toll-case { fill: none; stroke: #D3AE63; stroke-width: 13; stroke-linecap: round; }
+.m-toll { fill: none; stroke: #F5DC9A; stroke-width: 8.5; stroke-linecap: round; }
+.m-ring-fill { fill: rgba(168,131,58,.07); }
+.m-ring { fill: none; stroke: #A8833A; stroke-width: 2; stroke-dasharray: 8 6; }
+.m-link-case { fill: none; stroke: #FFFBF0; stroke-width: 7; stroke-linecap: round; }
+.m-link { fill: none; stroke: #8A6A2C; stroke-width: 3; stroke-linecap: round; }
+.m-label text { fill: #8C7F66; font: 500 19px var(--sans); letter-spacing: .02em; }
+.m-label .m-label-toll { fill: #8A6A2C; font-weight: 600; }
+.m-label .m-label-park { fill: #617C4D; font-style: italic; }
+.m-north path { fill: #B2A68D; }
+.m-north text { fill: #8C7F66; font: 700 15px var(--sans); }
+
+/* The pins are HTML on top of the art, anchored at their tip: a zero-size box at the spot, the marker above it. */
+.hood-you { position: absolute; z-index: 2; width: 0; height: 0; }
+.hood-you-mark { position: absolute; left: -18px; top: -49px; overflow: visible; filter: drop-shadow(0 3px 4px rgba(29,34,30,.32)); }
+.hood-you-mark path { fill: #1F4D3A; stroke: #FFFDF8; stroke-width: 1.5; }
+.hood-you-mark circle { fill: #FFFDF8; }
+.hood-you-mark .hood-you-dot { fill: #A8833A; }
+/* A host is its pin and its name, placed so the pin's tip is on the spot. Narrow maps: a plain pin, and the name stays
+   hidden (the list under the map has it; no numbers, the owner's ask of December 6, 2026). From 520px the name sits to
+   the right of the pin, or to the left (data-side="left") where the right side is taken. */
+.hood-hosts { position: absolute; inset: 0; pointer-events: none; }
+.hood-host { --pw: 24px; --ph: 32px; position: absolute; z-index: 1; display: flex; align-items: flex-start; transform: translate(calc(var(--pw) / -2), calc(var(--ph) * -1)); }
+.hood-host[data-side="left"] { flex-direction: row-reverse; transform: translate(calc(var(--pw) / 2 - 100%), calc(var(--ph) * -1)); }
+.hood-host-mark { position: relative; flex: none; width: var(--pw); height: var(--ph); filter: drop-shadow(0 2px 2.5px rgba(29,34,30,.3)); }
+.hood-host-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hood-host-mark path { fill: #8A6A2C; stroke: #FFFDF8; stroke-width: 1.6; }
+.hood-host-n { position: absolute; inset: 0 0 auto; height: calc(var(--ph) * 28 / 38); }
+.hood-host-n::before { content: ""; position: absolute; inset: 0; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: #FFFDF8; }
+.hood-host-name { display: none; margin: 11px 0 0 2px; padding: 1px 4px; white-space: nowrap; color: #3F3A2E; font: 650 .78rem/1.2 var(--sans); text-shadow: 0 0 1px var(--map-ground), 0 0 2px var(--map-ground), 0 0 3px var(--map-ground), 0 0 6px var(--map-ground); }
+.hood-host[data-side="left"] .hood-host-name { margin: 11px 2px 0 0; }
+@container hood (min-width: 32.5rem) {
+  .hood-host { --pw: 28px; --ph: 38px; }
+  .hood-host-n::before { width: 8px; height: 8px; }
+  .hood-host-name { display: block; }
+}
+/* "10 miles" on top of the ring, and "Referral partners" on the line between the two dentists. */
+.hood-ring, .hood-link { position: absolute; z-index: 1; transform: translate(-50%, -50%); padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.hood-ring { left: 50%; background: var(--map-ground); box-shadow: 0 0 0 1px #D6BD86; color: #7D6028; font: 750 min(.68rem, 10.88px)/1.45 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.hood-link { background: #FFFBF0; box-shadow: 0 0 0 1.5px #8A6A2C; color: #5E4718; font: 700 min(.72rem, 11.52px)/1.45 var(--sans); }
+
+/* Small maps (pins without names): the street names a little larger, so they stay readable. */
+@container hood (width < 32.5rem) {
+  .m-label text { font-size: 30px; }
+  .m-north text { font-size: 24px; }
+}
+
+/* Wide maps (tablets): the street names scale down so they stay quieter than the host names. */
+@container hood (min-width: 40rem) {
+  .m-label text { font-size: 16px; }
+  .m-north text { font-size: 13px; }
+}
+@container hood (min-width: 52rem) {
+  .m-label text { font-size: 13.5px; }
+}
+
+/* The 20 hosts, under the map where the map is too narrow for names (on wider maps the names are on the map, and the
+   list is still there for screen readers). No numbers: a small pin-coloured dot before each name. */
+.hood-list { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: 12px 0 0; padding: 0; color: var(--ink-2); font: 500 .86rem/1.3 var(--sans); }
+.hood-list li { display: flex; align-items: center; gap: .4rem; min-width: 0; overflow-wrap: anywhere; }
+.hood-list li::before { content: ""; flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: #8A6A2C; }
+@container hood (min-width: 32.5rem) {
+  .hood .hood-list { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+}
+
+/* December 6, 2026: why a host's staff would mention you, right in the hero. Two cards: the stands we design with you, and
+   the monthly visit with treats for the staff (the relationship). Phones: picture beside the words; wider: side by side. */
+.hero-how { grid-area: how; display: grid; gap: 14px; max-width: 34rem; }
+.hero-card { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); align-items: center; gap: 10px 14px; margin: 0; }
+.hero-card picture { display: block; }
+.hero-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: #F6F4EE; box-shadow: 0 0 0 1px rgba(29,34,30,.08), 0 16px 30px -20px rgba(29,34,30,.6); }
+.hero-visit img { object-position: 50% 22%; }
+.hero-card figcaption { min-width: 0; overflow-wrap: anywhere; color: var(--ink-2); font-size: .92rem; line-height: 1.45; text-wrap: pretty; }
+.hero-card figcaption strong { display: block; margin-bottom: .15rem; color: var(--ink); font: 760 1.04rem/1.25 var(--hero); letter-spacing: -.015em; }
+@media (min-width: 640px) {
+  .hero-how { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 40rem; }
+  .hero-card { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
+}
+
+/* Phones: the same map, edge to edge so the pins have room (the list keeps the page margin). */
+@media (max-width: 639.98px) {
+  .hood { margin-inline: calc(-1 * var(--gutter)); }
+  .hood-list { padding-inline: var(--gutter); }
+  .hood-map { border-radius: 0; box-shadow: 0 0 0 1px #E2D8C5; }
+}
+/* Below 320px the map is too small for full-size pins: smaller pins and names keep every one whole and clear. */
+@media (max-width: 319.98px) {
+  .hood-host { --pw: 22px; --ph: 30px; }
+  .hero-card figcaption { font-size: .86rem; }
+  .hood-you-mark { left: -15px; top: -41px; width: 30px; height: 41px; }
+  .hood-ring, .hood-link { font-size: min(.64rem, 10.24px); }
+  .hood-link { transform: translate(-42%, -50%); }
+}
+/* Desktop: the copy on the left with the two cards under it, the map on the right. */
+@media (min-width: 1024px) {
+  .hero-map .wrap { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-rows: 1fr auto auto 1fr; grid-template-areas: ". hood" "copy hood" "how hood" ". hood"; column-gap: clamp(36px, 4.2vw, 60px); row-gap: 1.6rem; }
+  .hood { align-self: center; }
+}
+
+/* ---------- home, December 6, 2026: local community marketing first, then the services. The stands we design with
+   you, boots on the ground, everything tracked (tap, form, front desk), the three portals, then the services. ---------- */
+.home-design, .home-placement, .home-tracked, .home-portals, .home-services { padding-block: clamp(56px, 8vw, 104px); }
+.home-design, .home-tracked, .home-services { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pr-home .home-design h2, .pr-home .home-placement h2, .pr-home .home-tracked h2, .pr-home .home-portals h2, .pr-home .home-services h2 { font: 740 clamp(1.85rem, 3.3vw, 2.75rem)/1.1 var(--hero); letter-spacing: -.035em; text-wrap: balance; }
+
+/* the stands: three points beside the Glow stand photo (no numbers, December 6, 2026) */
+.design-layout, .placement-layout { display: grid; gap: clamp(32px, 5vw, 72px); align-items: center; }
+.pr-home .design-copy h2 { max-width: 15ch; }
+.design-points { list-style: none; display: grid; gap: 1.1rem; margin-top: 1.6rem; }
+.design-points li { position: relative; padding-left: 1.15rem; color: var(--ink-2); font-size: 1.05rem; line-height: 1.55; }
+.design-points li::before { content: ""; position: absolute; left: 0; top: .3rem; bottom: .3rem; width: 3px; border-radius: 2px; background: var(--accent); }
+.design-points strong { display: block; margin-bottom: .1rem; color: var(--ink); font-weight: 700; }
+.design-photo { margin: 0; }
+.design-frame { position: relative; }
+.design-frame img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 1px 2px rgba(29,34,30,.08), 0 24px 48px -30px rgba(29,34,30,.55); }
+.design-photo figcaption { margin-top: .6rem; font-size: .88rem; line-height: 1.45; color: var(--ink-3); }
+
+/* boots on the ground: the steps, and the team arriving with treats */
+.pr-home .placement-copy h2 { max-width: 16ch; }
+.placement-lead { max-width: 40ch; margin-top: .9rem; font-size: 1.1rem; line-height: 1.55; color: var(--ink-2); }
+.placement-steps { list-style: none; display: grid; gap: 1.05rem; margin: 1.6rem 0 .4rem; }
+.placement-steps li { position: relative; padding-left: 1.15rem; color: var(--ink-2); line-height: 1.55; }
+.placement-steps li::before { content: ""; position: absolute; left: 0; top: .3rem; bottom: .3rem; width: 3px; border-radius: 2px; background: var(--accent); }
+.placement-steps strong { display: block; margin-bottom: .1rem; color: var(--ink); font-weight: 700; }
+.placement-art { margin: 0; }
+.placement-art img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+@media (min-width: 1024px) {
+  .design-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .placement-layout { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+}
+
+/* everything tracked: the stand, the customer's form, your front desk; a dashed line and a dot carry the request along */
+.tracked-head { max-width: 44rem; margin-bottom: clamp(28px, 4vw, 52px); }
+.tracked-head p { margin-top: .8rem; font-size: 1.1rem; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.flow { --flow-line: #B08D45; position: relative; list-style: none; display: grid; gap: 34px; }
+.flow::before { content: ""; position: absolute; z-index: 0; left: 50%; top: 40px; bottom: 140px; border-left: 2px dashed var(--flow-line); }
+.flow::after { content: ""; position: absolute; z-index: 0; left: 50%; top: 40px; width: 12px; height: 12px; margin-left: -5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(31,77,58,.18); animation: flow-down 5s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes flow-down { 0% { top: 40px; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { top: calc(100% - 140px); opacity: 0; } }
+.flow-step { position: relative; z-index: 1; display: grid; justify-items: center; gap: 14px; text-align: center; }
+.flow-art { position: relative; display: flex; align-items: center; justify-content: center; }
+.flow-step p { max-width: 24rem; padding: 4px 8px; background: var(--paper); color: var(--ink-2); line-height: 1.5; text-wrap: pretty; }
+.flow-step p strong { display: block; margin-bottom: .15rem; color: var(--ink); font: 700 1.12rem/1.3 var(--hero); letter-spacing: -.015em; }
+.flow-tap picture { display: block; width: 150px; }
+.flow-tap img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px rgba(29,34,30,.08), 0 20px 36px -22px rgba(29,34,30,.6); }
+/* the Tap here circle on the stand pulses */
+.flow-tap-ring { position: absolute; left: 33.1%; top: 62.9%; width: 44%; aspect-ratio: 1; border: 3px solid var(--accent); border-radius: 50%; transform: translate(-50%, -50%); animation: flow-tap 2.4s ease-out infinite; }
+@keyframes flow-tap { 0% { transform: translate(-50%, -50%) scale(.7); opacity: .95; } 70% { opacity: .15; } 100% { transform: translate(-50%, -50%) scale(1.35); opacity: 0; } }
+.flow-phone { position: relative; width: 150px; padding: 6px; border-radius: 26px; background: #1D221E; box-shadow: 0 22px 40px -24px rgba(29,34,30,.7); }
+.flow-phone picture, .flow-monitor picture { display: block; overflow: hidden; }
+.flow-phone picture { border-radius: 20px; background: #fff; }
+.flow-phone img, .flow-monitor img { display: block; width: 100%; height: auto; }
+/* your front desk: the Callbacks screen on a monitor, on a reception counter */
+.flow-desk-scene { position: relative; width: min(360px, calc(100vw - 2 * var(--gutter) - 24px)); padding: 0 18px 78px; }
+.flow-monitor { position: relative; z-index: 2; padding: 6px; border-radius: 12px; background: #232823; box-shadow: 0 22px 40px -26px rgba(29,34,30,.75); }
+.flow-monitor picture { border-radius: 6px; }
+.flow-monitor::after { content: ""; position: absolute; left: 50%; top: 100%; width: 26%; height: 22px; transform: translateX(-50%); background: linear-gradient(#3A403A, #1D221E); clip-path: polygon(32% 0, 68% 0, 100% 100%, 0 100%); }
+.flow-counter { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 56px; border-radius: 10px 10px 6px 6px; border-top: 10px solid #EFE8DA; background: repeating-linear-gradient(90deg, #7F9B83 0 15px, #728E76 15px 17px); box-shadow: inset 0 -5px 0 #B08D45, 0 18px 30px -20px rgba(29,34,30,.55); }
+@media (min-width: 860px) {
+  .flow { grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.4fr); gap: clamp(20px, 3vw, 44px); align-items: start; }
+  .flow::before { left: 12%; right: 16%; top: 170px; bottom: auto; border-left: 0; border-top: 2px dashed var(--flow-line); }
+  .flow::after { top: 165px; left: 12%; margin-left: 0; animation-name: flow-across; }
+  @keyframes flow-across { 0% { left: 12%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 84%; opacity: 0; } }
+  .flow-art { height: 340px; }
+  .flow-tap picture { width: 196px; }
+  .flow-phone { width: 158px; }
+  .flow-desk-scene { width: min(400px, 100%); }
+  .flow-step p { background: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow::after { display: none; }
+  .flow-tap-ring { animation: none; transform: translate(-50%, -50%); opacity: .8; }
+}
+
+/* the three portals */
+.portals-head { max-width: 42rem; margin-bottom: clamp(24px, 3vw, 40px); }
+.portal-cards { list-style: none; display: grid; gap: clamp(26px, 2.6vw, 32px); }
+.portal-card { display: flex; flex-direction: column; gap: .3rem; height: 100%; border-radius: 16px; color: var(--ink); text-decoration: none; }
+.portal-shot { display: block; margin-bottom: .75rem; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 14px; background: #2B2F27; box-shadow: 0 0 0 1px rgba(29,34,30,.1), 0 22px 44px -28px rgba(29,34,30,.6); transition: box-shadow .15s ease; }
+.portal-shot picture { display: block; height: 100%; }
+.portal-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.portal-name { font: 700 1.22rem/1.3 var(--hero); letter-spacing: -.015em; transition: color .15s ease; }
+.portal-what { max-width: 40ch; color: var(--ink-2); line-height: 1.55; }
+.portal-card:hover .portal-name { color: var(--accent); }
+.portal-card:hover .portal-shot { box-shadow: 0 0 0 2px var(--accent), 0 22px 44px -28px rgba(29,34,30,.6); }
+.portal-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+@media (min-width: 700px) { .portal-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .portal-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* our services */
+.svc-cards { list-style: none; display: grid; gap: 14px; margin-top: clamp(20px, 2.6vw, 32px); }
+.svc-card { display: flex; flex-direction: column; gap: .45rem; height: 100%; padding: 22px 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); text-decoration: none; transition: border-color .15s ease, box-shadow .15s ease; }
+.svc-name { font: 700 1.16rem/1.3 var(--hero); letter-spacing: -.015em; }
+.svc-what { color: var(--ink-2); line-height: 1.55; }
+.svc-card:hover { border-color: var(--accent); box-shadow: 0 14px 30px -22px rgba(29,34,30,.5); }
+.svc-card:hover .svc-name { color: var(--accent); }
+.svc-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.svc-addons { margin-top: 1.3rem; color: var(--ink-2); line-height: 1.6; }
+.svc-addons a { color: var(--accent); font-weight: 650; }
+@media (min-width: 860px) { .svc-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.path-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 2rem; margin-top: .6rem; }
+.path-foot .hipaa-line { margin: 0; color: var(--ink); }
+.path-foot .pr-link { margin: 0; }
+
+/* The narrowest phones: a slightly smaller headline. */
+@media (max-width: 359.98px) {
+  .hero-map .wrap { gap: 1.2rem; padding-top: .9rem; }
+  .pr-home .hero-map h1 { font-size: 2.1rem; }
+  .hero-map .hero-copy p { font-size: 1rem; }
+  .hood-list { column-gap: .7rem; font-size: .8rem; }
+}
+
+/* =====================================================================================================
+   December 6, 2026: /portals as a walkthrough. Each screen gets what it does on the left and the screen on the right
+   (phones: the screen first, then the steps). No numbers and no Demo labels (the owner's ask). The owner and runner
+   screens are cropped to the part of the window that holds the portal (--cx/--cy where the crop starts, --cw/--ch how
+   much of the image it keeps, --ar the crop's shape). No screen is a link: none opens a larger copy.
+   ===================================================================================================== */
+.pr-flow .flow { margin-top: clamp(8px, 2vw, 20px); }
+.pr-flow .wt-panel { margin-top: clamp(56px, 8vw, 104px); }
+.wt-head { display: grid; justify-items: start; gap: 12px; margin-bottom: clamp(26px, 3.6vw, 48px); }
+.wt-panel { display: grid; gap: 22px clamp(28px, 4vw, 64px); align-items: center; }
+.wt-panel + .wt-panel { margin-top: clamp(56px, 8vw, 104px); }
+.wt-title { color: var(--ink); font: 740 clamp(1.35rem, 2.1vw, 1.7rem)/1.2 var(--hero); letter-spacing: -.02em; }
+.wt-list { list-style: none; display: grid; gap: 1.15rem; margin-top: 1.1rem; }
+.wt-list li { position: relative; padding-left: 1.15rem; color: var(--ink-2); line-height: 1.55; text-wrap: pretty; }
+.wt-list li::before { content: ""; position: absolute; left: 0; top: .3rem; bottom: .3rem; width: 3px; border-radius: 2px; background: var(--role, var(--accent)); }
+.wt-list strong { display: block; margin-bottom: .1rem; color: var(--ink); font-weight: 700; }
+.wt-shot { margin: 0; }
+.wt-frame { position: relative; }
+.wt-frame .managed-photo { display: block; overflow: hidden; }
+.wt-frame picture, .wt-frame img { display: block; width: 100%; height: auto; }
+.wt-wide .wt-device { border-radius: 14px; box-shadow: 0 0 0 1px rgba(29,34,30,.12), 0 28px 54px -32px rgba(29,34,30,.65); }
+.wt-wide .managed-photo { border-radius: 14px; background: #2B2F27; }
+.wt-crop { position: relative; overflow: hidden; aspect-ratio: var(--ar); background: #2B2F27; }
+.wt-crop .wt-frame { position: absolute; width: calc(100% / var(--cw)); left: calc(-100% * var(--cx) / var(--cw)); top: calc(-100% * var(--cy) / var(--ch)); }
+.wt-crop .managed-photo { border-radius: 0; }
+.wt-phone .wt-device { width: min(300px, 78vw); margin-inline: auto; padding: 8px; border-radius: 40px; background: #1D221E; box-shadow: 0 28px 54px -30px rgba(29,34,30,.7); }
+.wt-phone .managed-photo { border-radius: 32px; background: #fff; }
+@media (max-width: 999.98px) {
+  /* phones and tablets: the title, then the screen, then the steps */
+  .wt-steps { display: contents; }
+  .wt-title { order: 0; }
+  .wt-shot { order: 1; }
+  .wt-list { order: 2; margin-top: 0; }
+}
+/* Callbacks: the desktop capture from 760px, the phone capture below it, where the desktop one would be too small to read */
+@media (max-width: 759.98px) { .wt-only-wide { display: none; } }
+@media (min-width: 760px) { .wt-only-narrow { display: none; } }
+@media (min-width: 1000px) {
+  .wt-panel { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
+  .wt-panel:has(.wt-phone:not(.wt-only-narrow)) { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); }
+}

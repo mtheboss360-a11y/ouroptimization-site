@@ -77,7 +77,7 @@ for (const d of loadIndustries()) {
       assert.equal(text(first(/<h1 id="pg-h">([\s\S]*?)<\/h1>/, main)[1]), `${d.h1} ${d.h1Em}`);
       assert.ok(t.includes(d.intro), 'the intro');
       const hero = first(/<section class="pg-hero[\s\S]*?<\/section>/, main)[0];
-      assert.deepEqual(links(first(/<div class="actions">[\s\S]*?<\/div>/, hero)[0]).map((l) => [l.text, l.href]), [['Book a 15-minute call', `/contact?about=${d.aboutKey}`]]);
+      assert.deepEqual(links(first(/<div class="actions">[\s\S]*?<\/div>/, hero)[0]).map((l) => [l.text, l.href]), [['Request a 15-minute call', `/contact?about=${d.aboutKey}`]]);
     });
 
     test('who we introduce you to (#partners): the six kinds of host business from the data, and never a competitor', () => {
@@ -116,18 +116,18 @@ for (const d of loadIndustries()) {
         assert.ok(text(s).includes('If your lawyer wants to read the partner agreement, we\'ll send it.'));
         assert.equal(html.split(TODO).length - 1, 2, 'one at the top of the page, one over the healthcare question');
         assert.match(s, /<!-- TODO: attorney review of courtesy program before publishing healthcare pages -->\n\s*<details>\n\s*<summary>What about the rules for healthcare practices\?/);
-        assert.equal((html.match(/data-flag="hipaaConfirmed"/g) || []).length, 1);
+        assert.equal((html.match(/data-flag-text="hipaaText"/g) || []).length, 1, 'the statement once; the header badge (December 6, 2026) is on every page');
         assert.match(s, /<p class="hipaa-line" data-flag="hipaaConfirmed" data-flag-text="hipaaText" hidden><span><\/span><\/p>/);
       } else {
         assert.equal(html.split(TODO).length - 1, 0);
-        assert.doesNotMatch(html, /hipaaConfirmed|For healthcare practices/);
+        assert.doesNotMatch(html, /hipaaText|For healthcare practices/);
       }
     });
 
     test('the call: every booking link carries the industry key, and the key is the one call.js knows', () => {
-      assert.ok(t.endsWith(`See the businesses we would visit around your ${d.noun}. Book a 15-minute call`));
+      assert.ok(t.endsWith(`See the businesses we would visit around your ${d.noun}. Request a 15-minute call`));
       const contact = links(main).filter((l) => l.href.startsWith('/contact'));
-      assert.deepEqual(contact.map((l) => l.text), ['Book a 15-minute call', 'Book a 15-minute call'], 'the hero and the call');
+      assert.deepEqual(contact.map((l) => l.text), ['Request a 15-minute call', 'Request a 15-minute call'], 'the hero and the call');
       for (const l of contact) assert.equal(l.href, `/contact?about=${d.aboutKey}`);
       assert.equal(d.aboutKey, d.slug);
     });

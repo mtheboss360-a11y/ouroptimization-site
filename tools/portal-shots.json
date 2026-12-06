@@ -1,23 +1,14 @@
 {
   "owner-network": {
-    "who": "Owner",
-    "title": "Network.",
     "label": "owner Network screen",
-    "caption": "See who still needs a first visit and how many hosts have a working stand.",
-    "alt": "Owner Network screen showing nine of twenty active hosts and a list of businesses awaiting an introduction."
+    "alt": "The owner portal’s Network screen: 9 of 20 active hosts with a progress bar, a switch for To visit, Active and All, and four businesses still to visit. Fictional names."
   },
   "owner-routes": {
-    "who": "Owner",
-    "title": "Routes.",
     "label": "owner Routes screen",
-    "caption": "See how the monthly stops were used and where the runner goes next.",
-    "alt": "Owner Routes screen showing four of thirty stops used, the visit types and the next scheduled route."
+    "alt": "The owner portal’s Routes screen: 4 of 30 stops used this month, the stops sorted by type, and the next route with its runner and business. Fictional names."
   },
   "runner": {
-    "who": "Runner",
-    "title": "The runner’s week.",
     "label": "Route Runner schedule",
-    "caption": "The runner sees assigned businesses, start times and the purpose of each stop.",
-    "alt": "Route Runner weekly calendar with assigned businesses, route start times and the types of visits scheduled."
+    "alt": "The runner’s week of December 7 to 13: three business stops each on Monday, Wednesday and Friday, each with a check circle, and no route on the other days. Fictional names."
   }
 }

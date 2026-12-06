@@ -49,7 +49,6 @@
 <symbol id="i-family" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8.5" r="3"/><circle cx="22" cy="8.5" r="3"/><circle cx="16" cy="17" r="2.3"/><path d="M5.5 27v-7.5A4.5 4.5 0 0 1 10 15h0M26.5 27v-7.5A4.5 4.5 0 0 0 22 15h0M12.5 27v-3.5a3.5 3.5 0 0 1 7 0V27"/></g></symbol>
 <symbol id="i-gym" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="9.5" width="4" height="13" rx="1.3"/><rect x="21" y="9.5" width="4" height="13" rx="1.3"/><path d="M11 16h10M4.5 13v6M27.5 13v6M4.5 16H7M25 16h2.5"/></g></symbol>
 <symbol id="i-yoga" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 24c-2.6-2.4-3.9-5.3-3.9-8.4 0-3 1.4-5.7 3.9-8.4 2.5 2.7 3.9 5.4 3.9 8.4 0 3.1-1.3 6-3.9 8.4z"/><path d="M13.6 23.4C9.9 23.3 6.5 21.2 4.5 17.6c2.8-1 5.6-.7 8 .6M18.4 23.4c3.7-.1 7.1-2.2 9.1-5.8-2.8-1-5.6-.7-8 .6"/><path d="M9 27.5h14"/></g></symbol>
-<symbol id="i-salon" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="23" r="3.5"/><circle cx="22.5" cy="23" r="3.5"/><path d="M11.6 20.2 23 4.5M20.4 20.2 9 4.5"/></g></symbol>
 <symbol id="i-shop" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 11.5h17l-1.3 14.6a1.5 1.5 0 0 1-1.5 1.4H10.3a1.5 1.5 0 0 1-1.5-1.4z"/><path d="M12 15v-5a4 4 0 0 1 8 0v5"/></g></symbol>
 <symbol id="i-lease" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="16" r="5.5"/><circle cx="10.5" cy="16" r="1.5"/><path d="M16 16h11.5M23.5 16v4M27 16v3"/></g></symbol>
 </svg>
@@ -69,8 +68,8 @@
         <li class="nav-cta"><a href="https://www.ournetworkportal.com">Client Portal</a></li>
       </ul>
     </nav>
-    <a class="btn btn-primary btn-head btn-book" href="/contact">Book a call</a>
-    <a class="btn btn-ghost btn-head btn-portal" href="https://www.ournetworkportal.com"><span class="bh-client">Client&nbsp;</span>Portal</a>
+    <a class="btn btn-primary btn-head btn-portal" href="https://www.ournetworkportal.com"><span class="bh-client">Client&nbsp;</span>Portal</a>
+    <span class="head-hipaa" data-flag="hipaaConfirmed" data-flag-text="hipaaBadge" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5.5c0 4.2 2.9 8 7 9.5 4.1-1.5 7-5.3 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg><span></span></span>
     <nav class="tabbar" aria-label="Shortcuts">
       <a class="tab" href="/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
       <a class="tab" href="/services"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="6.5" width="17" height="14" rx="2"/><path d="M8.5 6.5v-2h7v2M3.5 12h17M10 12v2h4v-2"/></svg><span>Services</span></a>
@@ -82,109 +81,276 @@
 </header>
 
 <main id="main" class="pr-home" tabindex="-1">
-  <section id="home-hero" class="hero-orb pr-lead" aria-labelledby="hero-h">
+  <section id="home-hero" class="hero-map pr-lead" aria-labelledby="hero-h">
     <div class="wrap">
       <div class="hero-copy">
         <h1 id="hero-h"><span>Your local</span> <em>public relations</em> team.</h1>
-        <p>We keep you relevant in your community, in person and on video.</p>
         <p class="hero-referral">Local referral partnerships created, tracked and maintained for you.</p>
       </div>
-      <figure class="service-orb" aria-label="Your local network and our services">
-        <canvas class="orb-canvas" aria-hidden="true"></canvas>
-        <div class="orb-network" role="img" aria-label="Your business connects to a local network of potential stand hosts including cafés, clinics, boutiques, gyms, salons and bakeries.">
-          <span class="orb-hub-label" aria-hidden="true">Your business</span>
-          <ul class="orb-hosts" aria-hidden="true">
-            <li>Cafés</li><li>Clinics</li><li>Boutiques</li><li>Gyms</li><li>Salons</li><li>Bakeries</li>
-          </ul>
-        </div>
-        <div class="orb-service-key"><span id="orb-services-title">Our services</span></div>
-        <ul class="orb-services" role="list" aria-labelledby="orb-services-title">
-          <li class="orb-node">
-            <a class="orb-thumb" href="/assets/img/med-spa-referral-1312.jpg" aria-label="Enlarge the med spa referral stand photo">
-              <picture>
-                <source type="image/webp" srcset="/assets/img/med-spa-referral-thumb.webp">
-                <img src="/assets/img/med-spa-referral-thumb.jpg" width="360" height="260" alt="A Glow Aesthetics Med Spa referral stand with a QR code on the front desk at Glendale Heights Family Dental." decoding="async">
-              </picture>
-            </a>
-            <a class="orb-service-link" href="/field-team">Local referral partnerships</a>
-          </li>
-          <li class="orb-node">
-            <a class="orb-thumb" href="/assets/img/owner-interview-room-960.jpg" aria-label="Enlarge the interview room photo">
-              <picture>
-                <source type="image/webp" srcset="/assets/img/owner-interview-room-thumb.webp">
-                <img src="/assets/img/owner-interview-room-thumb.jpg" width="360" height="260" alt="Two cream chairs face each other in a room set up for an interview." decoding="async">
-              </picture>
-            </a>
-            <a class="orb-service-link" href="/owner-interview">Meet the Owner interview</a>
-          </li>
-          <li class="orb-node">
-            <a class="orb-thumb" href="/assets/img/dental-social-shoot-720.jpg" aria-label="Enlarge the social media shoot photo">
-              <picture>
-                <source type="image/webp" srcset="/assets/img/dental-social-shoot-thumb.webp">
-                <img src="/assets/img/dental-social-shoot-thumb.jpg" width="360" height="260" alt="A camera operator films as a clinician talks with a patient in a dental chair." decoding="async">
-              </picture>
-            </a>
-            <a class="orb-service-link" href="/monthly-videos">Social media videos</a>
-          </li>
-        </ul>
-      </figure>
-      <div class="actions"><a class="btn btn-primary" href="/contact">Book a 15-minute call</a></div>
-    </div>
-  </section>
-
-  <dialog class="orb-preview" aria-labelledby="orb-preview-title">
-    <div class="orb-preview-bar">
-      <h2 id="orb-preview-title">Service photo</h2>
-      <button class="orb-close" type="button" autofocus>Close</button>
-    </div>
-    <div class="orb-preview-image"></div>
-    <a class="orb-preview-service" href="/services">View service <span aria-hidden="true">→</span></a>
-  </dialog>
-
-  <section class="home-services" aria-labelledby="work-h">
-    <div class="wrap">
-      <div class="work-heading" id="how">
-        <h2 id="work-h">Our team at work</h2>
-        <a class="pr-link" id="services" href="/services">Explore all services</a>
-      </div>
-      <div class="service-spread">
-        <figure>
-          <a class="service-stand" href="/assets/img/med-spa-referral-1312.jpg" aria-label="Open the full-size med spa referral stand photo">
-            <picture>
-              <source type="image/avif" srcset="/assets/img/display-medspa-480.avif 480w, /assets/img/display-medspa-768.avif 768w" sizes="(min-width:1180px) 550px, (min-width:760px) 46vw, calc(100vw - 40px)">
-              <source type="image/webp" srcset="/assets/img/display-medspa-480.webp 480w, /assets/img/display-medspa-768.webp 768w" sizes="(min-width:1180px) 550px, (min-width:760px) 46vw, calc(100vw - 40px)">
-              <img src="/assets/img/med-spa-referral-1312.jpg" width="1312" height="1199" alt="A Glow Aesthetics Med Spa referral stand with a QR code on the front desk at Glendale Heights Family Dental." loading="lazy" decoding="async">
-            </picture>
-          </a>
-          <figcaption>Glow Aesthetics Med Spa at Glendale Heights Family Dental</figcaption>
-        </figure>
-        <figure>
-          <picture class="service-shoot">
-            <source type="image/webp" srcset="/assets/img/dental-social-shoot-480.webp 480w, /assets/img/dental-social-shoot-720.webp 720w" sizes="(min-width:1180px) 550px, (min-width:760px) 46vw, calc(100vw - 40px)">
-            <img src="/assets/img/dental-social-shoot-720.jpg" width="720" height="686" alt="A camera operator films as a clinician talks with a patient in a dental chair." loading="lazy" decoding="async">
+      <div class="hero-how">
+        <figure class="hero-card hero-stand">
+          <picture>
+            <source type="image/avif" srcset="/assets/img/stand-pair-320.avif 320w, /assets/img/stand-pair-480.avif 480w, /assets/img/stand-pair-720.avif 720w" sizes="(min-width:1024px) 240px, (min-width:640px) calc(50vw - 44px), calc(44vw - 18px)">
+            <source type="image/webp" srcset="/assets/img/stand-pair-320.webp 320w, /assets/img/stand-pair-480.webp 480w, /assets/img/stand-pair-720.webp 720w" sizes="(min-width:1024px) 240px, (min-width:640px) calc(50vw - 44px), calc(44vw - 18px)">
+            <img src="/assets/img/stand-pair-480.jpg" width="480" height="366" alt="Two acrylic stands on wooden bases on a counter. The first reads Glow Aesthetics Med Spa, A local business that cares, with a Tap here circle and a QR code. The second lists the med spa’s services." fetchpriority="high">
           </picture>
+          <figcaption><strong>We work with you to design your stands.</strong> Customers tap or scan to ask you for a call.</figcaption>
         </figure>
+        <figure class="hero-card hero-visit">
+          <picture>
+            <source type="image/avif" srcset="/assets/img/visit-chat-480.avif 480w, /assets/img/visit-chat-768.avif 768w" sizes="(min-width:1024px) 240px, (min-width:640px) calc(50vw - 44px), calc(44vw - 18px)">
+            <source type="image/webp" srcset="/assets/img/visit-chat-480.webp 480w, /assets/img/visit-chat-768.webp 768w" sizes="(min-width:1024px) 240px, (min-width:640px) calc(50vw - 44px), calc(44vw - 18px)">
+            <img src="/assets/img/visit-chat-480.jpg" width="480" height="479" alt="Our runner, holding a tray of coffees, talks with two staff members at their front desk. Clay figurines." fetchpriority="high">
+          </picture>
+          <figcaption><strong>We build the relationships.</strong> Every month we visit each business that hosts your stand, with treats for the staff.</figcaption>
+        </figure>
+      </div>
+      <div class="hood">
+        <figure class="hood-map">
+          <div class="hood-canvas">
+            <svg class="hood-art" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <defs>
+            <pattern id="m-grid-a" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M0 .5H11M.5 0V11" fill="none" stroke="#FBF7EE" stroke-width="1.1"/></pattern>
+            <pattern id="m-grid-b" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(14)"><path d="M0 .5H11M.5 0V11" fill="none" stroke="#FBF7EE" stroke-width="1.1"/></pattern>
+            </defs>
+            <rect class="m-ground" width="1000" height="900"/>
+            <path class="m-preserve-band" d="M118,-20C150,120 120,210 205,330S300,520 238,640S280,820 330,920"/>
+            <path class="m-preserve" d="M733.9,459.2Q736.7,469.4 736,479.6Q735.2,489.7 730.3,498.4Q725.4,507.1 709.6,510.2Q693.7,513.3 681.1,505Q668.5,496.8 664.1,489.7Q659.7,482.6 660.4,468.9Q661.1,455.3 665.4,449.8Q669.7,444.4 680.6,437.6Q691.5,430.8 703.6,432Q715.7,433.2 723.4,441.1Q731.1,449 733.9,459.2Z"/>
+            <g class="m-towns">
+            <path d="M669.4,415.9Q682,457.3 650,481.9Q618,506.5 591.2,544.7Q564.4,582.9 524.7,587.3Q485.1,591.8 443.6,568.9Q402.2,546.1 372.9,511Q343.5,476 334.7,443.5Q325.8,411 357.2,374.7Q388.6,338.5 427.7,319.2Q466.9,300 511.9,324Q557,348 606.9,361.3Q656.8,374.5 669.4,415.9Z"/><path class="m-texture" fill="url(#m-grid-a)" d="M669.4,415.9Q682,457.3 650,481.9Q618,506.5 591.2,544.7Q564.4,582.9 524.7,587.3Q485.1,591.8 443.6,568.9Q402.2,546.1 372.9,511Q343.5,476 334.7,443.5Q325.8,411 357.2,374.7Q388.6,338.5 427.7,319.2Q466.9,300 511.9,324Q557,348 606.9,361.3Q656.8,374.5 669.4,415.9Z"/>
+            <path d="M306,202.5Q314.2,227 307.5,261Q300.9,295 282.1,302.8Q263.3,310.6 234.1,325.6Q205,340.7 174.5,318.7Q144,296.7 117.4,280.5Q90.7,264.2 91.3,228.6Q92,193 116.4,167.7Q140.8,142.5 172.5,138.6Q204.1,134.6 238,140.8Q272,147.1 284.9,162.5Q297.9,178 306,202.5Z"/><path class="m-texture" fill="url(#m-grid-b)" d="M306,202.5Q314.2,227 307.5,261Q300.9,295 282.1,302.8Q263.3,310.6 234.1,325.6Q205,340.7 174.5,318.7Q144,296.7 117.4,280.5Q90.7,264.2 91.3,228.6Q92,193 116.4,167.7Q140.8,142.5 172.5,138.6Q204.1,134.6 238,140.8Q272,147.1 284.9,162.5Q297.9,178 306,202.5Z"/>
+            <path d="M891.4,172.1Q910.4,196.2 908.9,227.8Q907.3,259.4 871.9,284.2Q836.6,309 806.1,307.2Q775.5,305.4 748.8,290.8Q722.1,276.2 700.2,254.9Q678.2,233.7 677.2,208Q676.2,182.3 684.7,154.8Q693.2,127.3 733.3,119.4Q773.4,111.5 805.7,109.1Q837.9,106.7 855.1,127.4Q872.4,148 891.4,172.1Z"/><path class="m-texture" fill="url(#m-grid-a)" d="M891.4,172.1Q910.4,196.2 908.9,227.8Q907.3,259.4 871.9,284.2Q836.6,309 806.1,307.2Q775.5,305.4 748.8,290.8Q722.1,276.2 700.2,254.9Q678.2,233.7 677.2,208Q676.2,182.3 684.7,154.8Q693.2,127.3 733.3,119.4Q773.4,111.5 805.7,109.1Q837.9,106.7 855.1,127.4Q872.4,148 891.4,172.1Z"/>
+            <path d="M937.6,596.4Q945.7,625.2 938,651.5Q930.4,677.9 908.9,698Q887.4,718.1 851.9,725.1Q816.4,732.1 775.7,723.4Q734.9,714.8 720.4,676.7Q705.9,638.5 709.8,614.4Q713.6,590.2 728.3,568.6Q743,547 772.1,521.9Q801.3,496.8 830.6,507.3Q860,517.9 894.7,542.7Q929.5,567.6 937.6,596.4Z"/><path class="m-texture" fill="url(#m-grid-b)" d="M937.6,596.4Q945.7,625.2 938,651.5Q930.4,677.9 908.9,698Q887.4,718.1 851.9,725.1Q816.4,732.1 775.7,723.4Q734.9,714.8 720.4,676.7Q705.9,638.5 709.8,614.4Q713.6,590.2 728.3,568.6Q743,547 772.1,521.9Q801.3,496.8 830.6,507.3Q860,517.9 894.7,542.7Q929.5,567.6 937.6,596.4Z"/>
+            <path d="M360,683Q376.8,715.9 358.5,732.4Q340.1,748.9 311.8,767.7Q283.5,786.6 260.4,787.2Q237.3,787.8 205,781Q172.8,774.1 152.8,756.6Q132.9,739 142.7,707.4Q152.5,675.9 155.4,647Q158.4,618.1 199.9,619.9Q241.5,621.6 269.5,623.1Q297.6,624.6 320.3,637.3Q343.1,650.1 360,683Z"/><path class="m-texture" fill="url(#m-grid-a)" d="M360,683Q376.8,715.9 358.5,732.4Q340.1,748.9 311.8,767.7Q283.5,786.6 260.4,787.2Q237.3,787.8 205,781Q172.8,774.1 152.8,756.6Q132.9,739 142.7,707.4Q152.5,675.9 155.4,647Q158.4,618.1 199.9,619.9Q241.5,621.6 269.5,623.1Q297.6,624.6 320.3,637.3Q343.1,650.1 360,683Z"/>
+            <path d="M642.4,788.1Q646.7,812.8 638.6,830.7Q630.5,848.6 616.6,858.2Q602.7,867.7 577.6,869.5Q552.6,871.3 524.1,871.4Q495.7,871.5 482.8,849.2Q470,826.8 471.6,802.6Q473.1,778.3 491.5,762.3Q509.9,746.2 534.5,739.1Q559,732 578.7,730.1Q598.4,728.2 618.2,745.8Q638.1,763.5 642.4,788.1Z"/><path class="m-texture" fill="url(#m-grid-b)" d="M642.4,788.1Q646.7,812.8 638.6,830.7Q630.5,848.6 616.6,858.2Q602.7,867.7 577.6,869.5Q552.6,871.3 524.1,871.4Q495.7,871.5 482.8,849.2Q470,826.8 471.6,802.6Q473.1,778.3 491.5,762.3Q509.9,746.2 534.5,739.1Q559,732 578.7,730.1Q598.4,728.2 618.2,745.8Q638.1,763.5 642.4,788.1Z"/>
+            <path d="M180.3,456.6Q184.8,473.9 177.8,486.4Q170.9,499 160.3,511.3Q149.8,523.6 129.1,528.2Q108.4,532.8 86.9,525.6Q65.5,518.3 53.4,502Q41.4,485.7 44.7,471.4Q48.1,457 57.3,440.5Q66.6,424.1 86,420.6Q105.4,417.1 125.3,420.5Q145.2,423.9 160.5,431.6Q175.8,439.2 180.3,456.6Z"/><path class="m-texture" fill="url(#m-grid-a)" d="M180.3,456.6Q184.8,473.9 177.8,486.4Q170.9,499 160.3,511.3Q149.8,523.6 129.1,528.2Q108.4,532.8 86.9,525.6Q65.5,518.3 53.4,502Q41.4,485.7 44.7,471.4Q48.1,457 57.3,440.5Q66.6,424.1 86,420.6Q105.4,417.1 125.3,420.5Q145.2,423.9 160.5,431.6Q175.8,439.2 180.3,456.6Z"/>
+            <path d="M715.1,49Q715.5,72.3 710.6,85.3Q705.7,98.3 692.6,119.2Q679.6,140 655.2,138Q630.9,135.9 618.6,129.6Q606.3,123.2 589.4,109Q572.4,94.7 579.3,72.5Q586.3,50.4 592.9,27.3Q599.4,4.2 615.8,5Q632.3,5.8 657.4,4.9Q682.6,4 698.7,14.9Q714.7,25.8 715.1,49Z"/><path class="m-texture" fill="url(#m-grid-b)" d="M715.1,49Q715.5,72.3 710.6,85.3Q705.7,98.3 692.6,119.2Q679.6,140 655.2,138Q630.9,135.9 618.6,129.6Q606.3,123.2 589.4,109Q572.4,94.7 579.3,72.5Q586.3,50.4 592.9,27.3Q599.4,4.2 615.8,5Q632.3,5.8 657.4,4.9Q682.6,4 698.7,14.9Q714.7,25.8 715.1,49Z"/>
+            <path d="M989.7,420.7Q996.4,435.4 990.2,451.2Q984.1,467 974.7,474.1Q965.4,481.3 946.8,484.1Q928.1,486.9 906,480.6Q883.8,474.3 869.4,461.4Q855,448.6 862.8,431.2Q870.5,413.7 882.2,403.2Q893.9,392.7 905.7,378.9Q917.5,365.2 936.4,373Q955.4,380.8 969.1,393.3Q982.9,405.9 989.7,420.7Z"/><path class="m-texture" fill="url(#m-grid-a)" d="M989.7,420.7Q996.4,435.4 990.2,451.2Q984.1,467 974.7,474.1Q965.4,481.3 946.8,484.1Q928.1,486.9 906,480.6Q883.8,474.3 869.4,461.4Q855,448.6 862.8,431.2Q870.5,413.7 882.2,403.2Q893.9,392.7 905.7,378.9Q917.5,365.2 936.4,373Q955.4,380.8 969.1,393.3Q982.9,405.9 989.7,420.7Z"/>
+            <path d="M442.2,46.7Q449,60.6 437.1,74.1Q425.2,87.7 419,105Q412.8,122.3 389.1,115.7Q365.4,109.2 356.3,104.2Q347.2,99.2 331.7,89.9Q316.2,80.5 320.5,65.3Q324.9,50.1 334.8,34.6Q344.8,19.1 360.9,7.4Q377,-4.3 389.2,2Q401.4,8.2 418.4,20.5Q435.3,32.9 442.2,46.7Z"/><path class="m-texture" fill="url(#m-grid-b)" d="M442.2,46.7Q449,60.6 437.1,74.1Q425.2,87.7 419,105Q412.8,122.3 389.1,115.7Q365.4,109.2 356.3,104.2Q347.2,99.2 331.7,89.9Q316.2,80.5 320.5,65.3Q324.9,50.1 334.8,34.6Q344.8,19.1 360.9,7.4Q377,-4.3 389.2,2Q401.4,8.2 418.4,20.5Q435.3,32.9 442.2,46.7Z"/>
+            </g>
+            <path class="m-creek" d="M118,-20C150,120 120,210 205,330S300,520 238,640S280,820 330,920"/>
+            <ellipse class="m-lake" cx="868" cy="318" rx="24" ry="15"/><ellipse class="m-lake" cx="335" cy="395" rx="15" ry="10"/>
+            <path class="m-road-case" d="M140,-10V910M300,-10V910M460,-10V910M620,-10V910M780,-10V910M940,-10V910M-10,130H1010M-10,290H1010M-10,450H1010M-10,610H1010M-10,770H1010"/>
+            <path class="m-road" d="M140,-10V910M300,-10V910M460,-10V910M620,-10V910M780,-10V910M940,-10V910M-10,130H1010M-10,290H1010M-10,450H1010M-10,610H1010M-10,770H1010"/>
+            <path class="m-main-case" d="M60,-10V910M220,-10V910M380,-10V910M540,-10V910M700,-10V910M860,-10V910M-10,50H1010M-10,210H1010M-10,370H1010M-10,530H1010M-10,690H1010M-10,850H1010"/>
+            <path class="m-main" d="M60,-10V910M220,-10V910M380,-10V910M540,-10V910M700,-10V910M860,-10V910M-10,50H1010M-10,210H1010M-10,370H1010M-10,530H1010M-10,690H1010M-10,850H1010"/>
+            <path class="m-rail" d="M-10,118L1010,548"/><path class="m-rail-ties" d="M-10,118L1010,548"/>
+            <path class="m-toll-case" d="M-10,668C210,612 420,742 640,690S900,600 1010,626"/><path class="m-toll" d="M-10,668C210,612 420,742 640,690S900,600 1010,626"/>
+            <circle class="m-ring-fill" cx="500" cy="450" r="400"/><circle class="m-ring" cx="500" cy="450" r="400" vector-effect="non-scaling-stroke"/>
+            <path class="m-link-case" d="M410,767Q650,900 790,635" vector-effect="non-scaling-stroke"/><path class="m-link" d="M410,767Q650,900 790,635" vector-effect="non-scaling-stroke"/>
+            <g class="m-label">
+            <text x="880" y="50" text-anchor="middle" dominant-baseline="central">Lake St</text>
+            <text transform="translate(860 150) rotate(-90)" text-anchor="middle" dominant-baseline="central">Prairie Rd</text>
+            <text transform="translate(60 740) rotate(-90)" text-anchor="middle" dominant-baseline="central">County Line Rd</text>
+            <text class="m-label-toll" transform="translate(935 606) rotate(-4)" text-anchor="middle" dominant-baseline="central">Tollway</text>
+            <text class="m-label-park" transform="translate(300 866)" text-anchor="middle" dominant-baseline="central">Forest preserve</text>
+            </g>
+            <g class="m-north" transform="translate(966 66)"><path d="M0,-17L7,6L0,2L-7,6Z"/><text y="22" text-anchor="middle" dominant-baseline="central">N</text></g>
+            </svg>
+            <span class="hood-you" style="left:50%;top:50%" aria-hidden="true"><svg class="hood-you-mark" viewBox="0 0 28 38" width="36" height="49" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/><circle cx="14" cy="14" r="5.2"/><circle class="hood-you-dot" cx="14" cy="14" r="2.4"/></svg></span>
+            <span class="hood-ring" style="top:5.6%" aria-hidden="true">10 miles</span>
+            <span class="hood-link" style="left:57%;top:90.1%" aria-hidden="true">Referral partners</span>
+            <div class="hood-hosts" aria-hidden="true">
+              <span class="hood-host" data-host="family" data-side="left" style="left:69.7%;top:15.8%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Family doctor</span></span>
+              <span class="hood-host" data-host="coffee" data-side="left" style="left:25.7%;top:22.8%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Coffee shop</span></span>
+              <span class="hood-host" data-host="chiro" data-side="left" style="left:54.6%;top:23.8%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Chiropractor</span></span>
+              <span class="hood-host" data-host="pharmacy" data-side="left" style="left:78.8%;top:23.8%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Pharmacy</span></span>
+              <span class="hood-host" data-host="pediatric" data-side="left" style="left:44.7%;top:31.2%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Pediatric clinic</span></span>
+              <span class="hood-host" data-host="medspa" data-side="left" style="left:69.6%;top:32.3%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Med spa</span></span>
+              <span class="hood-host" data-host="senior" data-side="right" style="left:15.8%;top:36.7%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Senior living</span></span>
+              <span class="hood-host" data-host="eye" data-side="right" style="left:80%;top:39.9%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Eye doctor</span></span>
+              <span class="hood-host" data-host="derm" data-side="left" style="left:60.5%;top:40%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Dermatology</span></span>
+              <span class="hood-host" data-host="pt" data-side="left" style="left:33.4%;top:44.1%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Physical therapy</span></span>
+              <span class="hood-host" data-host="gym" data-side="left" style="left:15.7%;top:51.6%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Gym</span></span>
+              <span class="hood-host" data-host="daycare" data-side="left" style="left:27.5%;top:58.1%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Daycare</span></span>
+              <span class="hood-host" data-host="pilates" data-side="right" style="left:38.7%;top:59.6%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Pilates studio</span></span>
+              <span class="hood-host" data-host="ent" data-side="right" style="left:69.5%;top:63.1%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">ENT clinic</span></span>
+              <span class="hood-host" data-host="sleep" data-side="right" style="left:16.7%;top:66.1%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Sleep clinic</span></span>
+              <span class="hood-host" data-host="specialty" data-side="left" style="left:79%;top:70.6%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Specialty dentist</span></span>
+              <span class="hood-host" data-host="urgent" data-side="left" style="left:47.9%;top:71.8%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Urgent care</span></span>
+              <span class="hood-host" data-host="fertility" data-side="left" style="left:69.6%;top:79.9%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">Fertility clinic</span></span>
+              <span class="hood-host" data-host="obgyn" data-side="left" style="left:29.4%;top:82.3%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">OB-GYN</span></span>
+              <span class="hood-host" data-host="dentist" data-side="right" style="left:41%;top:85.2%"><span class="hood-host-mark"><svg viewBox="0 0 28 38" width="28" height="38" focusable="false"><path d="M14 36.6S2.6 22.9 2.6 14a11.4 11.4 0 0 1 22.8 0c0 8.9-11.4 22.6-11.4 22.6z"/></svg><span class="hood-host-n"></span></span><span class="hood-host-name">General dentist</span></span>
+            </div>
+          </div>
+          <figcaption class="sc-vh">Illustrative map: your business in the middle and 20 host businesses within 10 miles of it, listed under the map. A line joins the general dentist and the specialty dentist, which are referral partners.</figcaption>
+        </figure>
+        <ul class="hood-list" aria-label="The 20 host businesses on the map">
+          <li>Family doctor</li>
+          <li>Coffee shop</li>
+          <li>Chiropractor</li>
+          <li>Pharmacy</li>
+          <li>Pediatric clinic</li>
+          <li>Med spa</li>
+          <li>Senior living</li>
+          <li>Eye doctor</li>
+          <li>Dermatology</li>
+          <li>Physical therapy</li>
+          <li>Gym</li>
+          <li>Daycare</li>
+          <li>Pilates studio</li>
+          <li>ENT clinic</li>
+          <li>Sleep clinic</li>
+          <li>Specialty dentist</li>
+          <li>Urgent care</li>
+          <li>Fertility clinic</li>
+          <li>OB-GYN</li>
+          <li>General dentist</li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <section id="dashboard" class="portal-feature" aria-labelledby="portal-h">
-    <div class="wrap portal-layout">
-      <div class="portal-intro">
-        <h2 id="portal-h">Inside your owner portal.</h2>
-        <p>See which businesses we’ve visited, who hosts your stand, and which partners send you callback requests.</p>
+  <section class="home-design" id="design" aria-labelledby="design-h">
+    <div class="wrap design-layout">
+      <div class="design-copy">
+        <h2 id="design-h">We work with you to design your stands.</h2>
+        <ul class="design-points">
+          <li><strong>Your name and logo.</strong> Customers know the stand is yours.</li>
+          <li><strong>A tap circle and a QR code.</strong> One tap or scan opens a short form to ask you for a call.</li>
+          <li><strong>Your services, in your words.</strong> Nothing goes on a stand until you approve it.</li>
+        </ul>
+      </div>
+      <figure class="design-photo">
+        <div class="design-frame">
+          <picture>
+            <source type="image/avif" srcset="/assets/img/display-medspa-480.avif 480w, /assets/img/display-medspa-768.avif 768w" sizes="(min-width:1024px) 600px, (min-width:640px) 80vw, calc(100vw - 40px)">
+            <source type="image/webp" srcset="/assets/img/display-medspa-480.webp 480w, /assets/img/display-medspa-768.webp 768w" sizes="(min-width:1024px) 600px, (min-width:640px) 80vw, calc(100vw - 40px)">
+            <img src="/assets/img/med-spa-referral-1312.jpg" width="1312" height="1199" alt="Glow Aesthetics Med Spa’s stands on the front desk at Glendale Heights Family Dental. One shows the med spa’s name and logo, a Tap here circle and a QR code. The other lists its services." loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <figcaption>Glow Aesthetics Med Spa’s stands at Glendale Heights Family Dental.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="home-placement" id="placement" aria-labelledby="placement-h">
+    <div class="wrap placement-layout">
+      <div class="placement-copy">
+        <h2 id="placement-h">Boots on the ground for your local business.</h2>
+        <p class="placement-lead">We place your stand in nearby businesses your customers already visit. We come back every month to check it.</p>
+        <ol class="placement-steps">
+          <li><strong>We visit.</strong> We pick 20 businesses within 10 miles of you that share your customers and don’t compete with you, and our runner visits every one in person.</li>
+          <li><strong>They host your stand.</strong> When an owner says yes, we set your stand in a visible spot on their counter and test the tap and the QR code. Our goal is 20 hosts for your business. How many say yes varies.</li>
+          <li><strong>We come back.</strong> Every host gets a visit once a month, so your stand stays visible and working.</li>
+        </ol>
+        <a class="pr-link" href="/field-team">How local referral partnerships work</a>
+      </div>
+      <figure class="placement-art">
+        <picture>
+          <source type="image/avif" srcset="/assets/img/team-visit-480.avif 480w, /assets/img/team-visit-768.avif 768w, /assets/img/team-visit-1080.avif 1080w" sizes="(min-width:1024px) 560px, (min-width:640px) 80vw, calc(100vw - 40px)">
+          <source type="image/webp" srcset="/assets/img/team-visit-480.webp 480w, /assets/img/team-visit-768.webp 768w, /assets/img/team-visit-1080.webp 1080w" sizes="(min-width:1024px) 560px, (min-width:640px) 80vw, calc(100vw - 40px)">
+          <img src="/assets/img/team-visit-768.jpg" srcset="/assets/img/team-visit-480.jpg 480w, /assets/img/team-visit-768.jpg 768w, /assets/img/team-visit-1080.jpg 1080w" sizes="(min-width:1024px) 560px, (min-width:640px) 80vw, calc(100vw - 40px)" width="1080" height="848" alt="Our field team carries coffee and a box of fresh-baked treats from the van into a café, where the owner waves hello. Clay figurines." loading="lazy" decoding="async">
+        </picture>
+      </figure>
+    </div>
+  </section>
+
+  <section class="home-tracked" id="tracked" aria-labelledby="tracked-h">
+    <div class="wrap">
+      <div class="tracked-head">
+        <h2 id="tracked-h">Everything is tracked.</h2>
+        <p>Each stand belongs to one host business, so every request reaches your front desk with the name of the business that sent it.</p>
+      </div>
+      <ol class="flow">
+        <li class="flow-step flow-tap">
+          <div class="flow-art">
+            <picture>
+              <source type="image/avif" srcset="/assets/img/stand-tap-300.avif 300w, /assets/img/stand-tap-600.avif 600w" sizes="(min-width:860px) 200px, 150px">
+              <source type="image/webp" srcset="/assets/img/stand-tap-300.webp 300w, /assets/img/stand-tap-600.webp 600w" sizes="(min-width:860px) 200px, 150px">
+              <img src="/assets/img/stand-tap-300.jpg" srcset="/assets/img/stand-tap-300.jpg 300w, /assets/img/stand-tap-600.jpg 600w" sizes="(min-width:860px) 200px, 150px" width="300" height="470" alt="Glow Aesthetics Med Spa’s stand on a host’s counter, with its Tap here circle and QR code." loading="lazy" decoding="async">
+            </picture>
+            <span class="flow-tap-ring" aria-hidden="true"></span>
+          </div>
+          <p><strong>A customer taps your stand.</strong> Or scans its QR code, at a business near you.</p>
+        </li>
+        <li class="flow-step flow-form">
+          <div class="flow-art">
+            <div class="flow-phone">
+              <picture>
+                <source type="image/avif" srcset="/assets/img/fd-form-phone-390.avif 390w, /assets/img/fd-form-phone-780.avif 780w" sizes="(min-width:860px) 190px, 150px">
+                <source type="image/webp" srcset="/assets/img/fd-form-phone-390.webp 390w, /assets/img/fd-form-phone-780.webp 780w" sizes="(min-width:860px) 190px, 150px">
+                <img src="/assets/img/fd-form-phone-390.jpg" width="390" height="844" alt="A callback request form for Wrenfield Family Dental that shows Tallgrass Kids Gym sent the customer, with the name Rachel Kim and a phone number filled in. Fictional names." loading="lazy" decoding="async">
+              </picture>
+            </div>
+          </div>
+          <p><strong>They ask you for a call.</strong> The form shows which business sent them. It asks no health questions and books nothing.</p>
+        </li>
+        <li class="flow-step flow-desk">
+          <div class="flow-art">
+            <div class="flow-desk-scene">
+              <div class="flow-monitor">
+                <picture>
+                  <source type="image/avif" srcset="/assets/img/fd-callbacks-desktop-910.avif 910w, /assets/img/fd-callbacks-desktop-1820.avif 1820w" sizes="(min-width:860px) 360px, calc(100vw - 80px)">
+                  <source type="image/webp" srcset="/assets/img/fd-callbacks-desktop-910.webp 910w, /assets/img/fd-callbacks-desktop-1820.webp 1820w" sizes="(min-width:860px) 360px, calc(100vw - 80px)">
+                  <img src="/assets/img/fd-callbacks-desktop-910.jpg" width="910" height="560" alt="The front desk portal with Callbacks open: Rachel Kim, referred by Tallgrass Kids Gym, with her phone number and a Mark as called button, and two more requests below. Fictional names." loading="lazy" decoding="async">
+                </picture>
+              </div>
+              <span class="flow-counter" aria-hidden="true"></span>
+            </div>
+          </div>
+          <p><strong>Your front desk calls them back.</strong> Callbacks shows who asked and which business sent them.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="home-portals" id="dashboard" aria-labelledby="portals-h">
+    <div class="wrap">
+      <div class="portals-head">
+        <h2 id="portals-h">Three portals. Everyone sees their part.</h2>
+      </div>
+      <ul class="portal-cards" role="list">
+        <li>
+          <a class="portal-card" href="/portals#owner">
+            <span class="portal-shot"><picture>
+              <source type="image/avif" srcset="/assets/img/managed-owner-network-800.avif 800w, /assets/img/managed-owner-network-1280.avif 1280w" sizes="(min-width:1024px) 380px, (min-width:700px) 46vw, calc(100vw - 40px)">
+              <source type="image/webp" srcset="/assets/img/managed-owner-network-800.webp 800w, /assets/img/managed-owner-network-1280.webp 1280w" sizes="(min-width:1024px) 380px, (min-width:700px) 46vw, calc(100vw - 40px)">
+              <img src="/assets/img/managed-owner-network-800.jpg" width="800" height="500" alt="The owner portal’s Network screen: 9 of 20 active hosts, with the businesses still to visit listed below. Fictional names." loading="lazy" decoding="async">
+            </picture></span>
+            <span class="portal-name">Owner portal</span>
+            <span class="portal-what">See which businesses still need a visit, where your stands are working and which hosts send requests.</span>
+          </a>
+        </li>
+        <li>
+          <a class="portal-card" href="/portals#front-desk">
+            <span class="portal-shot"><picture>
+              <source type="image/avif" srcset="/assets/img/fd-callbacks-desktop-910.avif 910w, /assets/img/fd-callbacks-desktop-1820.avif 1820w" sizes="(min-width:1024px) 380px, (min-width:700px) 46vw, calc(100vw - 40px)">
+              <source type="image/webp" srcset="/assets/img/fd-callbacks-desktop-910.webp 910w, /assets/img/fd-callbacks-desktop-1820.webp 1820w" sizes="(min-width:1024px) 380px, (min-width:700px) 46vw, calc(100vw - 40px)">
+              <img src="/assets/img/fd-callbacks-desktop-910.jpg" width="910" height="560" alt="The front desk portal with Callbacks open and three requests, each with the business that sent it. Fictional names." loading="lazy" decoding="async">
+            </picture></span>
+            <span class="portal-name">Front desk portal</span>
+            <span class="portal-what">Callbacks and walk-ins. Your team calls each request back and counts who came in.</span>
+          </a>
+        </li>
+        <li>
+          <a class="portal-card" href="/portals#runner">
+            <span class="portal-shot"><picture>
+              <source type="image/avif" srcset="/assets/img/managed-runner-800.avif 800w, /assets/img/managed-runner-1280.avif 1280w" sizes="(min-width:1024px) 380px, (min-width:700px) 46vw, calc(100vw - 40px)">
+              <source type="image/webp" srcset="/assets/img/managed-runner-800.webp 800w, /assets/img/managed-runner-1280.webp 1280w" sizes="(min-width:1024px) 380px, (min-width:700px) 46vw, calc(100vw - 40px)">
+              <img src="/assets/img/managed-runner-800.jpg" width="800" height="500" alt="The runner portal’s week view: stops at local businesses on Monday, Wednesday and Friday, each with a check circle. Fictional names." loading="lazy" decoding="async">
+            </picture></span>
+            <span class="portal-name">Runner portal</span>
+            <span class="portal-what">Each stop shows the business, the time and the task.</span>
+          </a>
+        </li>
+      </ul>
+      <div class="path-foot">
         <p class="hipaa-line" data-flag="hipaaConfirmed" data-flag-text="hipaaText" hidden><span></span></p>
         <a class="pr-link" href="/portals">Take the portal tour</a>
       </div>
-      <div class="portal-screens">
-        <!-- slot:managed-gallery:start (filled by tools/import-portal-shots.py from the verified portal commit) -->
-        <figure class="pgal-shot"><span class="pgal-who">Owner</span><a class="managed-photo" href="/assets/img/managed-network/owner-network.png" aria-label="Open full-size owner Network screen"><picture><source type="image/avif" srcset="/assets/img/managed-owner-network-800.avif 800w, /assets/img/managed-owner-network-1280.avif 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><source type="image/webp" srcset="/assets/img/managed-owner-network-800.webp 800w, /assets/img/managed-owner-network-1280.webp 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><img src="/assets/img/managed-owner-network-1280.jpg" srcset="/assets/img/managed-owner-network-800.jpg 800w, /assets/img/managed-owner-network-1280.jpg 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)" width="1280" height="800" alt="Owner Network screen showing nine of twenty active hosts and a list of businesses awaiting an introduction." loading="lazy" decoding="async"></picture></a><figcaption><strong>Network.</strong> See who still needs a first visit and how many hosts have a working stand.</figcaption></figure>
-        <details class="portal-more">
-          <summary>See the routes and runner schedule</summary>
-          <div><figure class="pgal-shot"><span class="pgal-who">Owner</span><a class="managed-photo" href="/assets/img/managed-network/owner-routes.png" aria-label="Open full-size owner Routes screen"><picture><source type="image/avif" srcset="/assets/img/managed-owner-routes-800.avif 800w, /assets/img/managed-owner-routes-1280.avif 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><source type="image/webp" srcset="/assets/img/managed-owner-routes-800.webp 800w, /assets/img/managed-owner-routes-1280.webp 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><img src="/assets/img/managed-owner-routes-1280.jpg" srcset="/assets/img/managed-owner-routes-800.jpg 800w, /assets/img/managed-owner-routes-1280.jpg 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)" width="1280" height="800" alt="Owner Routes screen showing four of thirty stops used, the visit types and the next scheduled route." loading="lazy" decoding="async"></picture></a><figcaption><strong>Routes.</strong> See how the monthly stops were used and where the runner goes next.</figcaption></figure><figure class="pgal-shot"><span class="pgal-who">Runner</span><a class="managed-photo" href="/assets/img/managed-network/runner.png" aria-label="Open full-size Route Runner schedule"><picture><source type="image/avif" srcset="/assets/img/managed-runner-800.avif 800w, /assets/img/managed-runner-1280.avif 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><source type="image/webp" srcset="/assets/img/managed-runner-800.webp 800w, /assets/img/managed-runner-1280.webp 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)"><img src="/assets/img/managed-runner-1280.jpg" srcset="/assets/img/managed-runner-800.jpg 800w, /assets/img/managed-runner-1280.jpg 1280w" sizes="(min-width:1180px) 660px, (min-width:820px) 58vw, calc(100vw - 40px)" width="1280" height="800" alt="Route Runner weekly calendar with assigned businesses, route start times and the types of visits scheduled." loading="lazy" decoding="async"></picture></a><figcaption><strong>The runner’s week.</strong> The runner sees assigned businesses, start times and the purpose of each stop.</figcaption></figure></div>
-        </details>
-        <!-- slot:managed-gallery:end -->
-      </div>
+    </div>
+  </section>
+
+  <section class="home-services" id="services" aria-labelledby="services-h">
+    <div class="wrap">
+      <h2 id="services-h">Our services</h2>
+      <ul class="svc-cards" role="list">
+        <li><a class="svc-card" href="/field-team"><span class="svc-name">Local referral partnerships</span><span class="svc-what">We visit 20 nearby businesses and introduce you in person. We return every month to the ones that host your stand.</span></a></li>
+        <li><a class="svc-card" href="/owner-interview"><span class="svc-name">Meet the Owner interview</span><span class="svc-what">A relaxed YouTube interview, filmed at your business, so customers can meet the person behind it.</span></a></li>
+        <li><a class="svc-card" href="/monthly-videos"><span class="svc-name">Monthly social media videos</span><span class="svc-what">We film 15 short videos in one visit and post one every other day on TikTok and YouTube Shorts.</span></a></li>
+      </ul>
+      <p class="svc-addons">Add-ons: <a href="/online-search-network">Google Ads</a>, <a href="/review-tags">Google review tags</a> and <a href="/website-design">website design</a>.</p>
     </div>
   </section>
 
@@ -192,11 +358,11 @@
     <div class="wrap">
       <div>
         <h2 id="final-h">Let’s talk about your business.</h2>
-        <p>Tell us who you want to reach. We’ll help you choose where to start.</p>
+        <p>Tell us who you want to reach. We’ll call you back and help you choose where to start.</p>
         <a class="pr-phone-link" id="industries" href="/industries">Find your industry</a>
       </div>
       <div class="actions">
-        <a class="btn btn-light" href="/contact">Book a 15-minute call</a>
+        <a class="btn btn-light" href="/contact">Request a 15-minute call</a>
         <a class="pr-phone-link" href="tel:+13312716851">Call or text 331-271-6851</a>
       </div>
     </div>
@@ -211,6 +377,5 @@
 
 <script src="/assets/site-config.js" defer></script>
 <script src="/assets/site.js" defer></script>
-<script src="/assets/home-orb.js" defer></script>
 </body>
 </html>

@@ -11,6 +11,14 @@ import { createHash } from 'node:crypto';
 import { read, PAGES, NAV, PORTAL, ORIGIN, FORBIDDEN, SLOGAN, OG_ALT, OLD_OFFER, OLD_SHOTS, FICTIONAL_SHOTS, SLOTS, slot, sentences, NEGATION, text, attr, tags, byId, mainOf, links, repoTextFiles, ROOT } from './html.mjs';
 
 const page = Object.fromEntries(PAGES.map((p) => [p.file, read(p.file)]));
+/* a sentence that names a treat for the host's staff; a "Coffee shop" map label (capital C, then the next label or
+   nothing) is a kind of business, not a treat */
+const namesTreat = (s) => /coffee|donut|breakfast|treats?\b|refreshment|pastr|snack/i.test(s.replace(/\bCoffee shop(?=\s*(?:[A-Z\d]|$))/g, ''));
+test('the treats guard checks every "coffee shop" sentence except a map label', () => {
+  for (const s of ['We buy each coffee shop gift cards for every referral it sends.', 'Coffee shop staff get a coffee shop voucher per customer they refer.',
+    'Every coffee shops staff gets paid per customer referred.', 'We bring coffee for the staff.']) assert.ok(namesTreat(s), s);
+  for (const s of ['Coffee shop Chiropractor Daycare', 'Pilates studio Coffee shop', 'Gym Coffee shop 20']) assert.ok(!namesTreat(s), s);
+});
 const headOf = (src) => src.slice(0, src.indexOf('</head>'));
 const bodyOf = (src) => src.slice(src.indexOf('<body'));
 const headerOf = (src) => /<header class="site-header"[\s\S]*?<\/header>/.exec(src)[0];
@@ -113,9 +121,10 @@ describe('every page: header and footer', () => {
       assert.match(h, /<a aria-label="Local Impressions home" class="brand" href="\/">/);
       assert.match(h, /<img src="\/assets\/img\/own-logo-360\.png" alt="Local Impressions" width="360" height="130">/);
       if (p.brandOnly) {
-        /* November 23, 2026: the expo page keeps its logo-only header, plus the one Book a call button; no menu, no portal button */
-        assert.doesNotMatch(h, /<nav|class="menu-btn"|btn-portal/);
-        assert.match(h, /<\/picture><\/a>\s*<a class="btn btn-primary btn-head btn-book" href="\/contact">Book a call<\/a>\s*<\/div>\s*<\/header>/, 'Book a call right after the logo, as on every page');
+        /* the expo page keeps its logo-only header: no menu, no portal button.
+           December 6, 2026: Request a call left every header, so the expo header is the logo alone again. */
+        assert.doesNotMatch(h, /<nav|class="menu-btn"|btn-portal|btn-book|head-hipaa/);
+        assert.match(h, /<\/picture><\/a>\s*<\/div>\s*<\/header>/, 'the logo alone');
         return;
       }
       assert.equal(h.replace(/ aria-current="(?:true|page)"/g, ''), home, 'the same header on every page');
@@ -123,8 +132,9 @@ describe('every page: header and footer', () => {
       assert.deepEqual(nav.map((l) => [l.text, l.href]), [...NAV, ['Client Portal', PORTAL]], 'the same service directory is reachable from every public page');
       const current = nav.filter((l) => /aria-current="(?:true|page)"/.test(l.tag)).map((l) => l.href);
       assert.deepEqual(current, p.nav ? [NAV.find((n) => n[0] === p.nav)[1]] : []);
-      /* November 23, 2026: Book a call is the header's main action on every page; Client Portal sits beside it */
-      assert.match(h, /<a class="btn btn-primary btn-head btn-book" href="\/contact">Book a call<\/a>\s*<a class="btn btn-ghost btn-head btn-portal" href="https:\/\/www\.ournetworkportal\.com"><span class="bh-client">Client&nbsp;<\/span>Portal<\/a>/);
+      /* December 6, 2026 (the owner's direction): Client Portal is the header's one action, and right beside it the
+         "HIPAA compliant" badge, whose words come from the site config. Request a call left the header. */
+      assert.match(h, /<a class="btn btn-primary btn-head btn-portal" href="https:\/\/www\.ournetworkportal\.com"><span class="bh-client">Client&nbsp;<\/span>Portal<\/a>\s*<span class="head-hipaa" data-flag="hipaaConfirmed" data-flag-text="hipaaBadge" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">(?:<path d="[^"]+"\/>){2}<\/svg><span><\/span><\/span>\s*<nav class="tabbar"/);
       assert.ok(h.indexOf('class="menu-btn"') < h.indexOf('<nav class="site-nav"'), 'the menu button comes before the menu it opens');
       /* phones: the portal's bottom tab bar, inside the header (November 14, 2026) */
       const bar = /<nav class="tabbar" aria-label="Shortcuts">[\s\S]*?<\/nav>/.exec(h);
@@ -154,10 +164,14 @@ describe('every page: header and footer', () => {
       assert.doesNotMatch(bodyOf(page[p.file]), /patient-network|patient dinner/i, p.file);
     }
   });
-  test('every page header has the Book a call button, once, the expo page included (November 23, 2026)', () => {
+  test('no page header asks for a call (December 6, 2026); every page but the expo page shows Client Portal and the HIPAA compliant badge once', () => {
     for (const p of PAGES) {
       const h = headerOf(page[p.file]);
-      assert.equal(h.split('<a class="btn btn-primary btn-head btn-book" href="/contact">Book a call</a>').length - 1, 1, p.file);
+      assert.doesNotMatch(h, /btn-book|href="\/contact"/, p.file);
+      assert.doesNotMatch(text(h), /Request a call|Book a call/, p.file);
+      const want = p.brandOnly ? 0 : 1;
+      assert.equal((h.match(/class="btn btn-primary btn-head btn-portal"/g) || []).length, want, p.file);
+      assert.equal((h.match(/class="head-hipaa" data-flag="hipaaConfirmed" data-flag-text="hipaaBadge"/g) || []).length, want, p.file);
     }
   });
 });
@@ -378,9 +392,13 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
       assert.doesNotMatch(src, /Organic Growth Team|Growth team|outsourced field sales team/i);
       if (p.file !== 'faq.html') assert.doesNotMatch(t, /whether or not (they|anyone) (ever )?(send|refer)/i, 'only the FAQ says the treats do not depend on referrals');
       /* the coffee, donuts or breakfast are hospitality for the host's staff: a sentence that names them never ties them to
-         referrals, sign-ups or results, unless it says they are not tied (the FAQ's "whether or not" line, "never tied to") */
+         referrals, sign-ups or results, unless it says they are not tied (the FAQ's "whether or not" line, "never tied to").
+         "Coffee shop" as a kind of host business, as a map label or a list item (followed by the next label, which starts
+         with a capital, or by nothing), is not a treat (the home map, December 5, 2026; the pins lost their numbers on
+         December 6); any other "coffee shop" sentence is still checked. The label match is case-sensitive on purpose:
+         with the i flag, [A-Z] would also match lowercase and let every "coffee shop ..." sentence through. */
       for (const s of sentences(bodyOf(src))) {
-        if (!/coffee|donut|breakfast|treats?\b|refreshment|pastr|snack/i.test(s) || NEGATION.test(s) || s.endsWith('?')) continue;
+        if (!namesTreat(s) || NEGATION.test(s) || s.endsWith('?')) continue;
         assert.doesNotMatch(s, /refer|sign-?up|reward|results?\b|per customer|commission|in exchange/i, `${p.file}: "${s}"`);
       }
     });
@@ -428,20 +446,22 @@ describe('every page: the November 20, 2026 rules, and the price rules (December
     assert.match(terms, /earlier agreements that include them/);
     assert.match(text(mainOf(page['privacy.html']).match(note)[0]), /Each new stand identifies its host business/);
   });
-  test('only the portal tour, homepage portal section, healthcare pages and FAQ present the confirmed software statement', () => {
+  test('only the portal tour, homepage portal section, healthcare pages and FAQ present the confirmed software statement; the header badge is on every page but the expo page', () => {
     const expected = [...HEALTHCARE, 'index.html', 'portals.html', 'faq.html'].sort();
-    const actual = PAGES.filter(p => page[p.file].includes('data-flag="hipaaConfirmed"')).map(p => p.file).sort();
+    const actual = PAGES.filter(p => page[p.file].includes('data-flag-text="hipaaText"')).map(p => p.file).sort();
     assert.deepEqual(actual, expected);
-    for (const file of expected) {
-      const html = page[file];
-      assert.equal((html.match(/data-flag-text="hipaaText"/g) || []).length, 1, file);
+    for (const file of expected) assert.equal((page[file].match(/data-flag-text="hipaaText"/g) || []).length, 1, file);
+    for (const p of PAGES) {
+      const html = page[p.file];
+      if (!html.includes('data-flag="hipaaConfirmed"')) { assert.ok(p.brandOnly, `${p.file}: the header badge`); continue; }
       const scripts = tags(html, 'script').map(tag => attr(tag, 'src')).filter(Boolean);
       const configIndex = scripts.indexOf('/assets/site-config.js');
-      assert.ok(configIndex >= 0 && configIndex < scripts.indexOf('/assets/site.js'), file + ' loads the config before applying its flags');
+      assert.ok(configIndex >= 0 && configIndex < scripts.indexOf('/assets/site.js'), p.file + ' loads the config before applying its flags');
     }
     const config = read('assets/site-config.js');
     assert.match(config, /hipaaConfirmed: true/);
     assert.match(config, /hipaaText: 'HIPAA-compliant portal software for practices with verified live intake\.'/);
+    assert.match(config, /hipaaBadge: 'HIPAA compliant'/, 'the owner asked for just these two words beside Client Portal (December 6, 2026)');
   });
   test('the healthcare industry pages and the FAQ carry the attorney-review note and the state-rules line; the FAQ keeps its treats line', () => {
     for (const f of HEALTHCARE) {
@@ -530,7 +550,7 @@ describe('the share image, and only what the sources back', () => {
   test('the public portal tour uses fictional examples and tells the front desk how inquiries arrive', () => {
     const t = text(mainOf(page['portals.html']));
     assert.match(t, /fictional practice/);
-    assert.match(t, /front desk receives the request/i);
+    assert.match(t, /The request travels to your front desk with the name of the business that sent it\./);
     assert.match(t, /Hosts and route runners do not see customer names or numbers/);
     for (const id of ['owner', 'front-desk', 'runner']) assert.ok(byId(page['portals.html'], id));
   });
@@ -575,15 +595,40 @@ describe('public sales copy and legacy pricing links', () => {
 /* December 2, 2026: the old dashboard screenshots came off every page. The new portal screenshots come only from the
    verified portal commit, through tools/import-portal-shots.py, which writes tools/portal-shots.lock.json. */
 describe('portal screenshots', () => {
-  test('no old dashboard screenshots on any page (portal2-*, the old owner overview, runner week and runner route)', () => {
+  test('no old dashboard screenshots on any page (portal2-*, every portal3-* screen, the old portal-* set)', () => {
     for (const p of PAGES) assert.doesNotMatch(page[p.file], OLD_SHOTS, p.file);
     for (const p of PAGES) assert.doesNotMatch(page[p.file], /data-ptour|class="ptour|own-stats|demo account/i, `${p.file}: the old portal tour and its demo figures are gone`);
   });
-  test('/portals keeps the fictional front desk and form screens', () => {
-    for (const n of FICTIONAL_SHOTS) assert.match(page['portals.html'], new RegExp(`/assets/img/${n}-\\d+\\.(jpg|webp|avif)`), n);
-    for (const p of PAGES.filter((x) => x.file !== 'portals.html')) assert.doesNotMatch(page[p.file], /\/assets\/img\/portal3-/, `${p.file}: the portal3 screens live on /portals only`);
+  test('/portals shows the current Front Desk and the callback form, fictional, and says what they do (December 5, 2026)', () => {
+    const src = page['portals.html'];
+    for (const n of FICTIONAL_SHOTS) assert.match(src, new RegExp(`/assets/img/${n}-\\d+\\.(jpg|webp|avif)`), n);
+    for (const p of PAGES) assert.doesNotMatch(page[p.file], /\/assets\/img\/portal3-/, `${p.file}: the legacy portal3 screens are retired`);
+    /* every front desk or form capture names what it shows and says the names are invented; only the hero fan's phones,
+       inside the aria-hidden fan and shown again below, are decorative */
+    const fan = /<div class="pr-fan" aria-hidden="true">([\s\S]*?)<!-- slot:managed-runner-fan:start/.exec(src)[1];
+    const fd = (s) => tags(s, 'img').filter((t) => /^\/assets\/img\/fd-/.test(attr(t, 'src') || ''));
+    assert.ok(fd(fan).length >= 2 && fd(fan).every((t) => attr(t, 'alt') === ''), 'the hero fan: the form and the Callbacks list, decorative');
+    const shown = fd(mainOf(src).replace(fan, ''));
+    assert.ok(shown.length >= 3, 'the form, Callbacks and Walk-ins below the hero');
+    for (const t of shown) assert.match(attr(t, 'alt'), /^\S.{40,}Fictional names\.$/, attr(t, 'src'));
+    /* the front desk has two tabs, Callbacks and Walk-ins: no statuses to set, no notes, no outcomes, no other tabs */
+    const flow = byId(src, 'flow');
+    const desk = byId(src, 'front-desk');
+    assert.ok(flow && desk, '#flow and #front-desk');
+    const words = text(flow + desk) + ' ' + [...shown, ...fd(fan)].map((t) => attr(t, 'alt')).join(' ');
+    assert.match(text(desk), /two lists: Callbacks and Walk-ins\./);
+    assert.match(text(desk), /marks it called/);
+    assert.doesNotMatch(words, /outcome|\bnotes?\b|\bstatus|Contacted|Scheduled|Closed|Callback requests tab|inbox/i);
+    /* December 6, 2026, the owner's ask: no Demo labels, and no numbered markers on the screens or beside the steps */
+    for (const f of ['portals.html', 'index.html']) {
+      assert.doesNotMatch(text(bodyOf(page[f])), /\bdemo\b/i, `${f}: nothing says Demo`);
+      assert.doesNotMatch(page[f], /class="(?:wt-pin|design-pin|flow-demo|path-note|pr-demo)"|data-step=/, `${f}: no numbered pins or Demo chips`);
+    }
+    assert.match(text(mainOf(src)), /The screens below use a fictional practice\./, 'the page still says the screens are fictional');
+    assert.doesNotMatch(text(desk), /fictional practice, hosts and customers/);
+    for (const k of ['name', 'property']) assert.doesNotMatch(tags(headOf(src), 'meta').filter((t) => /description/.test(attr(t, k) || '')).map((t) => attr(t, 'content')).join(' '), /outcome|\bnotes?\b|\bstatus/i);
   });
-  test('the gallery and portal page show the three verified captures and open the original files', () => {
+  test('the portal page shows the three verified captures, and no image opens a larger copy', () => {
     for (const [f, names] of Object.entries(SLOTS)) {
       for (const n of names) {
         assert.equal(page[f].split(`<!-- slot:${n}:start`).length - 1, 1, `${f}: one ${n} start marker`);
@@ -591,8 +636,9 @@ describe('portal screenshots', () => {
         assert.notEqual(slot(page[f], n), null, `${f}: ${n}`);
       }
     }
-    assert.ok(slot(page['index.html'], 'managed-gallery') !== null && byId(page['index.html'], 'dashboard').includes('slot:managed-gallery:start'), 'the gallery sits in the home page\'s portal section');
-    assert.ok(byId(page['portals.html'], 'owner').includes('slot:managed-owner:start'), '/portals #owner');
+    assert.doesNotMatch(page['index.html'], /slot:managed-gallery|portal-more/, 'Home shows the front desk path, not the owner and runner gallery (December 2026)');
+    assert.ok(links(byId(page['index.html'], 'dashboard')).some((l) => l.href === '/portals'), 'Home links to the portal tour, where these screens are');
+    for (const n of ['managed-owner-network', 'managed-owner-routes']) assert.ok(byId(page['portals.html'], 'owner').includes(`slot:${n}:start`), '/portals #owner: ' + n);
     assert.ok(byId(page['portals.html'], 'runner').includes('slot:managed-runner:start'), '/portals #runner');
     const managedOn = (f) => [...page[f].matchAll(/\/assets\/img\/managed-(?:network\/)?[\w.-]+/g)].map((m) => m[0]);
     const LOCK = new URL('tools/portal-shots.lock.json', ROOT);
@@ -610,7 +656,7 @@ describe('portal screenshots', () => {
       assert.equal(im.original, original);
       assert.equal(sha(readFileSync(new URL(original, ROOT))), im.sha256, 'Original matches the portal capture');
       listed.add('/' + original);
-      for (const file of ['index.html', 'portals.html']) assert.ok(page[file].includes('href="/' + original + '"'), file + ' links to ' + original);
+      assert.ok(!page['portals.html'].includes('href="/' + original + '"'), 'portals.html does not link to ' + original);
       assert.ok(Array.isArray(im.files) && im.files.length >= 3, `${n}: its files`);
       for (const f of im.files) {
         assert.match(f, new RegExp(`^assets/img/managed-${n}-\\d+\\.(avif|webp|jpg)$`), f);
@@ -636,12 +682,18 @@ describe('portal screenshots', () => {
       }
       return s;
     };
-    const gallery = filled('index.html', 'managed-gallery', ['owner-network', 'owner-routes', 'runner']);
-    const words = text(gallery.replace(/</g, ' <')); /* every tag a word boundary: <span>Owner</span><strong>Your network.</strong> */
-    assert.match(words, /\bOwner\b/, 'the home gallery labels the owner');
-    assert.match(words, /\bRunner\b/, 'the home gallery labels the runner');
-    filled('portals.html', 'managed-owner', ['owner-network', 'owner-routes']);
-    filled('portals.html', 'managed-runner', ['runner']);
+    /* each screen is its own slot holding only the image: not a link (December 6, 2026, the owner's ask: the images
+       are already large enough, so none opens a larger copy) */
+    for (const [n, name] of [['managed-owner-network', 'owner-network'], ['managed-owner-routes', 'owner-routes'], ['managed-runner', 'runner']]) {
+      const s = filled('portals.html', n, [name]);
+      assert.equal(tags(s, 'a').length, 0, `${n}: the image is not a link`);
+      assert.match(s, /^\s*<span class="managed-photo"><picture>[\s\S]*<\/picture><\/span>\s*$/, `${n}: just the picture`);
+      /* a cropped screen is drawn 1/--cw times its frame width, so its sizes value asks for a file that much wider */
+      const device = page['portals.html'].slice(page['portals.html'].lastIndexOf('<div class="wt-device', page['portals.html'].indexOf(`<!-- slot:${n}:start`)));
+      const cw = Number((/^<div class="wt-device[^"]*" style="[^"]*--cw:([\d.]+)/.exec(device) || [, 1])[1]);
+      const want = cw < 1 ? `(min-width:1000px) ${Math.round(640 / cw)}px, calc((100vw - 40px) / ${cw})` : '(min-width:1000px) 640px, calc(100vw - 40px)';
+      for (const t of [...tags(s, 'img'), ...tags(s, 'source')]) assert.equal(attr(t, 'sizes'), want, `${n}: sizes for --cw ${cw}`);
+    }
     /* the hero fan's third phone: the runner screen when it is a phone screen (decorative, inside aria-hidden .pr-fan) */
     const portrait = lock.images.runner.height > lock.images.runner.width;
     if (portrait) {
@@ -650,6 +702,16 @@ describe('portal screenshots', () => {
     } else {
       assert.equal(slot(page['portals.html'], 'managed-runner-fan').trim(), '', 'a wide runner screen does not go in the phone fan');
     }
+  });
+  test('no image on the site opens a larger copy: no link to an image file, no zoom cursor, no lightbox (December 6, 2026)', () => {
+    const IMAGE = /\.(?:png|jpe?g|webp|avif|gif|svg)(?:[?#]|$)/i;
+    for (const p of PAGES) {
+      for (const l of links(page[p.file])) assert.doesNotMatch(l.href || '', IMAGE, `${p.file}: ${l.href} links to an image file`);
+      assert.doesNotMatch(page[p.file], /<dialog\b|Open full-size|aria-label="(?:Enlarge|Zoom)/i, `${p.file}: no enlarge dialog or label`);
+    }
+    assert.doesNotMatch(read('assets/site.css'), /cursor\s*:\s*zoom-in/, 'no zoom-in cursor');
+    assert.doesNotMatch(read('assets/site.js'), /showModal|lightbox|<dialog|zoom-in/i, 'no lightbox script');
+    assert.doesNotMatch(read('tools/import-portal-shots.py'), /<a class="managed-photo"|Open full-size/, 'the importer does not add links back');
   });
   test('the importer fills exactly these slots, from the handoff path, and writes the lock file the gate reads', () => {
     const py = read('tools/import-portal-shots.py');
@@ -660,6 +722,9 @@ describe('portal screenshots', () => {
     assert.match(py, /\[0-9a-f\]\{40\}/, 'it refuses anything but the full commit');
     const meta = JSON.parse(read('tools/portal-shots.json'));
     assert.deepEqual(Object.keys(meta).sort(), ['owner-network', 'owner-routes', 'runner']);
-    assert.deepEqual(['owner-network', 'owner-routes', 'runner'].map((n) => meta[n].who), ['Owner', 'Owner', 'Runner'], 'the gallery labels');
+    for (const n of ['owner-network', 'owner-routes', 'runner']) {
+      assert.ok(meta[n].label.trim(), `${n}: label`);
+      assert.match(meta[n].alt, /^\S.{40,}Fictional names\.$/, `${n}: alt text says the names are invented`);
+    }
   });
 });
