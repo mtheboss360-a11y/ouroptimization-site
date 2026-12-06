@@ -2277,7 +2277,8 @@ body{background:var(--ground)}
 .flow { --flow-line: #B08D45; position: relative; list-style: none; display: grid; gap: 34px; }
 .flow::before { content: ""; position: absolute; z-index: 0; left: 50%; top: 40px; bottom: 140px; border-left: 2px dashed var(--flow-line); }
 .flow-step { position: relative; z-index: 1; display: grid; justify-items: center; gap: 14px; text-align: center; }
-.flow-art { position: relative; display: flex; align-items: center; justify-content: center; }
+.flow-art { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; }
+/* full width of its step, so the screen's min(…, 100%) has a real width before its lazy image loads (no jump, and Back lands where it left) */
 .flow-step p { max-width: 24rem; padding: 4px 8px; background: var(--paper); color: var(--ink-2); line-height: 1.5; text-wrap: pretty; }
 .flow-step p strong { display: block; margin-bottom: .15rem; color: var(--ink); font: 700 1.12rem/1.3 var(--hero); letter-spacing: -.015em; }
 .flow-tap picture { display: block; width: 150px; }

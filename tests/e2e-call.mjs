@@ -658,15 +658,19 @@ await scenario('the coffee scene has no outline; the tracked flow does not move;
     const s = await open({ path, width, height: 900, motion: 'no-preference' });
     const r = await s.page.evaluate(async () => {
       const flow = document.querySelector('.flow');
-      flow.scrollIntoView(); await new Promise((res) => setTimeout(res, 300));
+      const before = { flow: flow.getBoundingClientRect().height, waiting: [...flow.querySelectorAll('img')].filter((i) => !i.complete).length };
+      flow.scrollIntoView();
+      await Promise.race([Promise.all([...flow.querySelectorAll('img')].filter((i) => i.offsetParent).map((i) => i.complete ? 1 : new Promise((ok) => { i.onload = i.onerror = ok; }))), new Promise((ok) => setTimeout(ok, 8000))]);
+      await new Promise((res) => setTimeout(res, 300));
       const moving = document.getAnimations().filter((a) => a.effect && a.effect.target && flow.contains(a.effect.target)).length;
       const pseudo = getComputedStyle(flow, '::after').content;
       const mon = document.querySelector('.flow-monitor').getBoundingClientRect();
       const visit = document.querySelector('.hero-visit img');
       const cs = visit && getComputedStyle(visit);
-      return { moving, pseudo, counter: document.querySelectorAll('.flow-counter, .flow-tap-ring').length, monitor: mon.width, column: document.querySelector('.flow-desk').getBoundingClientRect().width,
+      return { before, after: flow.getBoundingClientRect().height, moving, pseudo, counter: document.querySelectorAll('.flow-counter, .flow-tap-ring').length, monitor: mon.width, column: document.querySelector('.flow-desk').getBoundingClientRect().width,
         visit: cs && { shadow: cs.boxShadow, border: cs.borderStyle, blend: cs.mixBlendMode, fit: cs.objectFit } };
     });
+    assert.ok(Math.abs(r.after - r.before.flow) < 2, `${path} ${width}px: the flow keeps its height while its ${r.before.waiting} images load (${r.before.flow} then ${r.after})`);
     assert.equal(r.moving, 0, `${path} ${width}px: nothing in the flow animates`);
     assert.ok(r.pseudo === 'none' || r.pseudo === 'normal', `${path} ${width}px: no moving dot`);
     assert.equal(r.counter, 0, `${path} ${width}px: no reception counter and no tap ring`);
