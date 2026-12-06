@@ -498,7 +498,7 @@ async function mapLayout(page) {
     return {
       outside, overlaps, mapWidth: mb.width, names: names.length,
       nameFont: names.length ? Math.min(...names.map((el) => parseFloat(getComputedStyle(el).fontSize))) : 0,
-      // the numbers as a reader sees them: '-' where a pin shows no readable number (wide maps show a dot instead)
+      // pins never carry a number (December 6, 2026): '-' for each pin, which shows a dot at every width
       numbers: [...document.querySelectorAll('.hood-host-n')].map((el) => {
         const r = document.createRange(); r.selectNodeContents(el);
         return parseFloat(getComputedStyle(el).fontSize) >= 9 && r.getBoundingClientRect().width > 0 ? el.textContent : '-';

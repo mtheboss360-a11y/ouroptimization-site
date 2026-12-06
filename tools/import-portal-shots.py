@@ -15,7 +15,7 @@ What it does:
 3. Fills the slots between <!-- slot:managed-...:start --> and <!-- slot:managed-...:end --> in portals.html: one
    slot per screen (December 6, 2026: each slot holds only the image, which is not a link, because the images are
    already large enough; the steps beside it are written in portals.html), and the runner phone in
-   the hero when the runner screen is a phone screen. It uses the alt text and labels in tools/portal-shots.json and
+   the hero when the runner screen is a phone screen. It uses the alt text in tools/portal-shots.json and
    refuses to run while any alt text there is empty: write each one after looking at the image.
 4. Records the commit, paths, sizes and sha256 of each source in tools/portal-shots.lock.json.
 Run the tests afterwards (tests/site.test.mjs checks the gallery against the lock file).

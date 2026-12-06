@@ -2242,7 +2242,7 @@ body{background:var(--ground)}
 .home-design, .home-tracked, .home-services { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .pr-home .home-design h2, .pr-home .home-placement h2, .pr-home .home-tracked h2, .pr-home .home-portals h2, .pr-home .home-services h2 { font: 740 clamp(1.85rem, 3.3vw, 2.75rem)/1.1 var(--hero); letter-spacing: -.035em; text-wrap: balance; }
 
-/* the stands: three numbered points, and the same numbers on the photo */
+/* the stands: three points beside the Glow stand photo (no numbers, December 6, 2026) */
 .design-layout, .placement-layout { display: grid; gap: clamp(32px, 5vw, 72px); align-items: center; }
 .pr-home .design-copy h2 { max-width: 15ch; }
 .design-points { list-style: none; display: grid; gap: 1.1rem; margin-top: 1.6rem; }
@@ -2353,7 +2353,7 @@ body{background:var(--ground)}
    December 6, 2026: /portals as a walkthrough. Each screen gets what it does on the left and the screen on the right
    (phones: the screen first, then the steps). No numbers and no Demo labels (the owner's ask). The owner and runner
    screens are cropped to the part of the window that holds the portal (--cx/--cy where the crop starts, --cw/--ch how
-   much of the image it keeps, --ar the crop's shape); the full screen opens on click.
+   much of the image it keeps, --ar the crop's shape). No screen is a link: none opens a larger copy.
    ===================================================================================================== */
 .pr-flow .flow { margin-top: clamp(8px, 2vw, 20px); }
 .pr-flow .wt-panel { margin-top: clamp(56px, 8vw, 104px); }

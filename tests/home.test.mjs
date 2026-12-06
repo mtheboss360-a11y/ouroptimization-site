@@ -146,9 +146,9 @@ test('the supplied dental shoot (720 x 686) is the social media photo, the previ
   const png = readFileSync(new URL('../assets/img/dental-social-shoot-source.png', import.meta.url));
   assert.equal(png.readUInt32BE(16), 720);
   assert.equal(png.readUInt32BE(20), 686);
-  const enlarged = readFileSync(new URL('../assets/img/dental-social-shoot-720.jpg', import.meta.url));
-  const sof = enlarged.indexOf(Buffer.from([0xff, 0xc2])) > 0 ? enlarged.indexOf(Buffer.from([0xff, 0xc2])) : enlarged.indexOf(Buffer.from([0xff, 0xc0]));
-  assert.deepEqual([enlarged.readUInt16BE(sof + 7), enlarged.readUInt16BE(sof + 5)], [720, 686], 'the 720 version keeps the original proportions');
+  const jpg720 = readFileSync(new URL('../assets/img/dental-social-shoot-720.jpg', import.meta.url));
+  const sof = jpg720.indexOf(Buffer.from([0xff, 0xc2])) > 0 ? jpg720.indexOf(Buffer.from([0xff, 0xc2])) : jpg720.indexOf(Buffer.from([0xff, 0xc0]));
+  assert.deepEqual([jpg720.readUInt16BE(sof + 7), jpg720.readUInt16BE(sof + 5)], [720, 686], 'the 720 version keeps the original proportions');
   for (const page of [directory, social, monthly]) {
     const pic = tags(mainOf(page), 'img').find((tag) => attr(tag, 'src') === '/assets/img/dental-social-shoot-720.jpg');
     assert.ok(pic);
