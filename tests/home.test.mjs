@@ -233,7 +233,10 @@ test('the homepage opens the industry directory and the current Front Desk scree
   assert.equal(text(/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(head)[1]), 'One request, two screens.');
   assert.doesNotMatch(head, /<p[\s>]/, 'no lead paragraph under "One request, two screens."');
   assert.deepEqual(tags(path, 'figcaption').length, 2);
-  assert.deepEqual([...path.matchAll(/<figcaption><strong>([^<]+)<\/strong>/g)].map((m) => m[1]), ['Your customer’s form', 'Your front desk'], 'the two labeled screens keep their captions');
+  assert.deepEqual([...path.matchAll(/<figcaption>([\s\S]*?)<\/figcaption>/g)].map((m) => text(m[1])), [
+    "Your customer's form Their name and the best way to reach them. It asks no health questions and books nothing.",
+    'Your front desk Callbacks lists who asked and which business sent them. Walk-ins counts people who come in and name a host.',
+  ], 'the two labeled screens keep their captions and the details in them');
   assert.doesNotMatch(path, /short form with your name on it/);
   assert.doesNotMatch(path, /portal-more|managed-network\//, 'the earlier dashboard gallery is gone');
   assert.ok(destinations(path).includes('/portals'));
