@@ -1643,7 +1643,7 @@ html:not(.js) .hiw-orb{display:none}
 .lv-note{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);font-size:.9rem;line-height:1.5;color:var(--ink-2)}
 .lv-more{display:flex;justify-content:center}
 /* the owner's three counter display photos in the home hero (November 23, 2026): a row of three under the
-   line on wider screens, a swipeable row on phones. Each opens the full-size photo. */
+   line on wider screens, a swipeable row on phones. */
 .hero-displays{margin:28px 0 0;max-width:700px}
 .hero-displays ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .hero-displays li{min-width:0}
@@ -1874,8 +1874,7 @@ html:not(.js) .hiw-orb{display:none}
 .pgal{list-style:none;display:grid;gap:clamp(18px,2.6vw,28px);max-width:1120px;margin:clamp(26px,3.6vw,40px) auto 0;padding:0}
 @media (min-width:900px){.pgal{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.pgal>li:last-child:nth-child(odd){grid-column:1 / -1}}
 .pgal figure{margin:0}
-.managed-photo{display:block;border-radius:14px;cursor:zoom-in}
-.managed-photo:focus-visible{outline:3px solid var(--gold-bright,#E2C47B);outline-offset:4px}
+.managed-photo{display:block;border-radius:14px}
 .pgal .pgal-who{display:inline-block;margin-bottom:10px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:var(--gold-bright,#E2C47B);font:700 .78rem/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase}
 .pgal img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:#fff;box-shadow:0 18px 40px -24px rgba(0,0,0,.6)}
 .pgal figcaption{margin-top:12px;font-size:.95rem;line-height:1.5;color:#CFDDD3}
@@ -1963,8 +1962,6 @@ html:not(.js) .hiw-orb{display:none}
   border-radius: 8px;
   background: #e3e1d6;
 }
-.service-stand { cursor: zoom-in; }
-.service-stand:focus-visible { outline: 3px solid var(--pr-gold); outline-offset: 3px; }
 .service-stand picture, .service-stand img, .service-shoot img { display: block; width: 100%; height: 100%; }
 .service-stand img { object-fit: cover; object-position: 50% 20%; }
 .service-shoot img { object-fit: cover; object-position: 50% 60%; }
@@ -2111,7 +2108,7 @@ body{background:var(--ground)}
    The headline block is the live site's. The artwork is a warm map of an example area, drawn as inline SVG: your
    business is the deep green pin in the middle, the dashed gold ring is 10 miles out, and 20 host pins sit inside
    it, each one a kind of business. Where the map is at least 32.5rem wide (520px at the default text size) each pin
-   carries its name; narrower, or with larger text, the pins carry numbers and the names are listed under the map. One line joins the regular dentist and the specialty
+   carries its name; narrower, or with larger text, the pins are plain and the names are listed under the map. One line joins the general dentist and the specialty
    dentist, which are referral partners. The map keeps the same proportions at every size, so the whole ring is
    always in view. Static: no script. */
 .pr-home, .pr-social { --pr-ink:#1D221E; --pr-muted:#3B413C; --pr-paper:#FAF8F3; --pr-line:#E3DFD3; --pr-gold:#7D6028; }

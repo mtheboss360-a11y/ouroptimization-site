@@ -619,7 +619,7 @@ describe('portal screenshots', () => {
     assert.doesNotMatch(text(desk), /fictional practice, hosts and customers/);
     for (const k of ['name', 'property']) assert.doesNotMatch(tags(headOf(src), 'meta').filter((t) => /description/.test(attr(t, k) || '')).map((t) => attr(t, 'content')).join(' '), /outcome|\bnotes?\b|\bstatus/i);
   });
-  test('the portal page shows the three verified captures and opens the original files', () => {
+  test('the portal page shows the three verified captures, and no image opens a larger copy', () => {
     for (const [f, names] of Object.entries(SLOTS)) {
       for (const n of names) {
         assert.equal(page[f].split(`<!-- slot:${n}:start`).length - 1, 1, `${f}: one ${n} start marker`);
@@ -647,7 +647,7 @@ describe('portal screenshots', () => {
       assert.equal(im.original, original);
       assert.equal(sha(readFileSync(new URL(original, ROOT))), im.sha256, 'Original matches the portal capture');
       listed.add('/' + original);
-      assert.ok(page['portals.html'].includes('href="/' + original + '"'), 'portals.html links to ' + original);
+      assert.ok(!page['portals.html'].includes('href="/' + original + '"'), 'portals.html does not link to ' + original);
       assert.ok(Array.isArray(im.files) && im.files.length >= 3, `${n}: its files`);
       for (const f of im.files) {
         assert.match(f, new RegExp(`^assets/img/managed-${n}-\\d+\\.(avif|webp|jpg)$`), f);
@@ -673,14 +673,12 @@ describe('portal screenshots', () => {
       }
       return s;
     };
-    /* each screen is its own slot, linked to its original and named for screen readers by its label */
-    const meta = JSON.parse(read('tools/portal-shots.json'));
+    /* each screen is its own slot holding only the image: not a link (December 6, 2026, the owner's ask: the images
+       are already large enough, so none opens a larger copy) */
     for (const [n, name] of [['managed-owner-network', 'owner-network'], ['managed-owner-routes', 'owner-routes'], ['managed-runner', 'runner']]) {
       const s = filled('portals.html', n, [name]);
-      const a = tags(s, 'a');
-      assert.equal(a.length, 1, `${n}: one link`);
-      assert.equal(attr(a[0], 'href'), '/' + lock.images[name].original, `${n}: opens the original`);
-      assert.equal(attr(a[0], 'aria-label'), 'Open full-size ' + meta[name].label, `${n}: named`);
+      assert.equal(tags(s, 'a').length, 0, `${n}: the image is not a link`);
+      assert.match(s, /^\s*<span class="managed-photo"><picture>[\s\S]*<\/picture><\/span>\s*$/, `${n}: just the picture`);
     }
     /* the hero fan's third phone: the runner screen when it is a phone screen (decorative, inside aria-hidden .pr-fan) */
     const portrait = lock.images.runner.height > lock.images.runner.width;
@@ -690,6 +688,16 @@ describe('portal screenshots', () => {
     } else {
       assert.equal(slot(page['portals.html'], 'managed-runner-fan').trim(), '', 'a wide runner screen does not go in the phone fan');
     }
+  });
+  test('no image on the site opens a larger copy: no link to an image file, no zoom cursor, no lightbox (December 6, 2026)', () => {
+    const IMAGE = /\.(?:png|jpe?g|webp|avif|gif|svg)(?:[?#]|$)/i;
+    for (const p of PAGES) {
+      for (const l of links(page[p.file])) assert.doesNotMatch(l.href || '', IMAGE, `${p.file}: ${l.href} links to an image file`);
+      assert.doesNotMatch(page[p.file], /<dialog\b|Open full-size|aria-label="(?:Enlarge|Zoom)/i, `${p.file}: no enlarge dialog or label`);
+    }
+    assert.doesNotMatch(read('assets/site.css'), /cursor\s*:\s*zoom-in/, 'no zoom-in cursor');
+    assert.doesNotMatch(read('assets/site.js'), /showModal|lightbox|<dialog|zoom-in/i, 'no lightbox script');
+    assert.doesNotMatch(read('tools/import-portal-shots.py'), /<a class="managed-photo"|Open full-size/, 'the importer does not add links back');
   });
   test('the importer fills exactly these slots, from the handoff path, and writes the lock file the gate reads', () => {
     const py = read('tools/import-portal-shots.py');

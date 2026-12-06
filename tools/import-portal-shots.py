@@ -13,8 +13,8 @@ What it does:
 2. Writes responsive copies to assets/img/managed-<name>-<width>.{avif,webp,jpg}: 800, 1280 and 1920 wide for a
    wide screen, 390 and 780 wide for a phone screen, never wider than the source.
 3. Fills the slots between <!-- slot:managed-...:start --> and <!-- slot:managed-...:end --> in portals.html: one
-   slot per screen (December 6, 2026: the walkthrough sets numbered markers over each screen, so each slot holds only
-   the image and its link to the original; the steps beside it are written in portals.html), and the runner phone in
+   slot per screen (December 6, 2026: each slot holds only the image, which is not a link, because the images are
+   already large enough; the steps beside it are written in portals.html), and the runner phone in
    the hero when the runner screen is a phone screen. It uses the alt text and labels in tools/portal-shots.json and
    refuses to run while any alt text there is empty: write each one after looking at the image.
 4. Records the commit, paths, sizes and sha256 of each source in tools/portal-shots.lock.json.
@@ -94,14 +94,13 @@ def made_from_lock(im):
 
 
 def render(portals, lock, meta, made):
-    """Fill every slot in portals.html: each screen's image, linked to its original, and the hero fan."""
+    """Fill every slot in portals.html: each screen's image (not a link: nothing on the site opens a larger copy) and the hero fan."""
     esc = lambda t: t.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;')
     portrait = lambda n: lock['images'][n]['height'] > lock['images'][n]['width']
 
     def photo(n):
         m = meta[n]
-        return (f'<a class="managed-photo" href="/{lock["images"][n]["original"]}" aria-label="Open full-size {esc(m["label"])}">'
-                f'{picture(n, made[n], esc(m["alt"]), SIZES)}</a>')
+        return f'<span class="managed-photo">{picture(n, made[n], esc(m["alt"]), SIZES)}</span>'
 
     for n in NAMES:
         portals = fill(portals, SLOT_FOR[n], f'\n          {photo(n)}')

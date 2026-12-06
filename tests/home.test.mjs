@@ -15,7 +15,7 @@ const destinations = (html) => links(html).map((link) => link.href);
 
 // The 20 kinds of host business on the example map (December 5, 2026): businesses a dental, med spa or clinic
 // owner's patients already visit. No salon.
-const HOSTS = ['Regular dentist', 'Specialty dentist', 'Med spa', 'Pediatric clinic', 'Family doctor', 'Fertility clinic', 'OB-GYN', 'Pharmacy', 'Urgent care', 'Chiropractor',
+const HOSTS = ['General dentist', 'Specialty dentist', 'Med spa', 'Pediatric clinic', 'Family doctor', 'Fertility clinic', 'OB-GYN', 'Pharmacy', 'Urgent care', 'Chiropractor',
   'Physical therapy', 'Eye doctor', 'Dermatology', 'Sleep clinic', 'ENT clinic', 'Daycare', 'Senior living', 'Gym', 'Pilates studio', 'Coffee shop'];
 
 test('the hero keeps the live headline and sets it beside an example area map: 20 named hosts within 10 miles (December 5, 2026)', () => {
@@ -78,13 +78,13 @@ test('the hero keeps the live headline and sets it beside an example area map: 2
   assert.ok(hero.indexOf('class="hood-map"') < hero.indexOf('class="hood-list"'));
   assert.deepEqual([...list[1].matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1]), names.map(([, name]) => name));
 
-  // The regular dentist and the specialty dentist are joined by one line, labeled as referral partners.
+  // The general dentist and the specialty dentist are joined by one line, labeled as referral partners.
   assert.equal((figure.match(/<path class="m-link"/g) || []).length, 1, 'one connection on the map, no other lines between pins');
   const at = (key) => hosts.find((m) => m[1] === key).slice(3, 5).map(Number);
   const link = /<path class="m-link" d="M([\d.]+),([\d.]+)Q[\d.]+,[\d.]+ ([\d.]+),([\d.]+)"/.exec(figure);
-  assert.deepEqual([+link[1] / 10, +link[2] / 9, +link[3] / 10, +link[4] / 9].map((n) => Math.round(n * 10) / 10), [...at('dentist'), ...at('specialty')], 'the line runs from the regular dentist pin to the specialty dentist pin');
+  assert.deepEqual([+link[1] / 10, +link[2] / 9, +link[3] / 10, +link[4] / 9].map((n) => Math.round(n * 10) / 10), [...at('dentist'), ...at('specialty')], 'the line runs from the general dentist pin to the specialty dentist pin');
   assert.match(figure, /<span class="hood-link"[^>]*>Referral partners<\/span>/);
-  assert.match(text(cap[2]), /A line joins the regular dentist and the specialty dentist, which are referral partners\.$/);
+  assert.match(text(cap[2]), /A line joins the general dentist and the specialty dentist, which are referral partners\.$/);
 
   // No script: the map is static.
   assert.doesNotMatch(home, /home-map\.js/);
@@ -148,7 +148,7 @@ test('the supplied dental shoot (720 x 686) is the social media photo, the previ
   assert.equal(png.readUInt32BE(20), 686);
   const enlarged = readFileSync(new URL('../assets/img/dental-social-shoot-720.jpg', import.meta.url));
   const sof = enlarged.indexOf(Buffer.from([0xff, 0xc2])) > 0 ? enlarged.indexOf(Buffer.from([0xff, 0xc2])) : enlarged.indexOf(Buffer.from([0xff, 0xc0]));
-  assert.deepEqual([enlarged.readUInt16BE(sof + 7), enlarged.readUInt16BE(sof + 5)], [720, 686], 'the click-to-enlarge photo keeps its original proportions');
+  assert.deepEqual([enlarged.readUInt16BE(sof + 7), enlarged.readUInt16BE(sof + 5)], [720, 686], 'the 720 version keeps the original proportions');
   for (const page of [directory, social, monthly]) {
     const pic = tags(mainOf(page), 'img').find((tag) => attr(tag, 'src') === '/assets/img/dental-social-shoot-720.jpg');
     assert.ok(pic);
