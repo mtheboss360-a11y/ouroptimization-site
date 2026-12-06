@@ -605,7 +605,7 @@ describe('portal screenshots', () => {
     assert.match(text(desk), /two lists: Callbacks and Walk-ins\./);
     assert.match(text(desk), /marks it called/);
     assert.doesNotMatch(words, /outcome|\bnotes?\b|\bstatus|Contacted|Scheduled|Closed|Callback requests tab|inbox/i);
-    assert.match(text(desk), /Demo uses fictional names\./, 'the short demo note beside the screens (December 6, 2026)');
+    assert.equal(text(/<p class="pr-demo">([\s\S]*?)<\/p>/.exec(desk)[1]), 'Demo uses fictional names.', 'the short demo note beside the screens (December 6, 2026)');
     assert.doesNotMatch(text(desk), /fictional practice, hosts and customers/);
     for (const k of ['name', 'property']) assert.doesNotMatch(tags(headOf(src), 'meta').filter((t) => /description/.test(attr(t, k) || '')).map((t) => attr(t, 'content')).join(' '), /outcome|\bnotes?\b|\bstatus/i);
   });

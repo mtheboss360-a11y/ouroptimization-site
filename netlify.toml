@@ -596,6 +596,13 @@
   status = 301
   force = true
 
+# December 6, 2026: og-local-pr.jpg (the share image on December 3 and 4) is deleted; old shares get the current one.
+[[redirects]]
+  from = "/assets/img/og-local-pr.jpg"
+  to = "/assets/img/og-referral-stand.jpg"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/assets/img/og-best-patients.jpg"
   to = "/assets/img/og-network.jpg"

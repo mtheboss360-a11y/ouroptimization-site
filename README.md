@@ -77,7 +77,7 @@ The referral stand shown on the site is the Glow Aesthetics Med Spa display at G
 
 ## Portal screenshots
 
-The homepage and the portal tour use the Network, Routes and Route Runner screenshots from the working portal. The capture uses a fictional practice. Each image opens its full-size original. The source revision and file hashes are in `tools/portal-shots.lock.json`.
+The portal tour uses the Network, Routes and Route Runner screenshots from the working portal; the homepage uses the Front Desk captures (`fd-*`). The capture uses a fictional practice. Each image opens its full-size original. The source revision and file hashes are in `tools/portal-shots.lock.json`.
 
 ```
 # write each image's alt text in tools/portal-shots.json first (look at the image)
@@ -92,7 +92,7 @@ The importer reads the three screenshots at the selected portal revision, copies
 
 - Logo lockup (the infinity-W mark over "Local Impressions": "Local" in gold, "Impressions" in Newsreader, on the same baseline): `assets/img/own-logo-360.{webp,png}` (360 x 130) in the header, `assets/img/own-logo.png` (480 x 174) for structured data.
 - Favicons (the mark on a cream square): `favicon.ico`, `apple-touch-icon.png`, `assets/owo-favicon.ico`, `assets/owo-icon-{16,32,192,512}.png`, `assets/owo-apple-touch-icon.png`, `assets/favicon-*.png`, `assets/icon-*.png`; the manifest is `site.webmanifest`.
-- Share image: `assets/img/og-referral-stand.jpg` (1200 × 630), cropped from the Glow Aesthetics Med Spa stand photo at Glendale Heights Family Dental, the only stand the site shows. The earlier `og-local-pr.jpg` showed a blank acrylic stand and was deleted on December 6, 2026.
+- Share image: `assets/img/og-referral-stand.jpg` (1200 × 630), cropped from the Glow Aesthetics Med Spa stand photo at Glendale Heights Family Dental, the only stand the site shows. The earlier `og-local-pr.jpg` showed a blank acrylic stand and was deleted on December 6, 2026; links to it redirect to the current share image.
 - Field team illustration: `assets/img/team-visit-{480,768,1080}.{avif,webp}`, clay figurines made with Higgsfield in the hero's style (not real people).
 - Portal screenshots: see Portal screenshots. The old `assets/img/portal2-*`, `portal3-*` and `portal-*` screenshots were deleted on December 6, 2026; tests keep them off every page. The front desk and form screens are fictional captures of the current portal (December 5, 2026), each as AVIF, WebP and JPEG: `fd-form-phone-{390,780}` (the public callback form a customer opens from a stand), `fd-callbacks-phone-{390,780}` and `fd-callbacks-desktop-{910,1820}` (the front desk's Callbacks list), `fd-walkins-phone-{390,780}` (its Walk-ins list) and `fd-callback-row-{564,846}` (one Callbacks row, on Home). Their alt text ends "Fictional names."
 
