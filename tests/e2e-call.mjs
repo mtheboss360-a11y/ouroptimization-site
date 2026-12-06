@@ -446,6 +446,94 @@ await scenario('Request a call in the header on every page size (November 23, 20
   await nojs.close();
 });
 
+/* Larger browser text, simulated as the root font size. Added with a style element rather than addStyleTag,
+   which never settles on a page with JavaScript turned off. */
+const largerText = (page, size) => page.evaluate((s) => { const st = document.createElement('style'); st.textContent = `html{font-size:${s}}`; document.head.append(st); }, size);
+
+async function headerLayout(page) {
+  return page.evaluate(() => {
+    const R = (el) => el.getBoundingClientRect();
+    const shown = (el) => !!el && getComputedStyle(el).display !== 'none' && R(el).width > 0 && R(el).height > 0;
+    const name = (el) => `${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).join('.') : ''}`;
+    const header = document.querySelector('.site-header');
+    const brand = R(header.querySelector('.brand'));
+    const bookEl = header.querySelector('.btn-book');
+    const book = R(bookEl);
+    const portalEl = header.querySelector('.btn-portal');
+    const portal = shown(portalEl) ? R(portalEl) : null;
+    const apart = (a, b) => a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5;
+    const centre = document.elementFromPoint(book.left + book.width / 2, book.top + book.height / 2);
+    return {
+      past: [...header.querySelectorAll('*')].filter((el) => shown(el) && (R(el).right > innerWidth + 0.5 || R(el).left < -0.5)).map(name),
+      book: { text: bookEl.textContent.trim(), href: bookEl.getAttribute('href'), whole: book.left >= 0 && book.right <= innerWidth && book.top >= 0 && book.bottom <= innerHeight, tappable: !!centre && bookEl.contains(centre), tall: book.height >= 42, clearOfLogo: apart(book, brand) },
+      portal: portal && { whole: portal.left >= 0 && portal.right <= innerWidth, clearOfLogo: apart(portal, brand), beforeBook: portal.right <= book.left && Math.abs(portal.top - book.top) < 1 },
+      headerBottom: R(header).bottom
+    };
+  });
+}
+
+await scenario('with larger browser text the header fits phones from 320px to 430px: nothing past the edge and Request a call whole and tappable (December 6, 2026)', async () => {
+  /* the case first measured: at 390 x 844 with the text at 200%, Request a call ran to x 480 */
+  const first = await open({ path: '/', width: 390, height: 844 });
+  await largerText(first.page, '200%');
+  const measured = await headerLayout(first.page);
+  assert.deepEqual(measured.past, [], '390 x 844 at 200%: header elements past innerWidth');
+  assert.equal(measured.book.whole, true, '390 x 844 at 200%: Request a call fully on screen');
+  await first.close();
+  for (const path of ['/', '/faq', '/expo-vendors']) {
+    for (const js of [true, false]) {
+      for (const size of js ? ['125%', '150%', '200%'] : ['200%']) {
+        for (const width of [320, 360, 375, 390, 414, 430]) {
+          const at = `${path} at ${width}px, text ${size}${js ? '' : ', no JavaScript'}`;
+          const s = await open({ path, width, height: 844, js });
+          await largerText(s.page, size);
+          const h = await headerLayout(s.page);
+          assert.deepEqual(h.past, [], `${at}: header elements past the screen edge`);
+          assert.deepEqual(h.book, { text: 'Request a call', href: '/contact', whole: true, tappable: true, tall: true, clearOfLogo: true }, at);
+          if (js && width >= 380 && path !== '/expo-vendors') assert.deepEqual(h.portal, { whole: true, clearOfLogo: true, beforeBook: true }, `${at}: Portal stays beside Request a call`);
+          assert.deepEqual(s.jsErrors, []);
+          await s.close();
+        }
+      }
+    }
+  }
+  /* the taller two-row header keeps a linked section's first line clear of it */
+  for (const size of ['125%', '150%', '200%']) {
+    const s = await open({ path: '/review-tags', width: 390, height: 844 });
+    await largerText(s.page, size);
+    await s.page.evaluate(() => document.getElementById('nfc').scrollIntoView());
+    const { headerBottom } = await headerLayout(s.page);
+    const firstLine = await s.page.$eval('#nfc > :first-child', (el) => el.getBoundingClientRect().top);
+    assert.ok(firstLine >= headerBottom, `/review-tags#nfc at ${size}: the section's first line starts at ${firstLine}, under the header ending at ${headerBottom}`);
+    await s.close();
+  }
+});
+
+await scenario('with larger browser text the home call band keeps the phone number on screen and on one line', async () => {
+  for (const js of [true, false]) {
+    for (const size of ['125%', '150%', '200%']) {
+      for (const width of [320, 360, 390, 414, 430]) {
+        const at = `/ at ${width}px, text ${size}${js ? '' : ', no JavaScript'}`;
+        const s = await open({ path: '/', width, height: 844, js });
+        await largerText(s.page, size);
+        const tel = await s.page.$eval('.pr-close a[href^="tel:"]', (a) => {
+          const r = a.getBoundingClientRect();
+          const walk = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+          let text = walk.nextNode();
+          while (text && !text.textContent.includes('331')) text = walk.nextNode();
+          const range = document.createRange();
+          range.setStart(text, text.textContent.indexOf('331'));
+          range.setEnd(text, text.textContent.indexOf('6851') + 4);
+          return { label: a.textContent.trim(), inside: r.left >= 0 && r.right <= innerWidth, numberLines: new Set([...range.getClientRects()].map((q) => Math.round(q.top))).size };
+        });
+        assert.deepEqual(tel, { label: 'Call or text 331-271-6851', inside: true, numberLines: 1 }, at);
+        assert.equal(await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${at}: no sideways scroll`);
+        await s.close();
+      }
+    }
+  }
+});
+
 await scenario('healthcare pages show the confirmed portal software statement and honor the off switch', async () => {
   const selector = '[data-flag="hipaaConfirmed"]';
   const enabled = await open({ path: '/industries/dental' });
