@@ -2189,9 +2189,6 @@ body{background:var(--ground)}
 .hood-you-mark path { fill: #1F4D3A; stroke: #FFFDF8; stroke-width: 1.5; }
 .hood-you-mark circle { fill: #FFFDF8; }
 .hood-you-mark .hood-you-dot { fill: #A8833A; }
-.hood-you-name { position: absolute; left: 22px; top: -12px; transform: translateY(-50%); white-space: nowrap; color: #1F4D3A; font: 800 min(.95rem, 15.2px)/1.2 var(--hero); letter-spacing: -.01em; text-shadow: 0 0 1px var(--map-ground), 0 0 2px var(--map-ground), 0 0 3px var(--map-ground), 0 0 6px var(--map-ground); }
-.hood-key-host path { fill: #8A6A2C; stroke: #FFFDF8; stroke-width: 2.4; }
-.hood-key-you path { fill: #1F4D3A; stroke: #FFFDF8; stroke-width: 2.4; }
 /* A host is its pin and its name, placed so the pin's tip is on the spot. Narrow maps: the pin carries a number and
    the name stays hidden (the list under the map has it). From 520px the name sits to the right of the pin, or to the
    left (data-side="left") where the right side is taken. */
@@ -2214,13 +2211,6 @@ body{background:var(--ground)}
 .hood-ring, .hood-link { position: absolute; z-index: 1; transform: translate(-50%, -50%); padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
 .hood-ring { left: 50%; background: var(--map-ground); box-shadow: 0 0 0 1px #D6BD86; color: #7D6028; font: 750 min(.68rem, 10.88px)/1.45 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
 .hood-link { background: #FFFBF0; box-shadow: 0 0 0 1.5px #8A6A2C; color: #5E4718; font: 700 min(.72rem, 11.52px)/1.45 var(--sans); }
-.hood-cap { position: absolute; left: 12px; top: 10px; z-index: 1; margin: 0; color: #6B604C; font: 700 min(.66rem, 10.56px)/1.2 var(--sans); letter-spacing: .09em; text-transform: uppercase; text-shadow: 0 0 1px var(--map-ground), 0 0 2px var(--map-ground), 0 0 3px var(--map-ground), 0 0 6px var(--map-ground); }
-
-/* The key, right above the map: what the pins and the ring mean. */
-.hood-key { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 0 2px 10px; padding: 0; color: var(--ink-2); font: 500 .92rem/1.35 var(--sans); }
-.hood-key li { display: flex; align-items: center; gap: .45rem; }
-.hood-key svg { flex: none; overflow: visible; }
-.hood-key strong { color: var(--ink); font-weight: 750; }
 
 /* Small maps (numbered pins): the street names a little larger, so they stay readable. */
 @container hood (width < 32.5rem) {
@@ -2256,10 +2246,10 @@ body{background:var(--ground)}
 .hero-stand figcaption { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; color: var(--ink-2); font-size: .92rem; line-height: 1.45; text-wrap: pretty; }
 .hero-stand figcaption strong { display: block; margin-bottom: .15rem; color: var(--ink); font: 760 1.04rem/1.25 var(--hero); letter-spacing: -.015em; }
 
-/* Phones: the same map, edge to edge so the pins have room (the key and the list keep the page margin). */
+/* Phones: the same map, edge to edge so the pins have room (the list keeps the page margin). */
 @media (max-width: 639.98px) {
   .hood { margin-inline: calc(-1 * var(--gutter)); }
-  .hood-key, .hood-list { padding-inline: var(--gutter); }
+  .hood-list { padding-inline: var(--gutter); }
   .hood-map { border-radius: 0; box-shadow: 0 0 0 1px #E2D8C5; }
 }
 /* Below 320px the map is too small for full-size pins: smaller pins and names keep every one whole and clear. */
@@ -2268,10 +2258,8 @@ body{background:var(--ground)}
   .hood-host-n { font-size: min(.58rem, 9.3px); }
   .hero-stand figcaption { font-size: .86rem; }
   .hood-you-mark { left: -15px; top: -41px; width: 30px; height: 41px; }
-  .hood-you-name { left: 18px; top: -10px; font-size: min(.86rem, 13.8px); }
   .hood-ring, .hood-link { font-size: min(.64rem, 10.24px); }
   .hood-link { transform: translate(-42%, -50%); }
-  .hood-cap { left: 8px; font-size: min(.58rem, 9.3px); letter-spacing: .05em; }
 }
 /* Desktop: the copy on the left, the map on the right; the call button, the stands and the filming links under the copy. */
 @media (min-width: 1024px) {

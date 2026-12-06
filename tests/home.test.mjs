@@ -26,12 +26,14 @@ test('the hero keeps the live headline and sets it beside an example area map: 2
   assert.deepEqual([...copy.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])), ['Local referral partnerships created, tracked and maintained for you.'], 'only the referral partnership line under the headline');
   assert.doesNotMatch(hero, /relevant in your community/, 'the community line came out');
   assert.ok(links(hero).some((link) => link.text === 'Request a 15-minute call' && link.href === '/contact'), 'the callback request, not a booking');
-  assert.deepEqual(links(/<p class="hero-film">[\s\S]*?<\/p>/.exec(hero)[0]).map((link) => link.href), ['/owner-interview', '/monthly-videos'], 'interviews and social videos as their own direct links');
+  const film = /<p class="hero-film">[\s\S]*?<\/p>/.exec(hero)[0];
+  assert.deepEqual(links(film).map((link) => link.href), ['/owner-interview', '/monthly-videos'], 'interviews and social videos as their own direct links');
+  assert.equal(text(film), 'Meet the Owner interviews and social media videos.', 'the two links, with no "On video:" lead-in (December 6, 2026)');
 
   // The artwork is a map of an example area, not a diagram: roads with names, towns, a forest preserve, a 10-mile ring.
   const figure = /<figure class="hood-map">[\s\S]*?<\/figure>/.exec(hero)[0];
   const svg = /<svg class="hood-art"[^>]*>/.exec(figure)[0];
-  assert.equal(attr(svg, 'aria-hidden'), 'true', 'the drawing is decoration; the key, the caption and the list carry the meaning');
+  assert.equal(attr(svg, 'aria-hidden'), 'true', 'the drawing is decoration; the caption and the list carry the meaning');
   const labels = [...figure.matchAll(/<g class="m-label">([\s\S]*?)<\/g>/g)].flatMap((m) => [...m[1].matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map((t) => t[1]));
   assert.ok(labels.filter((name) => /\b(St|Rd)$/.test(name)).length >= 3, 'subtle road labels');
   assert.ok(labels.includes('Forest preserve') && labels.includes('Tollway'));
@@ -39,17 +41,18 @@ test('the hero keeps the live headline and sets it beside an example area map: 2
   assert.match(figure, /<circle class="m-ring" cx="500" cy="450" r="400"/, 'the ring: 400 map units is 10 miles at 40 to the mile');
   assert.match(figure, /<span class="hood-ring"[^>]*>10 miles<\/span>/);
   assert.doesNotMatch(hero, /story-lines|story-gold|story-branch|orb-canvas|service-orb/, 'no line diagram over the map');
-  assert.match(text(/<figcaption class="hood-cap">[\s\S]*?<\/figcaption>/.exec(figure)[0]), /^Example area: your business in the middle and 20 host businesses within 10 miles of it, listed under the map\./);
-
-  // The key says it in words, right above the map.
-  const key = /<ul class="hood-key"[\s\S]*?<\/ul>/.exec(hero)[0];
-  assert.ok(hero.indexOf('class="hood-key"') < hero.indexOf('class="hood-map"'), 'the key comes before the map');
-  assert.deepEqual([...key.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => text(m[1])), ['Your business', '20 host businesses within 10 miles']);
+  // The caption is for screen readers only and says the map is illustrative; nothing above or on the map repeats it
+  // in words (the legend and the "Example area" eyebrow came out on December 6, 2026).
+  const cap = /<figcaption([^>]*)>([\s\S]*?)<\/figcaption>/.exec(figure);
+  assert.equal(attr(cap[0], 'class'), 'sc-vh', 'the caption is visually hidden');
+  assert.match(text(cap[2]), /^Illustrative map: your business in the middle and 20 host businesses within 10 miles of it, listed under the map\./);
+  assert.doesNotMatch(hero, /hood-key|hood-cap|Example area/, 'no legend above the map and no eyebrow on it');
 
   // Your business: one deep green pin in the middle of the map.
   const you = /<span class="hood-you" style="left:(\d+(?:\.\d+)?)%;top:(\d+(?:\.\d+)?)%"[^>]*>/.exec(figure);
   assert.ok(Math.abs(you[1] - 50) <= 0.5 && Math.abs(you[2] - 50) <= 0.5, 'in the middle of the ring');
-  assert.match(figure, /<span class="hood-you-name">Your business<\/span>/);
+  assert.equal(text(/<span class="hood-you"[^>]*>([\s\S]*?<\/svg>)<\/span>/.exec(figure)[1]), '', 'the pin alone, with no visible label beside it');
+  assert.doesNotMatch(figure, /hood-you-name/);
 
   // 20 hosts, each a kind of business, each pin carrying its name and its number in the list; every one inside the ring.
   const hosts = [...figure.matchAll(/<span class="hood-host" data-host="([a-z]+)" data-side="(left|right)" style="left:([\d.]+)%;top:([\d.]+)%"><span class="hood-host-mark"><svg [^>]*><path [^>]*\/><\/svg><span class="hood-host-n">(\d+)<\/span><\/span><span class="hood-host-name">([^<]+)<\/span><\/span>/g)];
@@ -81,7 +84,7 @@ test('the hero keeps the live headline and sets it beside an example area map: 2
   const link = /<path class="m-link" d="M([\d.]+),([\d.]+)Q[\d.]+,[\d.]+ ([\d.]+),([\d.]+)"/.exec(figure);
   assert.deepEqual([+link[1] / 10, +link[2] / 9, +link[3] / 10, +link[4] / 9].map((n) => Math.round(n * 10) / 10), [...at('dentist'), ...at('specialty')], 'the line runs from the regular dentist pin to the specialty dentist pin');
   assert.match(figure, /<span class="hood-link"[^>]*>Referral partners<\/span>/);
-  assert.match(text(/<figcaption class="hood-cap">[\s\S]*?<\/figcaption>/.exec(figure)[0]), /A line joins the regular dentist and the specialty dentist, which are referral partners\.$/);
+  assert.match(text(cap[2]), /A line joins the regular dentist and the specialty dentist, which are referral partners\.$/);
 
   // No script: the map is static.
   assert.doesNotMatch(home, /home-map\.js/);
@@ -98,7 +101,7 @@ test('the hero keeps the live headline and sets it beside an example area map: 2
     assert.match(stand[1], new RegExp('/assets/img/' + f.replace('.', '\\.') + ' '));
     assert.ok(readFileSync(new URL('../assets/img/' + f, import.meta.url)).length > 5000, f);
   }
-  assert.equal(text(/<figcaption>([\s\S]*?)<\/figcaption>/.exec(stand[1])[1]), 'We design your stands. Customers tap or scan to ask you for a call. Shown: Glow Aesthetics Med Spa.');
+  assert.equal(text(/<figcaption>([\s\S]*?)<\/figcaption>/.exec(stand[1])[1]), 'We design your stands. Customers tap or scan to ask you for a call.', 'the brand is on the sign and in the alt text, not repeated in the caption');
   assert.doesNotMatch(offer(home), /invoice|billed at|field stops|allowance|software only|\$\s?\d/i);
   assert.doesNotMatch(offer(home), /western suburbs|chicago|illinois|dupage/i, 'no regional callout on the page');
   assert.doesNotMatch(offer(home), /\bsample\b/i);

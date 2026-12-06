@@ -476,8 +476,8 @@ async function mapLayout(page) {
       const name = el.querySelector('.hood-host-name');
       if (shown(name)) items.push({ id: el.dataset.host + ' label', g: el.dataset.host, b: R(name) });
     });
-    items.push({ id: 'your business pin', g: 'you', b: R(document.querySelector('.hood-you-mark')) }, { id: 'your business label', g: 'you', b: R(document.querySelector('.hood-you-name')) });
-    for (const sel of ['.hood-ring', '.hood-link', '.hood-cap']) items.push({ id: sel, g: sel, b: R(document.querySelector(sel)) });
+    items.push({ id: 'your business pin', g: 'you', b: R(document.querySelector('.hood-you-mark')) });
+    for (const sel of ['.hood-ring', '.hood-link']) items.push({ id: sel, g: sel, b: R(document.querySelector(sel)) });
     document.querySelectorAll('.m-label text, .m-north').forEach((el) => items.push({ id: 'map text ' + el.textContent, g: 'svg' + el.textContent, b: R(el) }));
     const outside = items.filter(({ b }) => b.left < mb.left || b.right > mb.right || b.top < mb.top || b.bottom > mb.bottom).map((x) => x.id);
     const overlaps = [];
@@ -525,12 +525,18 @@ await scenario('the homepage hero: the headline, the referral line, the stands w
     // the stands we design: a real photo, loaded, right under the call button
     const stand = main.locator('.hero-stand');
     assert.equal(await stand.locator('strong').innerText(), 'We design your stands.');
+    assert.equal((await stand.locator('figcaption').innerText()).replace(/\s+/g, ' ').trim(), 'We design your stands. Customers tap or scan to ask you for a call.');
+    assert.equal((await main.locator('.hero-film').innerText()).trim(), 'Meet the Owner interviews and social media videos.');
     assert.ok(await stand.locator('img').evaluate((img) => img.decode().then(() => img.naturalWidth > 0 && /\/assets\/img\/stand-pair-\d+\.(avif|webp|jpg)$/.test(img.currentSrc), () => false)), `${width}px: the stand photo loads`);
     const [button, standBox] = [await main.locator('#home-hero .actions .btn').boundingBox(), await stand.locator('img').boundingBox()];
     assert.ok(standBox.y > button.y && standBox.width >= 118, `${width}px: the stand photo sits under the call button at a readable size`);
-    // the key says what the map shows, right above it
-    assert.deepEqual(await main.locator('.hood-key li').allInnerTexts(), ['Your business', '20 host businesses within 10 miles']);
-    assert.ok((await main.locator('.hood-key').boundingBox()).y < (await main.locator('.hood-map').boundingBox()).y);
+    // no legend above the map, no label beside the center pin, no eyebrow on the map; the caption is for screen readers
+    assert.equal(await main.locator('.hood-key, .hood-you-name, .hood-cap').count(), 0);
+    assert.equal(await main.locator('.hood-you').innerText(), '', 'the center pin carries no visible label');
+    const cap = await main.locator('.hood-map figcaption').evaluate((el) => ({ text: el.textContent, w: el.getBoundingClientRect().width }));
+    assert.ok(cap.w <= 1 && /^Illustrative map: /.test(cap.text), `${width}px: the caption is visually hidden and says the map is illustrative`);
+    const [hoodBox, mapBox] = [await main.locator('.hood').boundingBox(), await main.locator('.hood-map').boundingBox()];
+    assert.ok(Math.abs(mapBox.y - hoodBox.y) < 1, `${width}px: the map starts at the top of its block, with no space left by the legend`);
     assert.equal(await main.locator('.hood-ring').innerText(), '10 MILES', 'the ring is labeled (text-transform: uppercase)');
     assert.equal(await main.locator('.hood-host').count(), 20, '20 host pins');
     assert.equal(await main.locator('.hood-link').innerText(), 'Referral partners');
