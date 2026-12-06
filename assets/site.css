@@ -2208,9 +2208,10 @@ body{background:var(--ground)}
 .hero-card { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); align-items: center; gap: 10px 14px; margin: 0; }
 .hero-card picture { display: block; }
 .hero-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: #F6F4EE; box-shadow: 0 0 0 1px rgba(29,34,30,.08), 0 16px 30px -20px rgba(29,34,30,.6); }
-.hero-visit img { object-fit: contain; border-radius: 0; background: none; box-shadow: none; mix-blend-mode: multiply; filter: brightness(1.03); }
+.hero-visit img { object-fit: contain; border-radius: 0; background: none; box-shadow: none; }
 /* December 6, 2026, the owner's ask: the clay scene has no outline. It is shown whole (a 4:3 crop cut the bun and the
-   shoes, which shows once there is no frame), and multiply plus a 3% lift turns its near-white ground into the page. */
+   shoes, which shows once there is no frame). Its AVIF and WebP files have a transparent ground, so the page shows through with no
+   blend mode (a multiply blend turned it black in Windows High Contrast and in browser forced dark modes). */
 .hero-card figcaption { min-width: 0; overflow-wrap: anywhere; color: var(--ink-2); font-size: .92rem; line-height: 1.45; text-wrap: pretty; }
 .hero-card figcaption strong { display: block; margin-bottom: .15rem; color: var(--ink); font: 760 1.04rem/1.25 var(--hero); letter-spacing: -.015em; }
 @media (min-width: 640px) {

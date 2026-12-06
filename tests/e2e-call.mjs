@@ -47,8 +47,8 @@ const REQUIRED_IDS = ['call-name', 'call-clinic', 'call-phone', 'call-town', 'ca
 const browser = await chromium.launch();
 const results = [];
 
-async function open({ width = 1280, height = 900, path = '/contact', js = true, motion = 'reduce', stub = {} } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, javaScriptEnabled: js, reducedMotion: motion });
+async function open({ width = 1280, height = 900, path = '/contact', js = true, motion = 'reduce', stub = {}, scale = 1 } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, javaScriptEnabled: js, reducedMotion: motion });
   const page = await context.newPage();
   const posts = [];
   const jsErrors = [];
@@ -654,8 +654,8 @@ await scenario('no text is underlined; links in sentences stand out by colour an
 });
 
 await scenario('the coffee scene has no outline; the tracked flow does not move; the front desk screen is large (December 6, 2026)', async () => {
-  for (const [path, width] of [['/', 1440], ['/', 390], ['/portals', 1440]]) {
-    const s = await open({ path, width, height: 900, motion: 'no-preference' });
+  for (const [path, width, scale = 1] of [['/', 1440], ['/', 390], ['/portals', 1440], ['/', 900, 2], ['/portals', 900, 2]]) {
+    const s = await open({ path, width, height: 900, motion: 'no-preference', scale });
     const r = await s.page.evaluate(async () => {
       const flow = document.querySelector('.flow');
       const before = { flow: flow.getBoundingClientRect().height, waiting: [...flow.querySelectorAll('img')].filter((i) => !i.complete).length };
@@ -668,7 +668,8 @@ await scenario('the coffee scene has no outline; the tracked flow does not move;
       const visit = document.querySelector('.hero-visit img');
       const cs = visit && getComputedStyle(visit);
       return { before, after: flow.getBoundingClientRect().height, moving, pseudo, counter: document.querySelectorAll('.flow-counter, .flow-tap-ring').length, monitor: mon.width, column: document.querySelector('.flow-desk').getBoundingClientRect().width,
-        visit: cs && { shadow: cs.boxShadow, border: cs.borderStyle, blend: cs.mixBlendMode, fit: cs.objectFit } };
+        visit: cs && { shadow: cs.boxShadow, border: cs.borderStyle, blend: cs.mixBlendMode, filter: cs.filter, fit: cs.objectFit, file: visit.currentSrc.split('.').pop() },
+        screen: (() => { const i = document.querySelector('.flow-monitor img'); const file = +/-(\d+)\.\w+$/.exec(i.currentSrc)[1]; return { file, need: i.getBoundingClientRect().width }; })() };
     });
     assert.ok(Math.abs(r.after - r.before.flow) < 2, `${path} ${width}px: the flow keeps its height while its ${r.before.waiting} images load (${r.before.flow} then ${r.after})`);
     assert.equal(r.moving, 0, `${path} ${width}px: nothing in the flow animates`);
@@ -676,7 +677,9 @@ await scenario('the coffee scene has no outline; the tracked flow does not move;
     assert.equal(r.counter, 0, `${path} ${width}px: no reception counter and no tap ring`);
     assert.ok(r.monitor >= Math.min(520, r.column) - 1, `${path} ${width}px: the screen fills its column (${r.monitor} of ${r.column})`);
     if (width >= 1440) assert.ok(r.monitor >= 540, `${path}: the front desk screen is large (${r.monitor}px)`);
-    if (r.visit) assert.deepEqual(r.visit, { shadow: 'none', border: 'none', blend: 'multiply', fit: 'contain' }, `${width}px: the coffee scene has no outline and shows whole`);
+    // no blend mode: multiply turned the scene black in Windows High Contrast and forced dark modes; the AVIF ground is transparent instead
+    if (r.visit) assert.deepEqual(r.visit, { shadow: 'none', border: 'none', blend: 'normal', filter: 'none', fit: 'contain', file: 'avif' }, `${width}px: the coffee scene has no outline, shows whole and needs no blend`);
+    assert.equal(r.screen.file, r.screen.need * scale <= 910 ? 910 : 1820, `${path} ${width}px at ${scale}x: the screen loads the smallest file that covers it (${r.screen.need}px wide, got ${r.screen.file}w)`);
     await s.close();
   }
 });
