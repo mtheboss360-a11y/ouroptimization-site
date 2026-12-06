@@ -116,6 +116,7 @@ test('the next section is boots on the ground: the real Glow sign, then the fron
   assert.equal(text(/<figcaption>([\s\S]*?)<\/figcaption>/.exec(photo)[1]), "Glow Aesthetics Med Spa's sign at Glendale Heights Family Dental.");
   const receipt = /<figure class="proof-receipt">[\s\S]*?<\/figure>/.exec(placement)[0];
   assert.match(receipt, /<span class="proof-demo">Demo<\/span>/);
+  assert.doesNotMatch(receipt, /<figcaption/, 'no caption: the Front Desk screens further down say who asked and which business sent them (December 6, 2026)');
   const entry = tags(receipt, 'img')[0];
   assert.equal(attr(entry, 'src'), '/assets/img/fd-callback-row-564.jpg');
   assert.match(attr(entry, 'alt'), /Callbacks: .*referred by .*Mark as called.*Fictional names\.$/);
@@ -131,7 +132,7 @@ test('the supplied dental shoot (720 x 686) is the social media photo, the previ
   const sof = enlarged.indexOf(Buffer.from([0xff, 0xc2])) > 0 ? enlarged.indexOf(Buffer.from([0xff, 0xc2])) : enlarged.indexOf(Buffer.from([0xff, 0xc0]));
   assert.deepEqual([enlarged.readUInt16BE(sof + 7), enlarged.readUInt16BE(sof + 5)], [720, 686], 'the click-to-enlarge photo keeps its original proportions');
   for (const page of [home, directory, social, monthly]) {
-    const pic = tags(mainOf(page), 'img').find((tag) => attr(tag, 'src') === '/assets/img/dental-social-shoot-720.jpg' || attr(tag, 'src') === '/assets/img/dental-social-shoot-thumb.jpg');
+    const pic = tags(mainOf(page), 'img').find((tag) => attr(tag, 'src') === '/assets/img/dental-social-shoot-720.jpg');
     assert.ok(pic);
     assert.doesNotMatch(mainOf(page), /social-media-shoot-|acme-dentistry-shoot-/, 'the earlier shoot photos are replaced');
   }

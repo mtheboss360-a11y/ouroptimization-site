@@ -2286,7 +2286,7 @@ body{background:var(--ground)}
 .proof-receipt { position: relative; }
 .proof-receipt picture { display: block; }
 .proof-receipt img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 0 0 1px rgba(29,34,30,.1), 0 22px 44px -26px rgba(29,34,30,.6); }
-.proof-photo figcaption, .proof-receipt figcaption { margin-top: .6rem; font-size: .88rem; line-height: 1.45; color: var(--ink-3); }
+.proof-photo figcaption { margin-top: .6rem; font-size: .88rem; line-height: 1.45; color: var(--ink-3); }
 .proof-demo { position: absolute; z-index: 2; top: -.72rem; right: .9rem; padding: .1rem .55rem; border: 1px solid #C9AE76; border-radius: 999px; background: var(--ground); color: #7D6028; font: 700 .7rem/1.45 var(--sans); letter-spacing: .09em; text-transform: uppercase; }
 @media (min-width: 640px) and (max-width: 1023.98px) {
   .placement-proof { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: end; }
