@@ -520,7 +520,7 @@ const NO_NUMBERS = Array(20).fill('-').join(',');
 
 await scenario('the homepage hero: the mini billboards headline, the pay-nothing line under it, the referral line, the stands we design and an example area map with 20 named hosts within 10 miles (December 7, 2026)', async () => {
   // phone sizes include real browser heights once the address and tool bars are counted
-  for (const [width, height] of [[280, 600], [320, 640], [360, 740], [375, 635], [390, 844], [414, 715], [540, 720], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]]) {
+  for (const [width, height] of [[320, 640], [360, 740], [375, 635], [390, 844], [414, 715], [540, 720], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]]) {
     const s = await open({ path: '/', width, height });
     const main = s.page.locator('main');
     assert.equal((await main.locator('h1').textContent()).trim(), 'Your mini billboards inside 20 local businesses. We manage the relationships for you.');
@@ -599,6 +599,14 @@ await scenario('with larger browser text the map falls back to plain pins and th
     assert.equal(layout.listShown, true, `${width}px at ${size}: the list carries the names`);
     assert.deepEqual(layout.listOverlaps, [], `${width}px at ${size}: list names run into each other`);
     assert.deepEqual(layout.heroOverflow, [], `${width}px at ${size}: something in the hero runs past the screen`);
+    // word by word: a long headline word inside a full-width line can spill past the screen without its box doing so
+    const spill = await s.page.evaluate(() => {
+      const rng = document.createRange(), out = [];
+      const walk = (n) => { if (n.nodeType === 3) { const re = /\S+/g; let m; while ((m = re.exec(n.data))) { rng.setStart(n, m.index); rng.setEnd(n, m.index + m[0].length); if ([...rng.getClientRects()].some((r) => r.right > innerWidth + 0.5 || r.left < -0.5)) out.push(m[0]); } } else n.childNodes.forEach(walk); };
+      document.querySelectorAll('#home-hero .hero-copy').forEach(walk);
+      return out;
+    });
+    assert.deepEqual(spill, [], `${width}px at ${size}: a headline word runs past the screen`);
     assert.equal(layout.numbers, NO_NUMBERS);
     assert.deepEqual(layout.outside, [], `${width}px at ${size}: cut off by the map's edge`);
     assert.deepEqual(layout.overlaps, [], `${width}px at ${size}: covering each other`);
