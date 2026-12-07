@@ -723,6 +723,20 @@ await scenario('the van in the team visit scene carries no logo, in every size a
   }
 });
 
+await scenario('on real phone screens with the browser bars showing, the pay-nothing line is visible on entry (December 7, 2026)', async () => {
+  // visible heights once Safari's or Chrome's bars are counted. The owner kept the headline size, so on a 320px
+  // first-generation iPhone SE (320x460) the line sits just under the fold, and at 360x560 the referral line starts 9px below it.
+  for (const [width, height] of [[360, 560], [375, 548], [390, 664], [393, 660], [412, 780], [430, 740]]) {
+    const s = await open({ path: '/', width, height });
+    const r = await s.page.evaluate(() => {
+      const tab = document.querySelector('.tabbar'), tb = tab && tab.getBoundingClientRect();
+      return { pay: document.querySelector('.hero-guarantee').getBoundingClientRect().bottom, fold: tb && tb.top > 0 && tb.top < innerHeight ? tb.top : innerHeight };
+    });
+    assert.ok(r.pay <= r.fold, `${width}x${height}: the pay-nothing line ends at ${Math.round(r.pay)}, the screen at ${Math.round(r.fold)}`);
+    await s.close();
+  }
+});
+
 await scenario('the homepage map needs no JavaScript: all 20 hosts, the list and the dentist line', async () => {
   const s = await open({ path: '/', width: 390, height: 844, js: false });
   const main = s.page.locator('main');

@@ -2104,8 +2104,8 @@ body{background:var(--ground)}
   .btn-head.btn-portal{min-height:44px;padding:0 20px}
 }
 
-/* ---------- home hero: your local public relations team, on an example area map ----------
-   The headline block is the live site's. The artwork is a warm map of an example area, drawn as inline SVG: your
+/* ---------- home hero: your mini billboards inside 20 local businesses, on an example area map ----------
+   The headline and the pay-nothing line under it are the owner's words (December 7, 2026). The artwork is a warm map of an example area, drawn as inline SVG: your
    business is the deep green pin in the middle, the dashed gold ring is 10 miles out, and 20 host pins sit inside
    it, each one a kind of business. Where the map is at least 32.5rem wide (520px at the default text size) each pin
    carries its name; narrower, or with larger text, the pins are plain and the names are listed under the map. One line joins the general dentist and the specialty
