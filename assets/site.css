@@ -2104,8 +2104,8 @@ body{background:var(--ground)}
   .btn-head.btn-portal{min-height:44px;padding:0 20px}
 }
 
-/* ---------- home hero: your local public relations team, on an example area map ----------
-   The headline block is the live site's. The artwork is a warm map of an example area, drawn as inline SVG: your
+/* ---------- home hero: your mini billboards inside 20 local businesses, on an example area map ----------
+   The headline and the pay-nothing line under it are the owner's words (December 7, 2026). The artwork is a warm map of an example area, drawn as inline SVG: your
    business is the deep green pin in the middle, the dashed gold ring is 10 miles out, and 20 host pins sit inside
    it, each one a kind of business. Where the map is at least 32.5rem wide (520px at the default text size) each pin
    carries its name; narrower, or with larger text, the pins are plain and the names are listed under the map. One line joins the general dentist and the specialty
@@ -2114,12 +2114,13 @@ body{background:var(--ground)}
 .pr-home, .pr-social { --pr-ink:#1D221E; --pr-muted:#3B413C; --pr-paper:#FAF8F3; --pr-line:#E3DFD3; --pr-gold:#7D6028; }
 .hero-map .wrap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "how" "hood"; gap: 1.4rem; padding-block: clamp(20px, 3vw, 44px) clamp(40px, 5vw, 64px); }
 .hero-map .hero-copy { grid-area: copy; }
-.pr-home .hero-map h1 { font: 780 clamp(2.4rem, 4.4vw, 3.9rem)/1.02 var(--hero); letter-spacing: -.055em; }
+/* With large browser text a long headline word can be wider than a phone: only then does it break. */
+.pr-home .hero-map h1 { font: 780 clamp(2.4rem, 4.4vw, 3.9rem)/1.02 var(--hero); letter-spacing: -.055em; overflow-wrap: anywhere; }
 .hero-map h1 span { display: block; }
 .pr-home .hero-map h1 em { display: inline-block; color: var(--pr-gold); }
 .hero-map .hero-copy p { max-width: 33ch; margin-top: 1rem; color: var(--pr-muted); font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.45; text-wrap: pretty; }
-/* The referral partnership line sits right under the headline and reads as the promise. */
-.hero-map .hero-copy .hero-referral { max-width: 36ch; margin-top: 1rem; color: var(--pr-ink); font-weight: 600; }
+/* The pay-nothing line sits right under the headline, then the referral partnership line: both read as the promise. */
+.hero-map .hero-copy .hero-guarantee, .hero-map .hero-copy .hero-referral { max-width: 36ch; margin-top: 1rem; color: var(--pr-ink); font-weight: 600; }
 
 .hood { --map-ground: #F4EFE4; grid-area: hood; position: relative; container: hood / inline-size; }
 .hood-map { position: relative; margin: 0; overflow: hidden; aspect-ratio: 1000 / 900; border-radius: 20px; background: var(--map-ground); box-shadow: 0 0 0 1px #E2D8C5, 0 30px 60px -40px rgba(60,48,24,.5); }

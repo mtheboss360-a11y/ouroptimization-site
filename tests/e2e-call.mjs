@@ -518,17 +518,20 @@ async function mapLayout(page) {
 }
 const NO_NUMBERS = Array(20).fill('-').join(',');
 
-await scenario('the homepage hero: the headline, the referral line, the stands we design and an example area map with 20 named hosts within 10 miles', async () => {
+await scenario('the homepage hero: the mini billboards headline, the pay-nothing line under it, the referral line, the stands we design and an example area map with 20 named hosts within 10 miles (December 7, 2026)', async () => {
   // phone sizes include real browser heights once the address and tool bars are counted
-  for (const [width, height] of [[320, 640], [360, 740], [375, 635], [390, 844], [414, 715], [540, 720], [768, 1024], [1024, 768], [1280, 800], [1440, 900]]) {
+  for (const [width, height] of [[320, 640], [360, 740], [375, 635], [390, 844], [414, 715], [540, 720], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]]) {
     const s = await open({ path: '/', width, height });
     const main = s.page.locator('main');
-    assert.equal((await main.locator('h1').textContent()).trim(), 'Your local public relations team.');
-    assert.deepEqual(await main.locator('.hero-copy p').allInnerTexts(), ['Local referral partnerships created, tracked and maintained for you.'], 'only the referral line under the headline');
+    assert.equal((await main.locator('h1').textContent()).trim(), 'Your mini billboards inside 20 local businesses. We manage the relationships for you.');
+    assert.equal(await main.locator('h1 em').innerText(), 'inside 20 local businesses.', 'the gold phrase');
+    assert.deepEqual(await main.locator('.hero-copy p').allInnerTexts(), ['You pay nothing until all 20 businesses agree to display your sign.', 'Local referral partnerships created, tracked and maintained for you.'], 'the pay-nothing line right under the headline, then the referral line');
     assert.doesNotMatch(await main.innerText(), /relevant in your community|Example host|miles away|\$\s*\d/);
     const tabbar = await s.page.locator('.tabbar').boundingBox();
     const fold = tabbar && tabbar.y > 0 && tabbar.y < height ? tabbar.y : height;
-    const line = await main.locator('.hero-referral').boundingBox();
+    const [h1, pay, line] = [await main.locator('h1').boundingBox(), await main.locator('.hero-guarantee').boundingBox(), await main.locator('.hero-referral').boundingBox()];
+    assert.ok(pay.y >= h1.y + h1.height - 1 && line.y >= pay.y + pay.height - 1, `${width}px: headline, then the pay-nothing line, then the referral line`);
+    assert.ok(pay.y >= 0 && pay.y + pay.height <= fold, `${width}x${height}: the pay-nothing line is visible on entry`);
     assert.ok(line.y >= 0 && line.y + line.height <= fold, `${width}x${height}: the referral partnership line is visible on entry`);
     // December 6, 2026: no call button or film links in the hero; two cards say why a host's staff mention you
     assert.equal(await main.locator('#home-hero a, #home-hero .btn').count(), 0, `${width}px: nothing to click in the hero`);
@@ -596,6 +599,14 @@ await scenario('with larger browser text the map falls back to plain pins and th
     assert.equal(layout.listShown, true, `${width}px at ${size}: the list carries the names`);
     assert.deepEqual(layout.listOverlaps, [], `${width}px at ${size}: list names run into each other`);
     assert.deepEqual(layout.heroOverflow, [], `${width}px at ${size}: something in the hero runs past the screen`);
+    // word by word: a long headline word inside a full-width line can spill past the screen without its box doing so
+    const spill = await s.page.evaluate(() => {
+      const rng = document.createRange(), out = [];
+      const walk = (n) => { if (n.nodeType === 3) { const re = /\S+/g; let m; while ((m = re.exec(n.data))) { rng.setStart(n, m.index); rng.setEnd(n, m.index + m[0].length); if ([...rng.getClientRects()].some((r) => r.right > innerWidth + 0.5 || r.left < -0.5)) out.push(m[0]); } } else n.childNodes.forEach(walk); };
+      document.querySelectorAll('#home-hero .hero-copy').forEach(walk);
+      return out;
+    });
+    assert.deepEqual(spill, [], `${width}px at ${size}: a headline word runs past the screen`);
     assert.equal(layout.numbers, NO_NUMBERS);
     assert.deepEqual(layout.outside, [], `${width}px at ${size}: cut off by the map's edge`);
     assert.deepEqual(layout.overlaps, [], `${width}px at ${size}: covering each other`);
@@ -708,6 +719,20 @@ await scenario('the van in the team visit scene carries no logo, in every size a
     assert.equal(r.shownGold, 0, `${path} ${width}px at ${scale}x: the van ${r.shown} shows no logo`);
     assert.deepEqual(Object.entries(r.files).filter(([, n]) => n > 0), [], `${path} ${width}px: no size or format of the scene has the van logo`);
     assert.deepEqual([...s.missing, ...s.outside], [], `${path} ${width}px: nothing missing`);
+    await s.close();
+  }
+});
+
+await scenario('on real phone screens with the browser bars showing, the pay-nothing line is visible on entry (December 7, 2026)', async () => {
+  // visible heights once Safari's or Chrome's bars are counted. The owner kept the headline size, so on a 320px
+  // first-generation iPhone SE (320x460) the line sits just under the fold, and at 360x560 the referral line starts 9px below it.
+  for (const [width, height] of [[360, 560], [375, 548], [390, 664], [393, 660], [412, 780], [430, 740]]) {
+    const s = await open({ path: '/', width, height });
+    const r = await s.page.evaluate(() => {
+      const tab = document.querySelector('.tabbar'), tb = tab && tab.getBoundingClientRect();
+      return { pay: document.querySelector('.hero-guarantee').getBoundingClientRect().bottom, fold: tb && tb.top > 0 && tb.top < innerHeight ? tb.top : innerHeight };
+    });
+    assert.ok(r.pay <= r.fold, `${width}x${height}: the pay-nothing line ends at ${Math.round(r.pay)}, the screen at ${Math.round(r.fold)}`);
     await s.close();
   }
 });
