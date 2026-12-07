@@ -2,7 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { read, text, attr, tags, byId, mainOf, links, PAGES, SLOGAN } from './html.mjs';
+import { read, text, attr, tags, byId, mainOf, links, PAGES } from './html.mjs';
+
+// The homepage headline and the line right under it, in the owner's words (December 7, 2026).
+const HEADLINE = 'Your mini billboards inside 20 local businesses. We manage the relationships for you.';
+const GUARANTEE = 'You pay nothing until all 20 businesses agree to display your sign.';
 
 const home = read('index.html');
 const social = read('social-media.html');
@@ -18,12 +22,14 @@ const destinations = (html) => links(html).map((link) => link.href);
 const HOSTS = ['General dentist', 'Specialty dentist', 'Med spa', 'Pediatric clinic', 'Family doctor', 'Fertility clinic', 'OB-GYN', 'Pharmacy', 'Urgent care', 'Chiropractor',
   'Physical therapy', 'Eye doctor', 'Dermatology', 'Sleep clinic', 'ENT clinic', 'Daycare', 'Senior living', 'Gym', 'Pilates studio', 'Coffee shop'];
 
-test('the hero keeps the live headline and sets it beside an example area map: 20 named hosts within 10 miles (December 5, 2026)', () => {
+test('the hero headline is the mini billboards line, with the pay-nothing line right under it, beside an example area map: 20 named hosts within 10 miles (December 7, 2026)', () => {
   const hero = byId(home, 'home-hero');
-  assert.equal(text(byId(hero, 'hero-h')), SLOGAN);
-  assert.match(hero, /<h1 id="hero-h"><span>Your local<\/span> <em>public relations<\/em> team\.<\/h1>/, 'the gold "public relations" line, as on the live site');
+  assert.equal(text(byId(hero, 'hero-h')), HEADLINE);
+  assert.match(hero, /<h1 id="hero-h"><span>Your mini billboards<\/span> <em>inside 20 local businesses\.<\/em> <span>We manage the relationships for you\.<\/span><\/h1>/, 'the existing headline styling: a first line, a gold phrase, then the rest');
   const copy = /<div class="hero-copy">([\s\S]*?)<\/div>/.exec(hero)[1];
-  assert.deepEqual([...copy.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])), ['Local referral partnerships created, tracked and maintained for you.'], 'only the referral partnership line under the headline');
+  assert.match(copy, /<\/h1>\s*<p class="hero-guarantee">/, 'the pay-nothing line sits directly under the headline');
+  assert.deepEqual([...copy.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])), [GUARANTEE, 'Local referral partnerships created, tracked and maintained for you.'], 'the pay-nothing line, then the referral partnership line');
+  assert.match(readFileSync(new URL('../assets/site.css', import.meta.url), 'utf8'), /\.hero-map \.hero-copy \.hero-guarantee, \.hero-map \.hero-copy \.hero-referral \{/, 'the pay-nothing line reuses the referral line style');
   assert.doesNotMatch(hero, /relevant in your community/, 'the community line came out');
   /* December 6, 2026, the owner's ask: no call button and no film links in the hero (the closing band keeps the call) */
   assert.deepEqual(links(hero), [], 'no links in the hero');

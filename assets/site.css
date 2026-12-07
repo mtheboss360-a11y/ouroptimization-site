@@ -2118,8 +2118,8 @@ body{background:var(--ground)}
 .hero-map h1 span { display: block; }
 .pr-home .hero-map h1 em { display: inline-block; color: var(--pr-gold); }
 .hero-map .hero-copy p { max-width: 33ch; margin-top: 1rem; color: var(--pr-muted); font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.45; text-wrap: pretty; }
-/* The referral partnership line sits right under the headline and reads as the promise. */
-.hero-map .hero-copy .hero-referral { max-width: 36ch; margin-top: 1rem; color: var(--pr-ink); font-weight: 600; }
+/* The pay-nothing line sits right under the headline, then the referral partnership line: both read as the promise. */
+.hero-map .hero-copy .hero-guarantee, .hero-map .hero-copy .hero-referral { max-width: 36ch; margin-top: 1rem; color: var(--pr-ink); font-weight: 600; }
 
 .hood { --map-ground: #F4EFE4; grid-area: hood; position: relative; container: hood / inline-size; }
 .hood-map { position: relative; margin: 0; overflow: hidden; aspect-ratio: 1000 / 900; border-radius: 20px; background: var(--map-ground); box-shadow: 0 0 0 1px #E2D8C5, 0 30px 60px -40px rgba(60,48,24,.5); }

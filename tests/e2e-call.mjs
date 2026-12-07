@@ -518,17 +518,20 @@ async function mapLayout(page) {
 }
 const NO_NUMBERS = Array(20).fill('-').join(',');
 
-await scenario('the homepage hero: the headline, the referral line, the stands we design and an example area map with 20 named hosts within 10 miles', async () => {
+await scenario('the homepage hero: the mini billboards headline, the pay-nothing line under it, the referral line, the stands we design and an example area map with 20 named hosts within 10 miles (December 7, 2026)', async () => {
   // phone sizes include real browser heights once the address and tool bars are counted
-  for (const [width, height] of [[320, 640], [360, 740], [375, 635], [390, 844], [414, 715], [540, 720], [768, 1024], [1024, 768], [1280, 800], [1440, 900]]) {
+  for (const [width, height] of [[280, 600], [320, 640], [360, 740], [375, 635], [390, 844], [414, 715], [540, 720], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]]) {
     const s = await open({ path: '/', width, height });
     const main = s.page.locator('main');
-    assert.equal((await main.locator('h1').textContent()).trim(), 'Your local public relations team.');
-    assert.deepEqual(await main.locator('.hero-copy p').allInnerTexts(), ['Local referral partnerships created, tracked and maintained for you.'], 'only the referral line under the headline');
+    assert.equal((await main.locator('h1').textContent()).trim(), 'Your mini billboards inside 20 local businesses. We manage the relationships for you.');
+    assert.equal(await main.locator('h1 em').innerText(), 'inside 20 local businesses.', 'the gold phrase');
+    assert.deepEqual(await main.locator('.hero-copy p').allInnerTexts(), ['You pay nothing until all 20 businesses agree to display your sign.', 'Local referral partnerships created, tracked and maintained for you.'], 'the pay-nothing line right under the headline, then the referral line');
     assert.doesNotMatch(await main.innerText(), /relevant in your community|Example host|miles away|\$\s*\d/);
     const tabbar = await s.page.locator('.tabbar').boundingBox();
     const fold = tabbar && tabbar.y > 0 && tabbar.y < height ? tabbar.y : height;
-    const line = await main.locator('.hero-referral').boundingBox();
+    const [h1, pay, line] = [await main.locator('h1').boundingBox(), await main.locator('.hero-guarantee').boundingBox(), await main.locator('.hero-referral').boundingBox()];
+    assert.ok(pay.y >= h1.y + h1.height - 1 && line.y >= pay.y + pay.height - 1, `${width}px: headline, then the pay-nothing line, then the referral line`);
+    assert.ok(pay.y >= 0 && pay.y + pay.height <= fold, `${width}x${height}: the pay-nothing line is visible on entry`);
     assert.ok(line.y >= 0 && line.y + line.height <= fold, `${width}x${height}: the referral partnership line is visible on entry`);
     // December 6, 2026: no call button or film links in the hero; two cards say why a host's staff mention you
     assert.equal(await main.locator('#home-hero a, #home-hero .btn').count(), 0, `${width}px: nothing to click in the hero`);
