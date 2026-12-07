@@ -684,6 +684,34 @@ await scenario('the coffee scene has no outline; the tracked flow does not move;
   }
 });
 
+await scenario('the van in the team visit scene carries no logo, in every size and format (December 7, 2026)', async () => {
+  for (const [path, width, scale = 1] of [['/', 1440, 2], ['/', 390], ['/field-team', 1440], ['/field-team', 390, 3]]) {
+    const s = await open({ path, width, height: 900, scale });
+    const r = await s.page.evaluate(async () => {
+      // gold pixels where the infinity mark sat on the van's side (186,462 to 304,556 in the 1080 file)
+      const gold = async (src) => {
+        const img = new Image(); img.src = src; await img.decode();
+        const k = img.naturalWidth / 1080, c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        const d = x.getImageData(Math.round(186 * k), Math.round(462 * k), Math.round(118 * k), Math.round(94 * k)).data;
+        let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] - d[i + 2] > 35 && d[i + 3] > 200) n++;
+        return n;
+      };
+      const shown = document.querySelector('img[src*="team-visit-"]');
+      shown.scrollIntoView(); if (!shown.complete) await new Promise((ok) => { shown.onload = shown.onerror = ok; });
+      const files = {};
+      for (const size of [480, 768, 1080]) for (const ext of ['avif', 'webp', 'jpg']) files[`${size}.${ext}`] = await gold(`/assets/img/team-visit-${size}.${ext}`);
+      return { shown: shown.currentSrc.split('/').pop(), shownGold: await gold(shown.currentSrc), files };
+    });
+    assert.match(r.shown, /^team-visit-(480|768|1080)\.(avif|webp|jpg)$/, `${path} ${width}px: the team visit scene is on the page`);
+    assert.equal(r.shownGold, 0, `${path} ${width}px at ${scale}x: the van ${r.shown} shows no logo`);
+    assert.deepEqual(Object.entries(r.files).filter(([, n]) => n > 0), [], `${path} ${width}px: no size or format of the scene has the van logo`);
+    assert.deepEqual([...s.missing, ...s.outside], [], `${path} ${width}px: nothing missing`);
+    await s.close();
+  }
+});
+
 await scenario('the homepage map needs no JavaScript: all 20 hosts, the list and the dentist line', async () => {
   const s = await open({ path: '/', width: 390, height: 844, js: false });
   const main = s.page.locator('main');
