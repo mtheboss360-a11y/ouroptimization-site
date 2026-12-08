@@ -2385,3 +2385,18 @@ body{background:var(--ground)}
   .wt-panel { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
   .wt-panel:has(.wt-phone:not(.wt-only-narrow)) { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); }
 }
+
+/* Featured short on the video production page. */
+.pr-reel { padding-block: clamp(2.75rem, 6vw, 5rem); border-top: 1px solid var(--pr-line); }
+.pr-reel-grid { display: grid; align-items: center; gap: clamp(1.5rem, 5vw, 4.5rem); }
+.pr-reel-copy { max-width: 35rem; }
+.pr-reel-kicker { margin-bottom: .625rem; color: var(--pr-gold); font-weight: 700; }
+.pr-reel-copy h2 + p { margin-top: 1rem; color: var(--pr-muted); max-width: 39ch; }
+.pr-reel-frame { margin: 0; width: min(100%, 19rem); justify-self: center; }
+.pr-reel-frame video {
+  display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: contain;
+  background: #202a24; border-radius: 1rem;
+}
+@media (min-width: 760px) {
+  .pr-reel-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
