@@ -2397,7 +2397,6 @@ body{background:var(--ground)}
   display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: contain;
   background: #202a24; border-radius: 1rem;
 }
-.pr-reel-frame figcaption { margin-top: .625rem; color: var(--pr-muted); font-size: .875rem; text-align: center; }
 @media (min-width: 760px) {
   .pr-reel-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
