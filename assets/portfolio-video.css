@@ -1,0 +1,26 @@
+.pr-portfolio { border-top: 1px solid var(--pr-line); padding-block: clamp(2.75rem, 7vw, 5.75rem); }
+.pr-portfolio--paper { background: var(--pr-paper); }
+.pr-portfolio--white { background: #fff; }
+.pr-portfolio-heading { max-width: 43rem; margin-bottom: clamp(1.4rem, 4vw, 2.6rem); }
+.pr-portfolio-kicker { color: var(--pr-gold); font-weight: 700; font-size: .75rem; line-height: 1.4; text-transform: uppercase; letter-spacing: .14em; margin: 0 0 .72rem; }
+.pr-portfolio h2 + p { color: var(--pr-muted); margin: .85rem 0 0; max-width: 58ch; }
+.pr-portfolio-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: clamp(.8rem, 2vw, 1.3rem); list-style: none; margin: 0; padding: 0; }
+.pr-portfolio-steps li { display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; min-width: 0; background: #fff; border: 1px solid var(--pr-line); border-radius: .95rem; padding: clamp(1rem, 3vw, 1.55rem); }
+.pr-portfolio--white .pr-portfolio-steps li { background: var(--pr-paper); }
+.pr-portfolio-steps .step-index { color: var(--pr-gold); font-size: .78rem; line-height: 1.4; font-weight: 700; letter-spacing: .13em; }
+.pr-portfolio-steps h3 { margin: 0; font-size: clamp(1.18rem, 2vw, 1.45rem); line-height: 1.2; letter-spacing: -.03em; }
+.pr-portfolio-steps p { color: var(--pr-muted); margin: 0; max-width: 40ch; }
+.pr-portfolio-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: start; gap: clamp(.85rem, 2vw, 1.5rem); }
+.pr-portfolio-shot { margin: 0; min-width: 0; }
+.pr-portfolio-shot picture, .pr-portfolio-shot img { display: block; width: 100%; }
+.pr-portfolio-shot img { height: auto; aspect-ratio: 16/9; object-fit: cover; object-position: var(--portfolio-crop, center); background: var(--pr-line); border-radius: .8rem; }
+.pr-portfolio-shot figcaption { margin-top: .6rem; color: var(--pr-muted); font-size: .9rem; line-height: 1.45; }
+.pr-portfolio-shot figcaption strong { display: block; color: var(--pr-ink); font-size: 1rem; }
+.pr-portfolio-cta .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .85rem 2rem; }
+.pr-portfolio-cta .actions { flex-wrap: wrap; }
+.pr-portfolio-hero { margin: 0; }
+.pr-portfolio-hero .pr-shoot-photo img { aspect-ratio: 1500/844; object-position: center; }
+.pr-portfolio-hero figcaption { margin-top: .55rem; color: var(--pr-muted); font-size: .88rem; line-height: 1.45; }
+.pr-portfolio-gallery--set { align-items: center; }
+.pr-portfolio-gallery--set img { aspect-ratio: auto; object-fit: contain; }
+.pr-portfolio-related { margin: 1.25rem 0 0; }
