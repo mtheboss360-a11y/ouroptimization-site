@@ -217,7 +217,11 @@ test('the monthly promotional video page gives the filming and publishing cadenc
 });
 
 test('the interview and monthly package have distinct booking topics and share a video directory', () => {
-  assert.match(offer(interview), /Meet the Owner interview.*come to your business to film a relaxed YouTube interview/i);
+  assert.match(offer(interview), /Meet the Owner interview.*relaxed, filmed conversation/i);
+  assert.match(mainOf(interview), /23K followers on TikTok/);
+  assert.doesNotMatch(mainOf(social), /23K followers|aria-label="Video options"/);
+  assert.match(mainOf(social), /4K social media videos/);
+  assert.match(mainOf(social), /direct and film on-site in 4K, then edit and post the videos for you/);
   assert.ok(destinations(mainOf(interview)).includes('/contact?about=owner-interview'));
   assert.ok(destinations(mainOf(monthly)).includes('/contact?about=monthly-videos'));
   assert.ok(destinations(mainOf(social)).includes('/owner-interview'));
