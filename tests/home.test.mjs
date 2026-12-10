@@ -225,7 +225,7 @@ test('the interview and monthly package have distinct booking topics and share a
   assert.ok(destinations(mainOf(social)).includes('/field-team'));
   for (const [page, filename] of [
     [directory, 'dental-social-shoot-720.jpg'],
-    [interview, 'owner-interview-room-960.jpg'], [social, 'dental-social-shoot-720.jpg'],
+    [interview, 'acme-interview-mir.jpg'], [social, 'dental-social-shoot-720.jpg'],
     [monthly, 'dental-social-shoot-720.jpg']
   ]) {
     const pic = tags(mainOf(page), 'img').find(tag => attr(tag, 'src') === '/assets/img/' + filename);
