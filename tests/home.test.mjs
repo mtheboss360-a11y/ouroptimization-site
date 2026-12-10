@@ -225,13 +225,28 @@ test('the interview and monthly package have distinct booking topics and share a
   assert.ok(destinations(mainOf(social)).includes('/field-team'));
   for (const [page, filename] of [
     [directory, 'dental-social-shoot-720.jpg'],
-    [interview, 'acme-interview-mir.jpg'], [social, 'dental-social-shoot-720.jpg'],
+    [interview, 'acme-interview-rod.jpg'], [social, 'dental-social-shoot-720.jpg'],
     [monthly, 'dental-social-shoot-720.jpg']
   ]) {
     const pic = tags(mainOf(page), 'img').find(tag => attr(tag, 'src') === '/assets/img/' + filename);
     assert.ok(pic, filename);
     assert.ok(attr(pic, 'alt'));
   }
+});
+
+test('video portfolio uses the requested hero and separates the anonymous dashboard from the shoot', () => {
+  const interviewMain = mainOf(interview);
+  const socialMain = mainOf(social);
+  assert.match(interviewMain, /class="pr-portfolio-hero"[\s\S]*?src="\/assets\/img\/acme-interview-rod\.jpg"/);
+  assert.match(interviewMain, /acme-interview-candid\.jpg/);
+  assert.match(interviewMain, /acme-interview-mir-clear\.jpg/);
+  assert.doesNotMatch(interviewMain, /acme-interview-mir\.jpg/);
+  assert.doesNotMatch(socialMain, /acme-set-rod\.jpg/);
+  assert.match(socialMain, /cl-bts-eat\.mp4/);
+  const photo = tags(socialMain, 'img').find(tag => attr(tag, 'src') === '/assets/img/acme-social-dashboard-summary.jpg');
+  assert.match(attr(photo, 'alt'), /19,914,054 views, 97,595 followers, and a net gain of 44,093 followers/);
+  assert.equal(text(byId(socialMain, 'client-dashboard-h')), "A current client's social media dashboard");
+  assert.match(socialMain, /separate client, not ACME Dentistry/);
 });
 
 test('the homepage lists the three services and the add-ons, each a direct link (December 6, 2026)', () => {
