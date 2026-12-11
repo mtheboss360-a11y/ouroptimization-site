@@ -135,7 +135,7 @@ test('after the hero: design your stands, boots on the ground, everything is tra
   assert.deepEqual([...design.matchAll(/<li><strong>([^<]+)<\/strong>/g)].map((m) => m[1]), ['Your name and logo.', 'A tap circle and a QR code.', 'Your services, in your words.']);
   assert.match(text(design), /Nothing goes on a stand until you approve it\./);
   const photo = /<figure class="design-photo">[\s\S]*?<\/figure>/.exec(design)[0];
-  assert.equal(attr(tags(photo, 'img')[0], 'src'), '/assets/img/med-spa-referral-1312.jpg');
+  assert.equal(attr(tags(photo, 'img')[0], 'src'), '/assets/img/display-medspa-filled-1312.jpg');
   assert.equal(text(/<figcaption>([\s\S]*?)<\/figcaption>/.exec(photo)[1]), "Glow Aesthetics Med Spa's stands at Glendale Heights Family Dental.");
 
   const placement = byId(home, 'placement');
